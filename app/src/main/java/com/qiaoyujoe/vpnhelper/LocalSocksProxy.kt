@@ -215,7 +215,7 @@ class LocalSocksProxy(
                         upOut.flush()
                     }
                     upstream.soTimeout = 0
-                    relayStreams(inp, out, upIn, upOut)
+                    relayStreams(inp, out, upIn, upOut, upstream)
                     return
                 }
                 ProxyMode.SOCKS5 -> {
@@ -228,7 +228,7 @@ class LocalSocksProxy(
                 upOut.flush()
             }
             upstream.soTimeout = 0
-            relayStreams(inp, out, upIn, upOut)
+            relayStreams(inp, out, upIn, upOut, upstream)
         } catch (e: Exception) {
             val msg = e.message ?: e.javaClass.simpleName
             val classified = when {
@@ -409,10 +409,10 @@ class LocalSocksProxy(
     }
 
     private fun relayBidirectional(cIn: InputStream, cOut: OutputStream, upstream: Socket) {
-        relayStreams(cIn, cOut, upstream.getInputStream(), upstream.getOutputStream())
+        relayStreams(cIn, cOut, upstream.getInputStream(), upstream.getOutputStream(), upstream)
     }
 
-    private fun relayStreams(cIn: InputStream, cOut: OutputStream, uIn: InputStream, uOut: OutputStream) {
+    private fun relayStreams(cIn: InputStream, cOut: OutputStream, uIn: InputStream, uOut: OutputStream, upstream: Socket) {
         val up = pool.submit {
             val buf = ByteArray(16384)
             try {
@@ -424,7 +424,7 @@ class LocalSocksProxy(
                 }
             } catch (_: Exception) {
             } finally {
-                try { uOut.close() } catch (_: Exception) {}
+                try { upstream.shutdownOutput() } catch (_: Exception) {}
             }
         }
         val downBuf = ByteArray(16384)

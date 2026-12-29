@@ -192,8 +192,7 @@ class SettingsStore(context: Context) {
 
     companion object {
         private fun defaultProfiles(): List<ProxyProfile> = listOf(
-            ProxyProfile("p-charles", "Charles 默认", "192.168.1.100", 8888, ProxyMode.HTTP),
-            ProxyProfile("p-whistle", "Whistle 前端", "192.168.1.100", 8899, ProxyMode.HTTP)
+            ProxyProfile("p-charles", "Charles 默认", "192.168.1.100", 8888, ProxyMode.HTTP)
         )
 
         fun parseProxyUri(rawInput: String): ProxyProfile? {

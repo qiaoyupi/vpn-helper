@@ -68,8 +68,9 @@ class FloatingHud(private val service: Service) {
     private var collapsed = true
     private var closed = false
     private var attached = false
-    private var x = -1
-    private var y = -1
+    private var isDragging = false
+    private var dockRight = true
+    private var bubbleY = -1
 
     private val tick = object : Runnable {
         override fun run() {
@@ -97,7 +98,9 @@ class FloatingHud(private val service: Service) {
         }
         if (root == null) createWindow()
         val t = UiTheme(context, AppState.settings.darkTheme)
-        constrain(t)
+        if (!isDragging && (docking == null || !docking!!.isRunning)) {
+            constrain(t)
+        }
 
         val lp = layout ?: return
         lp.alpha = if (collapsed) 0.88f else 0.96f
@@ -368,18 +371,20 @@ class FloatingHud(private val service: Service) {
                     val dy = (ev.rawY - downRawY).toInt()
                     if (!dragging && (dx * dx + dy * dy) > slop * slop) {
                         dragging = true
+                        isDragging = true
                         showDropTarget()
                     }
                     if (dragging) {
-                        x = (startX + dx).coerceIn(0, screenWidth() - lp.width)
-                        y = (startY + dy).coerceIn(0, screenHeight() - target.height)
-                        lp.x = x; lp.y = y
+                        lp.x = (startX + dx).coerceIn(0, screenWidth() - lp.width)
+                        lp.y = (startY + dy).coerceIn(dp(36), (screenHeight() - dp(96)).coerceAtLeast(dp(36)))
+                        bubbleY = lp.y
                         updateWindow()
                         updateDropHighlight(ev.rawX, ev.rawY)
                     }
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    isDragging = false
                     if (!dragging) {
                         collapsed = false
                         refresh()
@@ -404,13 +409,14 @@ class FloatingHud(private val service: Service) {
     private fun dockToEdge() {
         val lp = layout ?: return
         val sw = screenWidth()
-        val targetX = if (lp.x + lp.width / 2 < sw / 2) dp(6) else sw - lp.width - dp(6)
+        dockRight = (lp.x + lp.width / 2) >= sw / 2
+        bubbleY = lp.y.coerceIn(dp(36), (screenHeight() - dp(96)).coerceAtLeast(dp(36)))
+        val targetX = if (dockRight) sw - lp.width - dp(6) else dp(6)
         docking = ValueAnimator.ofInt(lp.x, targetX).apply {
             duration = 180
             interpolator = DecelerateInterpolator()
             addUpdateListener {
-                x = it.animatedValue as Int
-                lp.x = x
+                lp.x = it.animatedValue as Int
                 updateWindow()
             }
             start()
@@ -465,15 +471,23 @@ class FloatingHud(private val service: Service) {
 
     private fun constrain(t: UiTheme) {
         val lp = layout ?: return
-        val w = if (collapsed) t.dp(56) else minOf(t.dp(252), screenWidth() - t.dp(24))
-        if (x < 0) {
-            x = screenWidth() - w - t.dp(6)
-            y = screenHeight() / 3
+        val sw = screenWidth()
+        val sh = screenHeight()
+        if (bubbleY < 0) bubbleY = sh / 3
+        val clampedBubbleY = bubbleY.coerceIn(t.dp(36), (sh - t.dp(96)).coerceAtLeast(t.dp(36)))
+        bubbleY = clampedBubbleY
+
+        if (collapsed) {
+            val w = t.dp(56)
+            lp.width = w
+            lp.x = if (dockRight) (sw - w - t.dp(6)).coerceAtLeast(0) else t.dp(6)
+            lp.y = clampedBubbleY
+        } else {
+            val w = minOf(t.dp(256), sw - t.dp(24))
+            lp.width = w
+            lp.x = if (dockRight) (sw - w - t.dp(12)).coerceAtLeast(0) else t.dp(12)
+            lp.y = clampedBubbleY.coerceIn(t.dp(48), (sh - t.dp(280)).coerceAtLeast(t.dp(48)))
         }
-        lp.width = w
-        lp.x = x.coerceIn(0, (screenWidth() - w).coerceAtLeast(0))
-        lp.y = y.coerceIn(0, (screenHeight() - t.dp(56)).coerceAtLeast(0))
-        x = lp.x; y = lp.y
     }
 
     private fun updateWindow() {

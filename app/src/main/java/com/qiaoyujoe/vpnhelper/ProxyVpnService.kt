@@ -173,6 +173,9 @@ class ProxyVpnService : VpnService() {
         if (!TProxyService.TProxyStartService(ymlFile.absolutePath, newTun.fd)) {
             throw IllegalStateException("tun2socks 核心启动失败")
         }
+        if (!target.healthy) {
+            settings.upsertProfile(target.copy(healthy = true, latencyText = "已连接"))
+        }
         AppState.statusText = "TUN 转发中 → ${target.host}:${target.port}"
         AppState.notifyChanged()
         main.postDelayed({ engine.execute { pollTraffic(curGen) } }, 1500)

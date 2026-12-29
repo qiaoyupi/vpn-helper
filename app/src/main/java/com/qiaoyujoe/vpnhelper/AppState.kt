@@ -31,6 +31,8 @@ object AppState {
     val failCount = AtomicInteger(0)
 
     private val ringBuffer = ArrayDeque<DiagEntry>(150)
+    private var lastDiagKey = ""
+    private var lastDiagMs = 0L
 
     fun init(store: SettingsStore) {
         settings = store
@@ -53,15 +55,20 @@ object AppState {
     }
 
     fun recordDiag(host: String, detail: String, tag: String, state: DiagState) {
-        val entry = DiagEntry(
-            id = entryIdGen.getAndIncrement(),
-            time = timeFmt.format(Date()),
-            host = host,
-            detail = detail,
-            tag = tag,
-            state = state
-        )
+        val now = System.currentTimeMillis()
+        val key = "$host|$detail"
         synchronized(ringBuffer) {
+            if (key == lastDiagKey && now - lastDiagMs < 5000L) return
+            lastDiagKey = key
+            lastDiagMs = now
+            val entry = DiagEntry(
+                id = entryIdGen.getAndIncrement(),
+                time = timeFmt.format(Date(now)),
+                host = host,
+                detail = detail,
+                tag = tag,
+                state = state
+            )
             if (ringBuffer.size >= 150) ringBuffer.removeLast()
             ringBuffer.addFirst(entry)
         }
