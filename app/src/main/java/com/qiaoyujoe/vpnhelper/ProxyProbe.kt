@@ -2,6 +2,8 @@ package com.qiaoyujoe.vpnhelper
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.util.Base64
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -17,11 +19,29 @@ object ProxyProbe {
         val detail: String
     )
 
+    private fun findPhysicalNetwork(cm: ConnectivityManager?): Network? {
+        if (cm == null) return null
+        val active = cm.activeNetwork
+        if (active != null) {
+            val caps = cm.getNetworkCapabilities(active)
+            if (caps != null && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                return active
+            }
+        }
+        @Suppress("DEPRECATION")
+        return cm.allNetworks.firstOrNull { net ->
+            val caps = cm.getNetworkCapabilities(net)
+            caps != null &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
+    }
+
     fun test(context: Context, profile: ProxyProfile): ProbeResult {
         val start = System.currentTimeMillis()
         val cm = context.getSystemService(ConnectivityManager::class.java)
-        val activeNetwork = cm?.activeNetwork
-        val socket = activeNetwork?.socketFactory?.createSocket() ?: Socket()
+        val physicalNetwork = findPhysicalNetwork(cm)
+        val socket = physicalNetwork?.socketFactory?.createSocket() ?: Socket()
         return try {
             socket.soTimeout = 3500
             socket.connect(InetSocketAddress(profile.host, profile.port), 3500)

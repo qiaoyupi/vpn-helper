@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
 
     private val vpnLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         if (res.resultCode == RESULT_OK) {
-            ProxyVpnService.start(this)
+            startVpnAndProbe()
         } else {
             toast("未授予 VPN 权限")
         }
@@ -207,6 +207,7 @@ class MainActivity : AppCompatActivity() {
         AppState.listen(listener)
         OverlayService.sync(this)
         render()
+        runProbe(AppState.settings.activeProfile(), showDialog = false)
     }
 
     override fun onResume() {
@@ -861,26 +862,37 @@ class MainActivity : AppCompatActivity() {
         if (prep != null) {
             vpnLauncher.launch(prep)
         } else {
-            ProxyVpnService.start(this)
+            startVpnAndProbe()
         }
     }
 
-    private fun runProbe(profile: ProxyProfile) {
+    private fun startVpnAndProbe() {
+        val active = AppState.settings.activeProfile()
+        ProxyVpnService.start(this)
+        runProbe(active, showDialog = false)
+    }
+
+    private fun runProbe(profile: ProxyProfile, showDialog: Boolean = true) {
         AppState.probingProfileId = profile.id
         render()
         ioPool.execute {
             val res = ProxyProbe.test(this, profile)
             main.post {
                 AppState.probingProfileId = null
+                val latest = AppState.settings.profiles.firstOrNull { it.id == profile.id } ?: profile
                 AppState.settings.upsertProfile(
-                    profile.copy(latencyText = res.latencyText, healthy = res.ok)
+                    latest.copy(latencyText = res.latencyText, healthy = res.ok)
                 )
                 render()
-                AlertDialog.Builder(this)
-                    .setTitle(res.summary)
-                    .setMessage(res.detail)
-                    .setPositiveButton("确定", null)
-                    .show()
+                if (showDialog) {
+                    AlertDialog.Builder(this)
+                        .setTitle(res.summary)
+                        .setMessage(res.detail)
+                        .setPositiveButton("确定", null)
+                        .show()
+                } else if (!res.ok) {
+                    toast(res.summary)
+                }
             }
         }
     }
@@ -1319,6 +1331,13 @@ class MainActivity : AppCompatActivity() {
         actionCard.addView(View(this).apply { setBackgroundColor(t.line) }, LinearLayout.LayoutParams(-1, 1))
         actionCard.addView(actionRow("内存连接诊断", "查看近期异常连接归类（零落盘）") { openDiagDialog() })
         body.addView(actionCard)
+
+        body.addView(TextView(this).apply {
+            text = "VPN 助手 v${BuildConfig.VERSION_NAME}"
+            textSize = 11.5f
+            gravity = Gravity.CENTER
+            setTextColor(t.ink3)
+        }, marginTopFull(t, 12))
 
         dialog.show()
     }

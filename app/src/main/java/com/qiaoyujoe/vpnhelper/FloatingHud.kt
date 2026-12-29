@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.hardware.display.DisplayManager
@@ -20,16 +21,17 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
- * V3 Floating HUD:
- * - Collapsed: 52dp edge-docked translucent bubble with active/fail count badge
- * - Expanded: compact V3 card with Power, Probe, Profile cycle, QUIC/Scope toggles, and health summary
- * - Drag onto bottom target to close completely; tap outside or chevron to collapse
+ * Obsidian Floating Puck & Compact V3 Command HUD matching ui-design.html:
+ * - Collapsed: 52dp obsidian glass puck (#E00C0F14) with 2dp emerald/slate ring, pulse waveform icon, amber counter badge
+ * - Dragging: bottom 56dp obsidian drop ring with X icon (scales & turns red on hover) + pill caption
+ * - Expanded: 280dp sleek card with Power, Probe, Profile switch, QUIC/Scope toggles, and live V3 status
  */
 class FloatingHud(private val service: Service) {
 
@@ -54,13 +56,14 @@ class FloatingHud(private val service: Service) {
 
     private var root: FrameLayout? = null
     private var bubbleView: FrameLayout? = null
-    private var bubbleCore: TextView? = null
+    private var bubbleRing: FrameLayout? = null
+    private var bubbleIcon: ImageView? = null
     private var bubbleBadge: TextView? = null
     private var panelView: LinearLayout? = null
     private var layout: WindowManager.LayoutParams? = null
 
-    private var dropTarget: FrameLayout? = null
-    private var dropCircle: TextView? = null
+    private var dropTarget: LinearLayout? = null
+    private var dropRing: FrameLayout? = null
     private var dropLayout: WindowManager.LayoutParams? = null
     private var overDrop = false
     private var docking: ValueAnimator? = null
@@ -103,21 +106,28 @@ class FloatingHud(private val service: Service) {
         }
 
         val lp = layout ?: return
-        lp.alpha = if (collapsed) 0.88f else 0.96f
+        lp.alpha = if (collapsed) 1f else 0.97f
         updateWindow()
 
         if (collapsed) {
             bubbleView?.visibility = View.VISIBLE
             panelView?.visibility = View.GONE
             val run = AppState.vpnRunning
+            val activeCnt = AppState.activeConnections.get()
             val fails = AppState.failCount.get()
-            bubbleCore?.background = t.oval(if (run) t.green else t.surface, if (run) t.green else t.line, 1)
-            bubbleCore?.setTextColor(if (run) t.onAccent else t.ink1)
-            bubbleCore?.text = if (run) "ON" else "VPN"
-            if (fails > 0 || (run && AppState.activeConnections.get() > 0)) {
+
+            // Obsidian puck (#E00C0F14) with 2dp emerald (#10B981) or slate (#64748B) border
+            val borderCol = Color.parseColor(if (run) "#10B981" else "#64748B")
+            val iconCol = Color.parseColor(if (run) "#34D399" else "#94A3B8")
+            bubbleRing?.background = t.oval(0xE00C0F14.toInt(), borderCol, 2)
+            bubbleIcon?.setColorFilter(iconCol)
+
+            val badgeVal = if (fails > 0) fails else activeCnt
+            if (badgeVal > 0) {
                 bubbleBadge?.visibility = View.VISIBLE
-                bubbleBadge?.text = if (fails > 0) "!$fails" else AppState.activeConnections.get().toString()
-                bubbleBadge?.background = t.oval(if (fails > 0) t.red else t.blue)
+                bubbleBadge?.text = badgeVal.toString()
+                bubbleBadge?.background = t.box(Color.parseColor(if (fails > 0) "#EF4444" else "#F59E0B"), 10)
+                bubbleBadge?.setTextColor(if (fails > 0) Color.WHITE else Color.parseColor("#0C0F14"))
             } else {
                 bubbleBadge?.visibility = View.GONE
             }
@@ -132,28 +142,36 @@ class FloatingHud(private val service: Service) {
         val t = UiTheme(context, AppState.settings.darkTheme)
         root = FrameLayout(context)
 
-        // Bubble
+        // Obsidian Puck (52dp + 4dp room for top-right counter badge)
         bubbleView = FrameLayout(context)
-        bubbleCore = TextView(context).apply {
-            textSize = 11f
+        bubbleRing = FrameLayout(context).apply {
+            elevation = t.dp(6).toFloat()
+        }
+        bubbleIcon = ImageView(context).apply {
+            setImageResource(R.drawable.ic_pulse)
+        }
+        bubbleRing!!.addView(bubbleIcon, FrameLayout.LayoutParams(t.dp(22), t.dp(22), Gravity.CENTER))
+
+        bubbleBadge = TextView(context).apply {
+            textSize = 10f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
-        }
-        bubbleBadge = TextView(context).apply {
-            textSize = 9.5f
-            gravity = Gravity.CENTER
-            setTextColor(0xFFFFFFFF.toInt())
-            setPadding(t.dp(4), 0, t.dp(4), 0)
+            minWidth = t.dp(19)
+            setPadding(t.dp(5), 0, t.dp(5), 0)
             visibility = View.GONE
+            elevation = t.dp(7).toFloat()
         }
-        bubbleView!!.addView(bubbleCore, FrameLayout.LayoutParams(t.dp(48), t.dp(48), Gravity.CENTER))
-        bubbleView!!.addView(bubbleBadge, FrameLayout.LayoutParams(-2, t.dp(16), Gravity.TOP or Gravity.END))
+        bubbleView!!.addView(bubbleRing, FrameLayout.LayoutParams(t.dp(52), t.dp(52), Gravity.BOTTOM or Gravity.START).apply {
+            topMargin = t.dp(4)
+            marginEnd = t.dp(4)
+        })
+        bubbleView!!.addView(bubbleBadge, FrameLayout.LayoutParams(-2, t.dp(19), Gravity.TOP or Gravity.END))
         attachDrag(bubbleView!!)
 
         // Panel
         panelView = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(t.dp(12), t.dp(10), t.dp(12), t.dp(10))
+            setPadding(t.dp(13), t.dp(11), t.dp(13), t.dp(12))
             visibility = View.GONE
         }
 
@@ -161,7 +179,7 @@ class FloatingHud(private val service: Service) {
         root!!.addView(panelView, FrameLayout.LayoutParams(-1, -2))
 
         layout = WindowManager.LayoutParams(
-            t.dp(56),
+            t.dp(58),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -192,12 +210,13 @@ class FloatingHud(private val service: Service) {
         val panel = panelView ?: return
         panel.removeAllViews()
         panel.background = t.box(t.surface, 16, t.line, 1)
+        panel.elevation = t.dp(10).toFloat()
 
         val settings = AppState.settings
         val prof = settings.activeProfile()
         val run = AppState.vpnRunning
 
-        // Header
+        // Header: dot + VPN 助手 HUD + mode pill + fold button
         val head = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -206,26 +225,36 @@ class FloatingHud(private val service: Service) {
             background = t.oval(if (run) t.green else t.ink3)
         }, LinearLayout.LayoutParams(t.dp(8), t.dp(8)))
         head.addView(TextView(context).apply {
-            text = " ${prof.name} · ${prof.mode.shortLabel}"
-            textSize = 12f
+            text = " VPN 助手 HUD"
+            textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(TextView(context).apply {
-            text = "收起"
-            textSize = 11f
-            setTextColor(t.ink2)
-            setPadding(t.dp(6), t.dp(2), t.dp(2), t.dp(2))
-            setOnClickListener { collapsed = true; refresh() }
         })
+        head.addView(TextView(context).apply {
+            text = prof.mode.shortLabel
+            textSize = 10f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(t.blue)
+            background = t.box(t.blueBg, 6)
+            setPadding(t.dp(6), t.dp(2), t.dp(6), t.dp(2))
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
+        head.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+        head.addView(TextView(context).apply {
+            text = "⌃"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(t.ink2)
+            background = t.rippleBox(t.card, 8)
+            setOnClickListener { collapsed = true; refresh() }
+        }, LinearLayout.LayoutParams(t.dp(28), t.dp(28)))
         panel.addView(head)
 
-        // Address + switch profile
+        // Profile selector bar
         val addrRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = t.box(t.card, 10)
-            setPadding(t.dp(9), t.dp(7), t.dp(9), t.dp(7))
+            background = t.rippleBox(t.card, 10)
+            setPadding(t.dp(10), t.dp(8), t.dp(10), t.dp(8))
             setOnClickListener {
                 val list = settings.profiles
                 if (list.size > 1) {
@@ -237,21 +266,23 @@ class FloatingHud(private val service: Service) {
             }
         }
         addrRow.addView(TextView(context).apply {
-            text = "${prof.host}:${prof.port}"
+            text = "${prof.name} (${prof.host}:${prof.port})"
             textSize = 11.5f
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             typeface = Typeface.MONOSPACE
-            setTextColor(t.ink2)
+            setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         if (settings.profiles.size > 1) {
             addrRow.addView(TextView(context).apply {
                 text = "切换 ↻"
                 textSize = 10.5f
                 setTextColor(t.blue)
-            })
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
         }
-        panel.addView(addrRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(7) })
+        panel.addView(addrRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(8) })
 
-        // Power + Probe
+        // 2-col Primary Actions: Power | Probe
         val btnRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         val power = TextView(context).apply {
             text = if (run) "停止转发" else "一键启动"
@@ -259,8 +290,8 @@ class FloatingHud(private val service: Service) {
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             setTextColor(if (run) t.red else t.onAccent)
-            background = t.box(if (run) t.redBg else t.green, 10, if (run) t.red else t.green, 1)
-            setPadding(0, t.dp(8), 0, t.dp(8))
+            background = t.rippleBox(if (run) t.redBg else t.green, 10)
+            setPadding(0, t.dp(9), 0, t.dp(9))
             setOnClickListener {
                 if (run) {
                     ProxyVpnService.stop(context)
@@ -274,12 +305,13 @@ class FloatingHud(private val service: Service) {
             }
         }
         val probe = TextView(context).apply {
-            text = "测连"
+            text = "测连通性"
             textSize = 12f
             gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
-            background = t.box(t.card, 10, t.line, 1)
-            setPadding(t.dp(12), t.dp(8), t.dp(12), t.dp(8))
+            background = t.rippleBox(t.card, 10)
+            setPadding(0, t.dp(9), 0, t.dp(9))
             setOnClickListener {
                 Toast.makeText(context, "正在测试 ${prof.host}:${prof.port}…", Toast.LENGTH_SHORT).show()
                 probePool.execute {
@@ -293,28 +325,30 @@ class FloatingHud(private val service: Service) {
             }
         }
         btnRow.addView(power, LinearLayout.LayoutParams(0, -2, 1f))
-        btnRow.addView(probe, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
+        btnRow.addView(probe, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(6) })
         panel.addView(btnRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(8) })
 
-        // Quick Toggles: QUIC + Scope + Home
+        // 2-col Quick Chips: QUIC | Scope
         val quickRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         quickRow.addView(TextView(context).apply {
-            text = if (settings.blockQuic) "QUIC✕" else "UDP通"
-            textSize = 10.5f
+            text = if (settings.blockQuic) "屏蔽 UDP 443" else "UDP 放行"
+            textSize = 11f
             gravity = Gravity.CENTER
+            setTypeface(null, if (settings.blockQuic) Typeface.BOLD else Typeface.NORMAL)
             setTextColor(if (settings.blockQuic) t.amber else t.ink2)
-            background = t.box(if (settings.blockQuic) t.amberBg else t.card, 8)
-            setPadding(0, t.dp(6), 0, t.dp(6))
+            background = t.rippleBox(if (settings.blockQuic) t.amberBg else t.card, 9)
+            setPadding(0, t.dp(7), 0, t.dp(7))
             setOnClickListener { settings.blockQuic = !settings.blockQuic; refresh() }
         }, LinearLayout.LayoutParams(0, -2, 1f))
 
         quickRow.addView(TextView(context).apply {
-            text = if (settings.scope == ProxyScope.GLOBAL) "全局" else "分应用(${settings.selectedPackages.size})"
-            textSize = 10.5f
+            text = if (settings.scope == ProxyScope.GLOBAL) "全局代理" else "分应用 (${settings.selectedPackages.size})"
+            textSize = 11f
             gravity = Gravity.CENTER
+            setTypeface(null, if (settings.scope == ProxyScope.SELECTED) Typeface.BOLD else Typeface.NORMAL)
             setTextColor(if (settings.scope == ProxyScope.SELECTED) t.blue else t.ink2)
-            background = t.box(if (settings.scope == ProxyScope.SELECTED) t.blueBg else t.card, 8)
-            setPadding(0, t.dp(6), 0, t.dp(6))
+            background = t.rippleBox(if (settings.scope == ProxyScope.SELECTED) t.blueBg else t.card, 9)
+            setPadding(0, t.dp(7), 0, t.dp(7))
             setOnClickListener {
                 if (settings.selectedPackages.isNotEmpty()) {
                     settings.scope = if (settings.scope == ProxyScope.GLOBAL) ProxyScope.SELECTED else ProxyScope.GLOBAL
@@ -324,26 +358,28 @@ class FloatingHud(private val service: Service) {
                     openMainApp()
                 }
             }
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(5); marginEnd = t.dp(5) })
-
-        quickRow.addView(TextView(context).apply {
-            text = "主界面"
-            textSize = 10.5f
-            gravity = Gravity.CENTER
-            setTextColor(t.ink1)
-            background = t.box(t.card, 8)
-            setPadding(0, t.dp(6), 0, t.dp(6))
-            setOnClickListener { openMainApp() }
-        }, LinearLayout.LayoutParams(0, -2, 1f))
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(6) })
         panel.addView(quickRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(7) })
 
-        // V3 lightweight status line
-        panel.addView(TextView(context).apply {
-            text = "V3 轻量化 · 活跃 ${AppState.activeConnections.get()} · 异常 ${AppState.failCount.get()}"
+        // Footer: V3 compact status + Home link
+        val foot = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        foot.addView(TextView(context).apply {
+            text = "活跃 ${AppState.activeConnections.get()} · 异常 ${AppState.failCount.get()}"
             textSize = 10.5f
-            gravity = Gravity.CENTER
             setTextColor(t.ink3)
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(7) })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        foot.addView(TextView(context).apply {
+            text = "打开主界面 ▸"
+            textSize = 11f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(t.blue)
+            setPadding(t.dp(6), t.dp(2), 0, t.dp(2))
+            setOnClickListener { openMainApp() }
+        })
+        panel.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(9) })
     }
 
     private fun attachDrag(target: View) {
@@ -413,7 +449,7 @@ class FloatingHud(private val service: Service) {
         bubbleY = lp.y.coerceIn(dp(36), (screenHeight() - dp(96)).coerceAtLeast(dp(36)))
         val targetX = if (dockRight) sw - lp.width - dp(6) else dp(6)
         docking = ValueAnimator.ofInt(lp.x, targetX).apply {
-            duration = 180
+            duration = 200
             interpolator = DecelerateInterpolator()
             addUpdateListener {
                 lp.x = it.animatedValue as Int
@@ -426,16 +462,28 @@ class FloatingHud(private val service: Service) {
     private fun showDropTarget() {
         if (dropTarget != null) return
         val t = UiTheme(context, AppState.settings.darkTheme)
-        dropTarget = FrameLayout(context)
-        dropCircle = TextView(context).apply {
-            text = "拖到此处关闭"
-            textSize = 11.5f
-            gravity = Gravity.CENTER
-            setTextColor(t.red)
-            background = t.box(t.surface, 24, t.red, 1)
-            setPadding(t.dp(18), t.dp(10), t.dp(18), t.dp(10))
+        dropTarget = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
         }
-        dropTarget!!.addView(dropCircle, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        dropRing = FrameLayout(context).apply {
+            background = t.oval(0xD90F172A.toInt())
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_close)
+                setColorFilter(Color.WHITE)
+            }, FrameLayout.LayoutParams(t.dp(22), t.dp(22), Gravity.CENTER))
+        }
+        val caption = TextView(context).apply {
+            text = "拖到这里关闭悬浮球"
+            textSize = 11f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = t.box(0xBF0F172A.toInt(), 99)
+            setPadding(t.dp(10), t.dp(3), t.dp(10), t.dp(3))
+        }
+        dropTarget!!.addView(dropRing, LinearLayout.LayoutParams(t.dp(56), t.dp(56)))
+        dropTarget!!.addView(caption, LinearLayout.LayoutParams(-2, -2).apply { topMargin = t.dp(6) })
+
         dropLayout = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -444,7 +492,7 @@ class FloatingHud(private val service: Service) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            y = t.dp(32)
+            y = t.dp(30)
         }
         try { windows.addView(dropTarget, dropLayout) } catch (_: Exception) {}
     }
@@ -452,11 +500,12 @@ class FloatingHud(private val service: Service) {
     private fun updateDropHighlight(rawX: Float, rawY: Float) {
         val sw = screenWidth()
         val sh = screenHeight()
-        val inside = rawY > sh - dp(110) && kotlin.math.abs(rawX - sw / 2f) < dp(95)
+        val inside = rawY > sh - dp(125) && kotlin.math.abs(rawX - sw / 2f) < dp(95)
         if (inside != overDrop) {
             overDrop = inside
             val t = UiTheme(context, AppState.settings.darkTheme)
-            dropCircle?.background = t.box(if (inside) t.redBg else t.surface, 24, t.red, if (inside) 2 else 1)
+            dropRing?.background = t.oval(if (inside) Color.parseColor("#EF4444") else 0xD90F172A.toInt())
+            dropRing?.animate()?.scaleX(if (inside) 1.15f else 1f)?.scaleY(if (inside) 1.15f else 1f)?.setDuration(140)?.start()
         }
     }
 
@@ -466,7 +515,7 @@ class FloatingHud(private val service: Service) {
             try { windows.removeView(it) } catch (_: Exception) {}
         }
         dropTarget = null
-        dropCircle = null
+        dropRing = null
     }
 
     private fun constrain(t: UiTheme) {
@@ -478,12 +527,12 @@ class FloatingHud(private val service: Service) {
         bubbleY = clampedBubbleY
 
         if (collapsed) {
-            val w = t.dp(56)
+            val w = t.dp(58)
             lp.width = w
             lp.x = if (dockRight) (sw - w - t.dp(6)).coerceAtLeast(0) else t.dp(6)
             lp.y = clampedBubbleY
         } else {
-            val w = minOf(t.dp(256), sw - t.dp(24))
+            val w = minOf(t.dp(280), sw - t.dp(24))
             lp.width = w
             lp.x = if (dockRight) (sw - w - t.dp(12)).coerceAtLeast(0) else t.dp(12)
             lp.y = clampedBubbleY.coerceIn(t.dp(48), (sh - t.dp(280)).coerceAtLeast(t.dp(48)))
