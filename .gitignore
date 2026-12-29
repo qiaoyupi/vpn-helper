@@ -1,0 +1,30 @@
+# 本地参考项目（不纳入本仓库版本追踪）
+qq-farm-code-helper/
+
+# Git worktree
+worktree/
+worktrees/
+.worktrees/
+
+# 系统与 IDE
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.iml
+
+# Android / Gradle / NDK
+.gradle/
+build/
+app/build/
+.cxx/
+captures/
+local.properties
+outputs/
+
+# 签名密钥与敏感配置
+*.jks
+*.keystore
+signing.properties
