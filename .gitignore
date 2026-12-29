@@ -17,6 +17,7 @@ Thumbs.db
 
 # Android / Gradle / NDK
 .gradle/
+.kotlin/
 build/
 app/build/
 .cxx/

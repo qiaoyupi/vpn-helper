@@ -1,0 +1,4 @@
+-keep class hev.htproxy.** { *; }
+-dontwarn hev.htproxy.**
+-keep class com.google.zxing.** { *; }
+-dontwarn com.google.zxing.**
