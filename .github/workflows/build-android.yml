@@ -16,22 +16,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Free disk space
-        shell: bash
-        run: |
-          sudo rm -rf \
-            /usr/share/dotnet \
-            /opt/ghc \
-            /usr/local/share/boost \
-            /usr/local/lib/android/sdk/emulator \
-            /usr/local/lib/android/sdk/system-images \
-            /opt/hostedtoolcache/CodeQL
-          df -h / | awk 'NR==2 {print "Disk free: " $4 " / " $2 " (" $5 " used)"}'
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -49,19 +37,12 @@ jobs:
 
       - name: Set up Android SDK
         if: steps.check-android-sdk.outputs.ready != 'true'
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Restore Gradle cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-deps-${{ runner.os }}-
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Decode release signing config (optional)
         shell: bash
@@ -88,11 +69,11 @@ jobs:
         timeout-minutes: 15
         shell: bash
         env:
-          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.console=plain -Dorg.gradle.jvmargs=-Xmx2048m -Dorg.gradle.workers.max=2
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.console=plain -Dorg.gradle.jvmargs=-Xmx3072m
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon 2>&1 | tee /tmp/android-build.log
+          ./gradlew assembleRelease --no-daemon --build-cache --parallel 2>&1 | tee /tmp/android-build.log
           ls -lh app/build/outputs/apk/release/*.apk
 
       - name: Print system diagnostics on failure
@@ -107,7 +88,7 @@ jobs:
           sudo dmesg -T | grep -iE "oom|killed process|out of memory" | tail -n 20 || true
 
       - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vpn-helper-apk-${{ github.ref_name }}
           path: app/build/outputs/apk/release/*.apk
@@ -115,7 +96,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload ProGuard Mapping
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vpn-helper-mapping-${{ github.ref_name }}
           path: app/build/outputs/mapping/release/mapping.txt
@@ -124,7 +105,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
