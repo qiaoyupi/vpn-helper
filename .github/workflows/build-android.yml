@@ -44,26 +44,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Decode release signing config (optional)
+      - name: Decode release signing config
         shell: bash
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || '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' }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'vpnhelper2026' }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'vpnhelper' }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD || 'vpnhelper2026' }}
         run: |
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ]; then
-            echo "$KEYSTORE_B64" | base64 --decode > release.jks
-            cat <<EOF > signing.properties
+          echo "$KEYSTORE_B64" | base64 --decode > release.jks
+          cat <<EOF > signing.properties
           storeFile=$(pwd)/release.jks
           storePassword=$STORE_PASS
           keyAlias=$KEY_ALIAS
           keyPassword=${KEY_PASS:-$STORE_PASS}
           EOF
-            echo "Release signing configured from secrets."
-          else
-            echo "No signing secrets configured; falling back to debug signing."
-          fi
+          echo "Release signing configured."
 
       - name: Build Release APK
         timeout-minutes: 15

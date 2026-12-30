@@ -11,6 +11,26 @@ class SettingsStore(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("vpn_helper_prefs", Context.MODE_PRIVATE)
 
+    init {
+        if (!prefs.getBoolean("migrated_google_bypass_v1", false)) {
+            val raw = prefs.getString("bypassRules", null)
+            if (raw != null) {
+                val cur = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+                var changed = false
+                for (d in listOf("*.googleapis.com", "*.google.com")) {
+                    if (d !in cur) {
+                        cur.add(d)
+                        changed = true
+                    }
+                }
+                if (changed) {
+                    prefs.edit().putString("bypassRules", cur.joinToString("\n")).apply()
+                }
+            }
+            prefs.edit().putBoolean("migrated_google_bypass_v1", true).apply()
+        }
+    }
+
     var profiles: List<ProxyProfile>
         get() {
             val raw = prefs.getString("profiles", null)
@@ -80,7 +100,10 @@ class SettingsStore(context: Context) {
     var bypassRules: List<String>
         get() {
             val raw = prefs.getString("bypassRules", null)
-                ?: return listOf("192.168.*", "10.*", "172.16.*", "127.0.0.1", "localhost")
+                ?: return listOf(
+                    "192.168.*", "10.*", "172.16.*", "127.0.0.1", "localhost",
+                    "*.googleapis.com", "*.google.com"
+                )
             return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }
         }
         set(value) = prefs.edit().putString("bypassRules", value.joinToString("\n")).apply()

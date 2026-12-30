@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingExportCertAlias: String = "Charles-CA"
     private var pendingExportCertFileName: String = "charles-ca.pem"
 
-    private val certExporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pkix-cert")) { uri: Uri? ->
+    private val certExporter = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
         val bytes = pendingExportCertBytes
         val fileName = pendingExportCertFileName
         pendingExportCertBytes = null
@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         try {
             contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) }
                 ?: throw IllegalStateException("无法写入目标文件")
-            CertHelper.saveLocalCertCopy(this, fileName, bytes)
+            CertHelper.recordExportedCertUri(this, fileName, uri)
             AlertDialog.Builder(this)
                 .setTitle("证书已导出")
                 .setMessage("已保存 $pendingExportCertAlias 证书文件（$fileName）。\n\n请在系统“安全 › 加密与凭据 › 安装证书 › CA 证书”中选择刚刚导出的文件完成安装。")
@@ -2196,6 +2196,35 @@ class MainActivity : AppCompatActivity() {
             return row
         }
 
+        var step1Expanded: Boolean? = null
+        var step2Expanded: Boolean? = null
+
+        fun collapsibleStepHeader(
+            stepNum: String,
+            title: String,
+            sub: String,
+            expanded: Boolean,
+            onToggle: (Boolean, ImageView) -> Unit
+        ): LinearLayout {
+            val row = stepHeader(stepNum, title, sub).apply {
+                background = t.rippleBox(t.surface, 13)
+                if (!t.dark) elevation = t.dp(1).toFloat()
+                setPadding(t.dp(12), t.dp(10), t.dp(12), t.dp(10))
+            }
+            val arrow = ImageView(this).apply {
+                setImageResource(R.drawable.ic_chevron_down)
+                setColorFilter(t.ink3)
+                rotation = if (expanded) 0f else -90f
+            }
+            row.addView(arrow, LinearLayout.LayoutParams(t.dp(16), t.dp(16)).apply {
+                marginStart = t.dp(8)
+            })
+            row.setOnClickListener {
+                onToggle(!expanded, arrow)
+            }
+            return row
+        }
+
         fun renderSheet() {
             ioPool.execute {
                 val installedCas = CertHelper.listInstalledUserCas()
@@ -2296,8 +2325,8 @@ class MainActivity : AppCompatActivity() {
                     }
                     body.addView(statusCard, marginBottom(t, if (localCerts.isNotEmpty() && !hasCa) 12 else 16))
 
-                    // Local Cert Already Exists Banner: prompt user to install directly without re-downloading
-                    if (localCerts.isNotEmpty()) {
+                    // Local Cert Already Exists Banner: only show when user CA is NOT yet installed
+                    if (!hasCa && localCerts.isNotEmpty()) {
                         val fileList = localCerts.take(3).joinToString("、") { it.name }
                         val localCard = LinearLayout(this).apply {
                             orientation = LinearLayout.HORIZONTAL
@@ -2331,17 +2360,26 @@ class MainActivity : AppCompatActivity() {
                         body.addView(localCard, marginBottom(t, 14))
                     }
 
-                    // Step 1: 2x3 Tool Preset Grid
+                    // Step 1 (Collapsible): 2x3 Tool Preset Grid
+                    val s1Open = step1Expanded ?: !hasCa
                     val prof = AppState.settings.activeProfile()
                     val step1Sub = if (!detectedIssuerCn.isNullOrBlank()) {
                         "已识别到代理证书：$detectedIssuerCn（也可任选下方其他工具）"
                     } else {
                         "将通过当前代理 ${prof.host}:${prof.port} 下载"
                     }
-                    body.addView(
-                        stepHeader("1", "选择抓包工具并导出证书", step1Sub),
-                        marginBottom(t, 10)
-                    )
+                    val step1Body = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        visibility = if (s1Open) View.VISIBLE else View.GONE
+                    }
+                    val step1Head = collapsibleStepHeader("1", "选择抓包工具并导出证书", step1Sub, s1Open) { _, arrow ->
+                        val next = step1Body.visibility != View.VISIBLE
+                        step1Expanded = next
+                        android.transition.TransitionManager.beginDelayedTransition(body)
+                        step1Body.visibility = if (next) View.VISIBLE else View.GONE
+                        arrow.animate().rotation(if (next) 0f else -90f).setDuration(180).start()
+                    }
+                    body.addView(step1Head, marginBottom(t, 10))
 
                     val presets = CertPresets.ALL
                     var i = 0
@@ -2396,17 +2434,32 @@ class MainActivity : AppCompatActivity() {
                                 })
                             }
                         }
-                        body.addView(gridRow, marginBottom(t, 9))
+                        step1Body.addView(gridRow, marginBottom(t, 9))
                         i += 2
                     }
+                    body.addView(step1Body, marginBottom(t, 4))
 
-                    // Step 2: System Install Actions + Wired Local Import (.cer / .pem)
-                    body.addView(
-                        stepHeader("2", "在系统安全设置中安装证书", "路径：安全 › 加密与凭据 › 安装证书 › CA 证书"),
-                        marginTopFull(t, 8)
-                    )
+                    // Step 2 (Collapsible): System Install Actions + Wired Local Import (.cer / .pem)
+                    val s2Open = step2Expanded ?: !hasCa
+                    val step2Body = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        visibility = if (s2Open) View.VISIBLE else View.GONE
+                    }
+                    val step2Head = collapsibleStepHeader(
+                        "2",
+                        "在系统安全设置中安装证书",
+                        "路径：安全 › 加密与凭据 › 安装证书 › CA 证书",
+                        s2Open
+                    ) { _, arrow ->
+                        val next = step2Body.visibility != View.VISIBLE
+                        step2Expanded = next
+                        android.transition.TransitionManager.beginDelayedTransition(body)
+                        step2Body.visibility = if (next) View.VISIBLE else View.GONE
+                        arrow.animate().rotation(if (next) 0f else -90f).setDuration(180).start()
+                    }
+                    body.addView(step2Head, marginTopFull(t, 6))
 
-                    body.addView(TextView(this).apply {
+                    step2Body.addView(TextView(this).apply {
                         text = "打开系统安全设置"
                         textSize = 14.5f
                         gravity = Gravity.CENTER
@@ -2454,13 +2507,14 @@ class MainActivity : AppCompatActivity() {
                     }
                     subRow.addView(localImportBtn, LinearLayout.LayoutParams(0, -2, 1f))
                     subRow.addView(customBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(8) })
-                    body.addView(subRow, marginTopFull(t, 8))
+                    step2Body.addView(subRow, marginTopFull(t, 8))
 
-                    body.addView(TextView(this).apply {
+                    step2Body.addView(TextView(this).apply {
                         text = "注：Android 7.0+ 部分正式版 App 默认仅信任系统 CA，调试包需在 network_security_config 中信任用户凭据。装完后点右上角“刷新”验证。"
                         textSize = 11f
                         setTextColor(t.ink3)
                     }, marginTopFull(t, 10))
+                    body.addView(step2Body)
                 }
             }
         }

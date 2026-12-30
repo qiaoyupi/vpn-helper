@@ -497,32 +497,70 @@ object CertHelper {
     )
 
     private val certExtensions = setOf("pem", "cer", "crt")
+    private const val EXPORTED_PREFS = "vpn_helper_exported_certs"
 
-    fun saveLocalCertCopy(context: Context, fileName: String, bytes: ByteArray) {
+    fun recordExportedCertUri(context: Context, fileName: String, uri: android.net.Uri) {
         try {
-            val dir = java.io.File(context.filesDir, "certs").apply { mkdirs() }
-            java.io.File(dir, fileName).writeBytes(bytes)
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (_: Exception) {
+        }
+        try {
+            val prefs = context.getSharedPreferences(EXPORTED_PREFS, Context.MODE_PRIVATE)
+            prefs.edit().putString(fileName.lowercase(), "$fileName|${uri}").apply()
         } catch (_: Exception) {
         }
     }
 
     /**
-     * Detects certificate files (.pem/.cer/.crt) already saved locally on the device:
-     * 1) App's own saved copy from previous export (filesDir/certs)
+     * Detects certificate files (.pem/.cer/.crt) that ACTUALLY exist on the device right now:
+     * 1) Previously exported SAF URIs — verified live via ContentResolver (auto-pruned if deleted)
      * 2) MediaStore.Downloads (Android 10+)
      * 3) Public Downloads directory (when accessible)
      */
     fun findLocalCertFiles(context: Context): List<LocalCertFile> {
         val seen = LinkedHashMap<String, LocalCertFile>()
 
-        // 1. App local cert cache (from previous successful exports)
+        // Clean up any legacy private cache directory from older builds
         try {
-            val dir = java.io.File(context.filesDir, "certs")
-            dir.listFiles()?.forEach { f ->
-                val ext = f.extension.lowercase()
-                if (f.isFile && f.length() > 64 && ext in certExtensions) {
-                    seen.putIfAbsent(f.name.lowercase(), LocalCertFile(f.name, "已导出到本地"))
+            val legacyDir = java.io.File(context.filesDir, "certs")
+            if (legacyDir.exists()) legacyDir.deleteRecursively()
+        } catch (_: Exception) {
+        }
+
+        // 1. Live-verify previously exported SAF URIs; prune any that the user has deleted
+        try {
+            val prefs = context.getSharedPreferences(EXPORTED_PREFS, Context.MODE_PRIVATE)
+            val staleKeys = mutableListOf<String>()
+            for ((key, rawVal) in prefs.all) {
+                val str = rawVal as? String ?: continue
+                val sep = str.indexOf('|')
+                if (sep <= 0) {
+                    staleKeys.add(key)
+                    continue
                 }
+                val name = str.substring(0, sep)
+                val uriStr = str.substring(sep + 1)
+                val exists = try {
+                    val uri = android.net.Uri.parse(uriStr)
+                    context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { afd ->
+                        afd.length != 0L
+                    } ?: false
+                } catch (_: Exception) {
+                    false
+                }
+                if (exists) {
+                    seen.putIfAbsent(name.lowercase(), LocalCertFile(name, "已导出文件"))
+                } else {
+                    staleKeys.add(key)
+                }
+            }
+            if (staleKeys.isNotEmpty()) {
+                val ed = prefs.edit()
+                staleKeys.forEach { ed.remove(it) }
+                ed.apply()
             }
         } catch (_: Exception) {
         }
@@ -574,9 +612,10 @@ object CertHelper {
     fun findLocalCertByName(context: Context, fileName: String): LocalCertFile? {
         val target = fileName.lowercase()
         val base = target.substringBeforeLast('.')
+        val ext = target.substringAfterLast('.', "")
         return findLocalCertFiles(context).firstOrNull { f ->
             val n = f.name.lowercase()
-            n == target || n.startsWith(base)
+            n == target || (n.startsWith(base) && ext.isNotEmpty() && n.endsWith(".$ext"))
         }
     }
 
