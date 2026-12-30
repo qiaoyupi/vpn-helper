@@ -25,7 +25,7 @@ object CertHelper {
     data class InstalledCa(val name: String, val sha256: String)
 
     /**
-     * Reads installed user CA certificates from AndroidCAStore (same approach as reference repo).
+     * Reads installed user CA certificates from AndroidCAStore.
      */
     fun listInstalledUserCas(): List<InstalledCa> {
         val result = mutableListOf<InstalledCa>()
@@ -68,27 +68,61 @@ object CertHelper {
     }
 
     /**
-     * Downloads a CA certificate through the configured HTTP/SOCKS5 proxy over the physical network.
-     * For HTTP proxy, uses direct Socket HTTP GET (identical to curl -x) to avoid Android URLConnection quirks.
+     * Downloads a CA certificate through the configured proxy over the physical network.
+     * - For HTTP proxy + http:// URL: uses direct Socket HTTP GET (like curl -x) with automatic
+     *   fallback to HttpURLConnection for https:// redirects or alternate Charles URL.
+     * - Validates the downloaded payload is a real certificate (not an HTML error/landing page).
      */
     fun downloadViaProxy(context: Context, certUrl: String, profile: ProxyProfile): ByteArray {
         val cm = context.getSystemService(ConnectivityManager::class.java)
         val physicalNet = findPhysicalNetwork(cm)
 
-        if (profile.mode == ProxyMode.HTTP) {
-            return downloadViaHttpProxySocket(physicalNet, certUrl, profile, 0)
+        val candidates = if (certUrl.equals("http://chls.pro/ssl", ignoreCase = true)) {
+            listOf(certUrl, "http://charlesproxy.com/getssl")
+        } else {
+            listOf(certUrl)
         }
 
-        val proxy = if (profile.mode == ProxyMode.TCP) {
-            Proxy.NO_PROXY
-        } else {
-            Proxy(Proxy.Type.SOCKS, InetSocketAddress(profile.host, profile.port))
+        var lastError: Exception? = null
+        for (targetUrl in candidates) {
+            try {
+                val bytes = if (profile.mode == ProxyMode.HTTP && targetUrl.startsWith("http://", true)) {
+                    downloadViaHttpProxySocket(physicalNet, targetUrl, profile, 0)
+                } else {
+                    downloadViaUrlConnection(physicalNet, targetUrl, profile)
+                }
+                validateCertBytes(bytes)
+                return bytes
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError ?: IllegalStateException("证书下载失败")
+    }
+
+    private fun downloadViaUrlConnection(
+        physicalNet: Network?,
+        certUrl: String,
+        profile: ProxyProfile
+    ): ByteArray {
+        val proxy = when (profile.mode) {
+            ProxyMode.HTTP -> Proxy(Proxy.Type.HTTP, InetSocketAddress(profile.host, profile.port))
+            ProxyMode.SOCKS5 -> Proxy(Proxy.Type.SOCKS, InetSocketAddress(profile.host, profile.port))
+            ProxyMode.TCP -> Proxy.NO_PROXY
         }
         val url = URL(certUrl)
         val conn = (physicalNet?.openConnection(url, proxy) ?: url.openConnection(proxy)) as HttpURLConnection
         conn.connectTimeout = 6000
         conn.readTimeout = 8000
         conn.instanceFollowRedirects = true
+        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36")
+        if (profile.mode == ProxyMode.HTTP && profile.hasAuth) {
+            val token = Base64.encodeToString(
+                "${profile.username}:${profile.password}".toByteArray(StandardCharsets.UTF_8),
+                Base64.NO_WRAP
+            )
+            conn.setRequestProperty("Proxy-Authorization", "Basic $token")
+        }
         val code = conn.responseCode
         if (code !in 200..299) {
             throw IllegalStateException("HTTP $code，请确认代理已开启且放行本机")
@@ -114,7 +148,10 @@ object CertHelper {
         profile: ProxyProfile,
         depth: Int
     ): ByteArray {
-        if (depth > 3) throw IllegalStateException("重定向次数过多")
+        if (depth > 4) throw IllegalStateException("重定向次数过多")
+        if (certUrl.startsWith("https://", true)) {
+            return downloadViaUrlConnection(physicalNet, certUrl, profile)
+        }
         val parsed = URL(certUrl)
         val hostHeader = if (parsed.port > 0) "${parsed.host}:${parsed.port}" else parsed.host
         val socket = physicalNet?.socketFactory?.createSocket() ?: Socket()
@@ -124,7 +161,7 @@ object CertHelper {
             val req = buildString {
                 append("GET ").append(certUrl).append(" HTTP/1.1\r\n")
                 append("Host: ").append(hostHeader).append("\r\n")
-                append("User-Agent: VpnHelper/1.0\r\n")
+                append("User-Agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36\r\n")
                 append("Accept: */*\r\n")
                 if (profile.hasAuth) {
                     val token = Base64.encodeToString(
@@ -133,6 +170,7 @@ object CertHelper {
                     )
                     append("Proxy-Authorization: Basic ").append(token).append("\r\n")
                 }
+                append("Proxy-Connection: close\r\n")
                 append("Connection: close\r\n\r\n")
             }
             val out = socket.getOutputStream()
@@ -141,21 +179,42 @@ object CertHelper {
 
             val inp = BufferedInputStream(socket.getInputStream())
             val headerBytes = ByteArrayOutputStream(512)
-            var state = 0
+            var prev = -1
+            var crlfState = 0
+            var foundEnd = false
             while (headerBytes.size() < 16384) {
                 val b = inp.read()
-                if (b < 0) throw EOFException("代理未返回完整响应头")
+                if (b < 0) break
                 headerBytes.write(b)
-                state = when {
-                    b == '\r'.code && (state == 0 || state == 2) -> state + 1
-                    b == '\n'.code && (state == 1 || state == 3) -> state + 1
+                // Match either \r\n\r\n or \n\n
+                crlfState = when {
+                    b == '\r'.code && (crlfState == 0 || crlfState == 2) -> crlfState + 1
+                    b == '\n'.code && (crlfState == 1 || crlfState == 3) -> crlfState + 1
                     else -> 0
                 }
-                if (state == 4) break
+                if (crlfState == 4 || (prev == '\n'.code && b == '\n'.code)) {
+                    foundEnd = true
+                    break
+                }
+                prev = b
+            }
+
+            if (!foundEnd) {
+                if (headerBytes.size() == 0) {
+                    throw EOFException(
+                        "代理直接断开了连接（未返回数据）。请确认：\n" +
+                            "1. 电脑端是否弹出“允许连接”确认框\n" +
+                            "2. 代理端口协议为 HTTP（而非 SOCKS5）\n" +
+                            "3. 防火墙与 Access Control 已放行本机"
+                    )
+                }
+                val preview = String(headerBytes.toByteArray(), StandardCharsets.ISO_8859_1)
+                    .lineSequence().firstOrNull().orEmpty().take(80)
+                throw EOFException("代理响应头不完整 ($preview)")
             }
 
             val headerText = String(headerBytes.toByteArray(), StandardCharsets.ISO_8859_1)
-            val lines = headerText.split("\r\n")
+            val lines = headerText.replace("\r\n", "\n").split("\n")
             val statusLine = lines.firstOrNull().orEmpty()
             val code = statusLine.split(" ").getOrNull(1)?.toIntOrNull() ?: 0
             val headers = mutableMapOf<String, String>()
@@ -176,16 +235,20 @@ object CertHelper {
                 throw IllegalStateException("HTTP $code ($statusLine)")
             }
 
+            val contentLength = headers["content-length"]?.toIntOrNull()
+            val isChunked = headers["transfer-encoding"]?.contains("chunked", true) == true
             val rawBody = ByteArrayOutputStream()
             val buf = ByteArray(4096)
             while (true) {
-                val n = inp.read(buf)
+                val remaining = if (contentLength != null && !isChunked) contentLength - rawBody.size() else buf.size
+                if (remaining <= 0) break
+                val n = inp.read(buf, 0, minOf(buf.size, remaining))
                 if (n <= 0) break
                 rawBody.write(buf, 0, n)
                 if (rawBody.size() > 256 * 1024) throw IllegalStateException("证书文件过大")
             }
 
-            val body = if (headers["transfer-encoding"]?.contains("chunked", true) == true) {
+            val body = if (isChunked) {
                 decodeChunked(rawBody.toByteArray())
             } else {
                 rawBody.toByteArray()
@@ -194,6 +257,14 @@ object CertHelper {
             return body
         } finally {
             try { socket.close() } catch (_: Exception) {}
+        }
+    }
+
+    private fun validateCertBytes(bytes: ByteArray) {
+        if (bytes.isEmpty()) throw IllegalStateException("下载的证书内容为空")
+        val head = String(bytes, 0, minOf(bytes.size, 128), StandardCharsets.ISO_8859_1).trimStart()
+        if (head.startsWith("<!DOCTYPE", true) || head.startsWith("<html", true)) {
+            throw IllegalStateException("下载到的是网页而非证书，请确认代理模式为 HTTP 且电脑端抓包工具已开启")
         }
     }
 
@@ -215,6 +286,298 @@ object CertHelper {
             pos += copyLen + 2
         }
         return out.toByteArray()
+    }
+
+    enum class CertVerifyState {
+        MATCHED,      // Proxy is MITM-ing HTTPS and its CA is trusted & installed in user CA store
+        MISMATCH,     // Proxy is MITM-ing HTTPS, but installed user CA does NOT match (or not installed)
+        PASSTHROUGH,  // Proxy passed through real HTTPS cert (SSL Proxying not active on probe host)
+        UNAVAILABLE   // Could not perform TLS check (non-HTTP proxy or network error)
+    }
+
+    data class CertVerifyResult(
+        val state: CertVerifyState,
+        val matchedCaName: String? = null,
+        val detectedIssuerCn: String? = null,
+        val suggestedPresetId: String? = null,
+        val detail: String = ""
+    )
+
+    private fun extractCn(dn: String): String {
+        return dn.split(",").firstOrNull { it.trim().startsWith("CN=", true) }
+            ?.substringAfter("=")?.trim()?.ifBlank { dn } ?: dn
+    }
+
+    private fun inferPresetId(issuer: String?): String? {
+        if (issuer.isNullOrBlank()) return null
+        val lower = issuer.lowercase()
+        return when {
+            "charles" in lower -> "charles"
+            "fiddler" in lower -> "fiddler"
+            "mitmproxy" in lower -> "mitmproxy"
+            "whistle" in lower -> "whistle"
+            "proxyman" in lower -> "proxyman"
+            "reqable" in lower -> "reqable"
+            else -> null
+        }
+    }
+
+    /**
+     * Performs a real TLS handshake through the active HTTP proxy (CONNECT example.com:443)
+     * against AndroidCAStore (system + user CAs) to verify whether the exact right CA cert
+     * for this proxy is installed on the phone.
+     */
+    fun verifyProxyHttpsCert(
+        context: Context,
+        profile: ProxyProfile,
+        installedUserCas: List<InstalledCa> = listInstalledUserCas()
+    ): CertVerifyResult {
+        if (profile.mode != ProxyMode.HTTP) {
+            return CertVerifyResult(CertVerifyState.UNAVAILABLE)
+        }
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        val physicalNet = findPhysicalNetwork(cm)
+        val rawSocket = physicalNet?.socketFactory?.createSocket() ?: Socket()
+        return try {
+            rawSocket.soTimeout = 4000
+            rawSocket.connect(InetSocketAddress(profile.host, profile.port), 3500)
+
+            val connectReq = buildString {
+                append("CONNECT example.com:443 HTTP/1.1\r\n")
+                append("Host: example.com:443\r\n")
+                if (profile.hasAuth) {
+                    val token = Base64.encodeToString(
+                        "${profile.username}:${profile.password}".toByteArray(StandardCharsets.UTF_8),
+                        Base64.NO_WRAP
+                    )
+                    append("Proxy-Authorization: Basic ").append(token).append("\r\n")
+                }
+                append("\r\n")
+            }
+            val out = rawSocket.getOutputStream()
+            out.write(connectReq.toByteArray(StandardCharsets.US_ASCII))
+            out.flush()
+
+            // Consume CONNECT response headers
+            val inp = rawSocket.getInputStream()
+            val headerBuf = ByteArrayOutputStream(256)
+            var state = 0
+            while (headerBuf.size() < 4096) {
+                val b = inp.read()
+                if (b < 0) return CertVerifyResult(CertVerifyState.UNAVAILABLE)
+                headerBuf.write(b)
+                state = when {
+                    b == '\r'.code && (state == 0 || state == 2) -> state + 1
+                    b == '\n'.code && (state == 1 || state == 3) -> state + 1
+                    else -> 0
+                }
+                if (state == 4) break
+            }
+            val statusLine = String(headerBuf.toByteArray(), StandardCharsets.ISO_8859_1)
+                .lineSequence().firstOrNull().orEmpty()
+            if (!statusLine.contains(" 200")) {
+                return CertVerifyResult(CertVerifyState.UNAVAILABLE, detail = statusLine)
+            }
+
+            // Build TrustManager backed by AndroidCAStore (includes both system:* and user:* CAs)
+            val ks = KeyStore.getInstance("AndroidCAStore").apply { load(null, null) }
+            val userCerts = mutableListOf<Pair<String, X509Certificate>>()
+            val aliases = ks.aliases()
+            while (aliases.hasMoreElements()) {
+                val alias = aliases.nextElement()
+                if (!alias.startsWith("user:")) continue
+                val cert = ks.getCertificate(alias) as? X509Certificate ?: continue
+                val dn = cert.subjectX500Principal.name
+                val cn = dn.split(",").firstOrNull { it.trim().startsWith("CN=", true) }
+                    ?.substringAfter("=")?.trim() ?: dn
+                userCerts.add(cn to cert)
+            }
+
+            val tmf = javax.net.ssl.TrustManagerFactory.getInstance(
+                javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm()
+            )
+            tmf.init(ks)
+            val defaultTm = tmf.trustManagers.filterIsInstance<javax.net.ssl.X509TrustManager>().firstOrNull()
+                ?: return CertVerifyResult(CertVerifyState.UNAVAILABLE)
+
+            // Capture server cert chain issuer even if trust verification fails
+            var capturedIssuerCn: String? = null
+            val inspectingTm = object : javax.net.ssl.X509TrustManager {
+                override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
+                    defaultTm.checkClientTrusted(chain, authType)
+                }
+
+                override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+                    val rootOrLeaf = chain.lastOrNull() ?: chain.firstOrNull()
+                    if (rootOrLeaf != null) {
+                        capturedIssuerCn = extractCn(rootOrLeaf.issuerX500Principal.name)
+                    }
+                    defaultTm.checkServerTrusted(chain, authType)
+                }
+
+                override fun getAcceptedIssuers(): Array<X509Certificate> = defaultTm.acceptedIssuers
+            }
+
+            val sslCtx = javax.net.ssl.SSLContext.getInstance("TLS")
+            sslCtx.init(null, arrayOf<javax.net.ssl.TrustManager>(inspectingTm), null)
+
+            val sslSocket = sslCtx.socketFactory.createSocket(
+                rawSocket,
+                "example.com",
+                443,
+                true
+            ) as javax.net.ssl.SSLSocket
+            sslSocket.soTimeout = 4000
+            try {
+                sslSocket.startHandshake()
+            } catch (e: javax.net.ssl.SSLHandshakeException) {
+                return CertVerifyResult(
+                    state = CertVerifyState.MISMATCH,
+                    detectedIssuerCn = capturedIssuerCn,
+                    suggestedPresetId = inferPresetId(capturedIssuerCn),
+                    detail = e.cause?.message ?: e.message ?: "证书不受信任"
+                )
+            } catch (e: java.security.cert.CertificateException) {
+                return CertVerifyResult(
+                    state = CertVerifyState.MISMATCH,
+                    detectedIssuerCn = capturedIssuerCn,
+                    suggestedPresetId = inferPresetId(capturedIssuerCn),
+                    detail = e.message ?: "证书校验失败"
+                )
+            }
+
+            val peerChain = sslSocket.session.peerCertificates.filterIsInstance<X509Certificate>()
+            // Check if any cert in the peer chain is issued by / signed by a user-installed CA
+            var matchedName: String? = null
+            outer@ for (peer in peerChain) {
+                for ((cn, userCa) in userCerts) {
+                    if (peer.issuerX500Principal == userCa.subjectX500Principal ||
+                        peer.subjectX500Principal == userCa.subjectX500Principal
+                    ) {
+                        try {
+                            peer.verify(userCa.publicKey)
+                            matchedName = cn
+                            break@outer
+                        } catch (_: Exception) {
+                            if (peer.encoded.contentEquals(userCa.encoded)) {
+                                matchedName = cn
+                                break@outer
+                            }
+                        }
+                    }
+                }
+            }
+
+            try { sslSocket.close() } catch (_: Exception) {}
+
+            if (matchedName != null) {
+                CertVerifyResult(
+                    state = CertVerifyState.MATCHED,
+                    matchedCaName = matchedName,
+                    detectedIssuerCn = capturedIssuerCn,
+                    suggestedPresetId = inferPresetId(matchedName)
+                )
+            } else {
+                CertVerifyResult(
+                    state = CertVerifyState.PASSTHROUGH,
+                    matchedCaName = installedUserCas.firstOrNull()?.name,
+                    detectedIssuerCn = capturedIssuerCn
+                )
+            }
+        } catch (_: Exception) {
+            CertVerifyResult(CertVerifyState.UNAVAILABLE)
+        } finally {
+            try { rawSocket.close() } catch (_: Exception) {}
+        }
+    }
+
+    data class LocalCertFile(
+        val name: String,
+        val sourceHint: String
+    )
+
+    private val certExtensions = setOf("pem", "cer", "crt")
+
+    fun saveLocalCertCopy(context: Context, fileName: String, bytes: ByteArray) {
+        try {
+            val dir = java.io.File(context.filesDir, "certs").apply { mkdirs() }
+            java.io.File(dir, fileName).writeBytes(bytes)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * Detects certificate files (.pem/.cer/.crt) already saved locally on the device:
+     * 1) App's own saved copy from previous export (filesDir/certs)
+     * 2) MediaStore.Downloads (Android 10+)
+     * 3) Public Downloads directory (when accessible)
+     */
+    fun findLocalCertFiles(context: Context): List<LocalCertFile> {
+        val seen = LinkedHashMap<String, LocalCertFile>()
+
+        // 1. App local cert cache (from previous successful exports)
+        try {
+            val dir = java.io.File(context.filesDir, "certs")
+            dir.listFiles()?.forEach { f ->
+                val ext = f.extension.lowercase()
+                if (f.isFile && f.length() > 64 && ext in certExtensions) {
+                    seen.putIfAbsent(f.name.lowercase(), LocalCertFile(f.name, "已导出到本地"))
+                }
+            }
+        } catch (_: Exception) {
+        }
+
+        // 2. MediaStore.Downloads (API 29+)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            try {
+                val uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                val projection = arrayOf(
+                    android.provider.MediaStore.Downloads.DISPLAY_NAME,
+                    android.provider.MediaStore.Downloads.SIZE
+                )
+                context.contentResolver.query(uri, projection, null, null, null)?.use { c ->
+                    val nameIdx = c.getColumnIndex(android.provider.MediaStore.Downloads.DISPLAY_NAME)
+                    val sizeIdx = c.getColumnIndex(android.provider.MediaStore.Downloads.SIZE)
+                    while (c.moveToNext()) {
+                        val name = if (nameIdx >= 0) c.getString(nameIdx) else null
+                        val size = if (sizeIdx >= 0) c.getLong(sizeIdx) else 0L
+                        if (!name.isNullOrBlank() && size in 64..262144) {
+                            val ext = name.substringAfterLast('.', "").lowercase()
+                            if (ext in certExtensions) {
+                                seen.putIfAbsent(name.lowercase(), LocalCertFile(name, "下载目录"))
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        // 3. Public Downloads folder fallback
+        try {
+            @Suppress("DEPRECATION")
+            val dlDir = android.os.Environment.getExternalStoragePublicDirectory(
+                android.os.Environment.DIRECTORY_DOWNLOADS
+            )
+            dlDir?.listFiles()?.forEach { f ->
+                val ext = f.extension.lowercase()
+                if (f.isFile && f.length() in 64..262144 && ext in certExtensions) {
+                    seen.putIfAbsent(f.name.lowercase(), LocalCertFile(f.name, "下载目录"))
+                }
+            }
+        } catch (_: Exception) {
+        }
+
+        return seen.values.toList()
+    }
+
+    fun findLocalCertByName(context: Context, fileName: String): LocalCertFile? {
+        val target = fileName.lowercase()
+        val base = target.substringBeforeLast('.')
+        return findLocalCertFiles(context).firstOrNull { f ->
+            val n = f.name.lowercase()
+            n == target || n.startsWith(base)
+        }
     }
 
     fun buildInstallIntent(certBytes: ByteArray, alias: String): Intent {

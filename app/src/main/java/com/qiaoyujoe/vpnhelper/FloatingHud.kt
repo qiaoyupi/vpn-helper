@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.TextUtils
 import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
@@ -28,10 +29,10 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 
 /**
- * Obsidian Floating Puck & Compact V3 Command HUD matching ui-design.html:
- * - Collapsed: 52dp obsidian glass puck (#E00C0F14) with 2dp emerald/slate ring, pulse waveform icon, amber counter badge
- * - Dragging: bottom 56dp obsidian drop ring with X icon (scales & turns red on hover) + pill caption
- * - Expanded: 280dp sleek card with Power, Probe, Profile switch, QUIC/Scope toggles, and live V3 status
+ * Floating Puck & Compact Command HUD:
+ * - Collapsed: 52dp obsidian glass puck with 2dp emerald/slate ring, pulse waveform icon, badge.
+ * - Dragging: bottom 56dp drop ring with X icon (scales & turns red on hover).
+ * - Expanded: 280dp card with in-place child updates on 1-second tick (no removeAllViews flicker).
  */
 class FloatingHud(private val service: Service) {
 
@@ -61,6 +62,17 @@ class FloatingHud(private val service: Service) {
     private var bubbleBadge: TextView? = null
     private var panelView: LinearLayout? = null
     private var layout: WindowManager.LayoutParams? = null
+
+    // In-place panel view references (prevents dropped taps on 1s tick)
+    private var panelBuiltDark: Boolean? = null
+    private var panelDot: View? = null
+    private var panelModePill: TextView? = null
+    private var panelAddrTv: TextView? = null
+    private var panelSwitchBtn: View? = null
+    private var panelPowerBtn: TextView? = null
+    private var panelQuicBtn: TextView? = null
+    private var panelScopeBtn: TextView? = null
+    private var panelFootTv: TextView? = null
 
     private var dropTarget: LinearLayout? = null
     private var dropRing: FrameLayout? = null
@@ -116,8 +128,7 @@ class FloatingHud(private val service: Service) {
             val activeCnt = AppState.activeConnections.get()
             val fails = AppState.failCount.get()
 
-            // Obsidian puck (#E00C0F14) with 2dp emerald (#10B981) or slate (#64748B) border
-            val borderCol = Color.parseColor(if (run) "#10B981" else "#64748B")
+            val borderCol = Color.parseColor(if (run) "#22C58B" else "#64748B")
             val iconCol = Color.parseColor(if (run) "#34D399" else "#94A3B8")
             bubbleRing?.background = t.oval(0xE00C0F14.toInt(), borderCol, 2)
             bubbleIcon?.setColorFilter(iconCol)
@@ -126,7 +137,7 @@ class FloatingHud(private val service: Service) {
             if (badgeVal > 0) {
                 bubbleBadge?.visibility = View.VISIBLE
                 bubbleBadge?.text = badgeVal.toString()
-                bubbleBadge?.background = t.box(Color.parseColor(if (fails > 0) "#EF4444" else "#F59E0B"), 10)
+                bubbleBadge?.background = t.box(Color.parseColor(if (fails > 0) "#F87171" else "#F59E0B"), 10)
                 bubbleBadge?.setTextColor(if (fails > 0) Color.WHITE else Color.parseColor("#0C0F14"))
             } else {
                 bubbleBadge?.visibility = View.GONE
@@ -134,7 +145,8 @@ class FloatingHud(private val service: Service) {
         } else {
             bubbleView?.visibility = View.GONE
             panelView?.visibility = View.VISIBLE
-            rebuildPanel(t)
+            ensurePanelBuilt(t)
+            bindPanelState(t)
         }
     }
 
@@ -142,7 +154,6 @@ class FloatingHud(private val service: Service) {
         val t = UiTheme(context, AppState.settings.darkTheme)
         root = FrameLayout(context)
 
-        // Obsidian Puck (52dp + 4dp room for top-right counter badge)
         bubbleView = FrameLayout(context)
         bubbleRing = FrameLayout(context).apply {
             elevation = t.dp(6).toFloat()
@@ -168,12 +179,12 @@ class FloatingHud(private val service: Service) {
         bubbleView!!.addView(bubbleBadge, FrameLayout.LayoutParams(-2, t.dp(19), Gravity.TOP or Gravity.END))
         attachDrag(bubbleView!!)
 
-        // Panel
         panelView = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(t.dp(13), t.dp(11), t.dp(13), t.dp(12))
             visibility = View.GONE
         }
+        panelBuiltDark = null
 
         root!!.addView(bubbleView, FrameLayout.LayoutParams(-2, -2))
         root!!.addView(panelView, FrameLayout.LayoutParams(-1, -2))
@@ -206,94 +217,103 @@ class FloatingHud(private val service: Service) {
         }
     }
 
-    private fun rebuildPanel(t: UiTheme) {
+    private fun ensurePanelBuilt(t: UiTheme) {
         val panel = panelView ?: return
+        if (panelBuiltDark == t.dark && panel.childCount > 0) return
+        panelBuiltDark = t.dark
+
         panel.removeAllViews()
-        panel.background = t.box(t.surface, 16, t.line, 1)
+        panel.background = t.box(t.surface, 16, t.lineStrong, 1)
         panel.elevation = t.dp(10).toFloat()
 
-        val settings = AppState.settings
-        val prof = settings.activeProfile()
-        val run = AppState.vpnRunning
-
-        // Header: dot + VPN 助手 HUD + mode pill + fold button
+        // Header: dot + 抓包助手 + mode pill + 36dp fold vector button
         val head = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        head.addView(View(context).apply {
-            background = t.oval(if (run) t.green else t.ink3)
-        }, LinearLayout.LayoutParams(t.dp(8), t.dp(8)))
+        panelDot = View(context)
+        head.addView(panelDot, LinearLayout.LayoutParams(t.dp(8), t.dp(8)))
         head.addView(TextView(context).apply {
             text = " 抓包助手"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         })
-        head.addView(TextView(context).apply {
-            text = prof.mode.shortLabel
+        panelModePill = TextView(context).apply {
             textSize = 10f
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.blue)
             background = t.box(t.blueBg, 6)
             setPadding(t.dp(6), t.dp(2), t.dp(6), t.dp(2))
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
+        }
+        head.addView(panelModePill, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
         head.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        head.addView(TextView(context).apply {
-            text = "⌃"
-            textSize = 14f
-            gravity = Gravity.CENTER
-            setTextColor(t.ink2)
-            background = t.rippleBox(t.card, 8)
+        val foldBtn = FrameLayout(context).apply {
+            contentDescription = "收起悬浮面板"
+            background = t.rippleBox(t.well, 10)
             setOnClickListener { collapsed = true; refresh() }
-        }, LinearLayout.LayoutParams(t.dp(28), t.dp(28)))
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_close)
+                setColorFilter(t.ink2)
+            }, FrameLayout.LayoutParams(t.dp(15), t.dp(15), Gravity.CENTER))
+        }
+        head.addView(foldBtn, LinearLayout.LayoutParams(t.dp(34), t.dp(34)))
         panel.addView(head)
 
         // Profile selector bar
         val addrRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = t.rippleBox(t.card, 10)
-            setPadding(t.dp(10), t.dp(8), t.dp(10), t.dp(8))
+            background = t.rippleBox(t.well, 10)
+            setPadding(t.dp(10), t.dp(9), t.dp(10), t.dp(9))
             setOnClickListener {
+                val settings = AppState.settings
                 val list = settings.profiles
                 if (list.size > 1) {
-                    val idx = list.indexOfFirst { it.id == prof.id }.coerceAtLeast(0)
+                    val cur = settings.activeProfile()
+                    val idx = list.indexOfFirst { it.id == cur.id }.coerceAtLeast(0)
                     settings.activeProfileId = list[(idx + 1) % list.size].id
                     ProxyVpnService.restartIfRunning(context)
                     refresh()
                 }
             }
         }
-        addrRow.addView(TextView(context).apply {
-            text = "${prof.name} (${prof.host}:${prof.port})"
+        panelAddrTv = TextView(context).apply {
             textSize = 11.5f
             maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
+            ellipsize = TextUtils.TruncateAt.END
             typeface = Typeface.MONOSPACE
             setTextColor(t.ink1)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        if (settings.profiles.size > 1) {
-            addrRow.addView(TextView(context).apply {
-                text = "切换 ↻"
-                textSize = 10.5f
-                setTextColor(t.blue)
-            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
         }
+        panelSwitchBtn = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(TextView(context).apply {
+                text = "切换"
+                textSize = 10.5f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(t.blue)
+            })
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_swap)
+                setColorFilter(t.blue)
+            }, LinearLayout.LayoutParams(t.dp(12), t.dp(12)).apply {
+                marginStart = t.dp(3)
+            })
+        }
+        addrRow.addView(panelAddrTv, LinearLayout.LayoutParams(0, -2, 1f))
+        addrRow.addView(panelSwitchBtn, LinearLayout.LayoutParams(-2, -2).apply { marginStart = t.dp(6) })
         panel.addView(addrRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(8) })
 
         // 2-col Primary Actions: Power | Probe
         val btnRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val power = TextView(context).apply {
-            text = if (run) "停止转发" else "一键启动"
+        panelPowerBtn = TextView(context).apply {
             textSize = 12f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
-            setTextColor(if (run) t.red else t.onAccent)
-            background = t.rippleBox(if (run) t.redBg else t.green, 10)
-            setPadding(0, t.dp(9), 0, t.dp(9))
+            setPadding(0, t.dp(10), 0, t.dp(10))
             setOnClickListener {
-                if (run) {
+                if (AppState.vpnRunning) {
                     ProxyVpnService.stop(context)
                 } else {
                     if (VpnService.prepare(context) == null) {
@@ -304,52 +324,48 @@ class FloatingHud(private val service: Service) {
                 }
             }
         }
-        val probe = TextView(context).apply {
+        val probeBtn = TextView(context).apply {
             text = "测连通性"
             textSize = 12f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
-            background = t.rippleBox(t.card, 10)
-            setPadding(0, t.dp(9), 0, t.dp(9))
+            background = t.rippleBox(t.well, 10)
+            setPadding(0, t.dp(10), 0, t.dp(10))
             setOnClickListener {
+                val prof = AppState.settings.activeProfile()
                 Toast.makeText(context, "正在测试 ${prof.host}:${prof.port}…", Toast.LENGTH_SHORT).show()
                 probePool.execute {
                     val res = ProxyProbe.test(context, prof)
                     main.post {
-                        settings.upsertProfile(prof.copy(latencyText = res.latencyText, healthy = res.ok))
+                        AppState.settings.upsertProfile(prof.copy(latencyText = res.latencyText, healthy = res.ok))
                         Toast.makeText(context, res.summary, Toast.LENGTH_SHORT).show()
                         refresh()
                     }
                 }
             }
         }
-        btnRow.addView(power, LinearLayout.LayoutParams(0, -2, 1f))
-        btnRow.addView(probe, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(6) })
+        btnRow.addView(panelPowerBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        btnRow.addView(probeBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(6) })
         panel.addView(btnRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(8) })
 
         // 2-col Quick Chips: QUIC | Scope
         val quickRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        quickRow.addView(TextView(context).apply {
-            text = if (settings.blockQuic) "屏蔽 UDP 443" else "UDP 放行"
+        panelQuicBtn = TextView(context).apply {
             textSize = 11f
             gravity = Gravity.CENTER
-            setTypeface(null, if (settings.blockQuic) Typeface.BOLD else Typeface.NORMAL)
-            setTextColor(if (settings.blockQuic) t.amber else t.ink2)
-            background = t.rippleBox(if (settings.blockQuic) t.amberBg else t.card, 9)
-            setPadding(0, t.dp(7), 0, t.dp(7))
-            setOnClickListener { settings.blockQuic = !settings.blockQuic; refresh() }
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-
-        quickRow.addView(TextView(context).apply {
-            text = if (settings.scope == ProxyScope.GLOBAL) "全局代理" else "分应用 (${settings.selectedPackages.size})"
-            textSize = 11f
-            gravity = Gravity.CENTER
-            setTypeface(null, if (settings.scope == ProxyScope.SELECTED) Typeface.BOLD else Typeface.NORMAL)
-            setTextColor(if (settings.scope == ProxyScope.SELECTED) t.blue else t.ink2)
-            background = t.rippleBox(if (settings.scope == ProxyScope.SELECTED) t.blueBg else t.card, 9)
-            setPadding(0, t.dp(7), 0, t.dp(7))
+            setPadding(0, t.dp(8), 0, t.dp(8))
             setOnClickListener {
+                AppState.settings.blockQuic = !AppState.settings.blockQuic
+                refresh()
+            }
+        }
+        panelScopeBtn = TextView(context).apply {
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setPadding(0, t.dp(8), 0, t.dp(8))
+            setOnClickListener {
+                val settings = AppState.settings
                 if (settings.selectedPackages.isNotEmpty()) {
                     settings.scope = if (settings.scope == ProxyScope.GLOBAL) ProxyScope.SELECTED else ProxyScope.GLOBAL
                     ProxyVpnService.restartIfRunning(context)
@@ -358,28 +374,74 @@ class FloatingHud(private val service: Service) {
                     openMainApp()
                 }
             }
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(6) })
+        }
+        quickRow.addView(panelQuicBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        quickRow.addView(panelScopeBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = t.dp(6) })
         panel.addView(quickRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(7) })
 
-        // Footer: V3 compact status + Home link
+        // Footer: compact status + Home link
         val foot = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        foot.addView(TextView(context).apply {
-            text = "活跃 ${AppState.activeConnections.get()} · 异常 ${AppState.failCount.get()}"
+        panelFootTv = TextView(context).apply {
             textSize = 10.5f
             setTextColor(t.ink3)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        foot.addView(TextView(context).apply {
-            text = "打开主界面 ▸"
-            textSize = 11f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(t.blue)
-            setPadding(t.dp(6), t.dp(2), 0, t.dp(2))
+        }
+        foot.addView(panelFootTv, LinearLayout.LayoutParams(0, -2, 1f))
+        foot.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(t.dp(6), t.dp(4), 0, t.dp(4))
             setOnClickListener { openMainApp() }
+            addView(TextView(context).apply {
+                text = "打开主界面"
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(t.blue)
+            })
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_chevron_right)
+                setColorFilter(t.blue)
+            }, LinearLayout.LayoutParams(t.dp(13), t.dp(13)).apply {
+                marginStart = t.dp(2)
+            })
         })
         panel.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = t.dp(9) })
+    }
+
+    private fun bindPanelState(t: UiTheme) {
+        val settings = AppState.settings
+        val prof = settings.activeProfile()
+        val run = AppState.vpnRunning
+
+        panelDot?.background = t.oval(if (run) t.green else t.ink3)
+        panelModePill?.text = prof.mode.shortLabel
+        panelAddrTv?.text = "${prof.name} (${prof.host}:${prof.port})"
+        panelSwitchBtn?.visibility = if (settings.profiles.size > 1) View.VISIBLE else View.GONE
+
+        panelPowerBtn?.apply {
+            text = if (run) "停止转发" else "启动转发"
+            setTextColor(if (run) t.red else t.bg)
+            background = t.rippleBox(if (run) t.redBg else t.ink1, 10)
+        }
+
+        panelQuicBtn?.apply {
+            text = if (settings.blockQuic) "屏蔽 UDP 443" else "UDP 放行"
+            setTypeface(null, if (settings.blockQuic) Typeface.BOLD else Typeface.NORMAL)
+            setTextColor(if (settings.blockQuic) t.amber else t.ink2)
+            background = t.rippleBox(if (settings.blockQuic) t.amberBg else t.well, 9)
+        }
+
+        panelScopeBtn?.apply {
+            val isSel = settings.scope == ProxyScope.SELECTED
+            text = if (isSel) "分应用 (${settings.selectedPackages.size})" else "全局接管"
+            setTypeface(null, if (isSel) Typeface.BOLD else Typeface.NORMAL)
+            setTextColor(if (isSel) t.blue else t.ink2)
+            background = t.rippleBox(if (isSel) t.blueBg else t.well, 9)
+        }
+
+        panelFootTv?.text = "活跃 ${AppState.activeConnections.get()} · 异常 ${AppState.failCount.get()}"
     }
 
     private fun attachDrag(target: View) {
@@ -552,6 +614,7 @@ class FloatingHud(private val service: Service) {
         }
         attached = false
         root = null
+        panelBuiltDark = null
     }
 
     private fun openMainApp() {

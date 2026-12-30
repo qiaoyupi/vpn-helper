@@ -50,7 +50,7 @@ object ProxyProbe {
             when (profile.mode) {
                 ProxyMode.TCP -> ProbeResult(
                     ok = true,
-                    latencyText = "已连通 ${tcpMs}ms",
+                    latencyText = "${tcpMs}ms",
                     summary = "TCP 端口可达 (${tcpMs}ms)",
                     detail = "已与 ${profile.host}:${profile.port} 完成 TCP 握手，可进行直连透传。"
                 )
@@ -77,7 +77,7 @@ object ProxyProbe {
                     when {
                         statusLine.contains(" 200") -> ProbeResult(
                             ok = true,
-                            latencyText = "已连通 ${totalMs}ms",
+                            latencyText = "${totalMs}ms",
                             summary = "连接正常 · HTTP 代理可用 (${totalMs}ms)",
                             detail = "代理响应：$statusLine"
                         )
@@ -117,7 +117,7 @@ object ProxyProbe {
                     if (ver == 0x05 && (method == 0x00 || method == 0x02)) {
                         ProbeResult(
                             ok = true,
-                            latencyText = "已连通 ${totalMs}ms",
+                            latencyText = "${totalMs}ms",
                             summary = "SOCKS5 代理可用 (${totalMs}ms)",
                             detail = "SOCKS5 握手成功，认证方式=0x${method.toString(16)}"
                         )

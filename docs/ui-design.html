@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VPN Helper — 原创 Android 精密网络仪表盘 UI 设计稿</title>
+<title>抓包助手 — 原创 Android 精密网络仪表盘 UI 设计稿</title>
 <style>
 /* ─────────────────────────────────────────────────────────────
  * 1. Motion & Typography Tokens (emil-design-eng + ui-ux-pro-max)
@@ -790,6 +790,943 @@ ul { padding: 0; list-style: none; }
 .prof-edit-btn:active { transform: scale(0.94); }
 .prof-edit-btn svg { width: 15px; height: 15px; }
 
+
+/* ══ V5 Impeccable Tunnel Craft (On V4 DNA: #0D1117 / #F3F5F8) ══ */
+.device-theme.v5-craft[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #212731;
+  --well: #10151c;
+  --border: rgba(240, 246, 252, 0.065);
+  --border-strong: rgba(240, 246, 252, 0.12);
+  --ink: #f0f6fc;
+  --ink-2: #b1bac4;
+  --ink-3: #8b949e;
+  --sig-green: #22c58b;
+  --sig-green-ink: #34d399;
+  --sig-green-soft: rgba(34, 197, 139, 0.14);
+  --sig-blue: #58a6ff;
+  --sig-blue-ink: #79c0ff;
+  --sig-blue-soft: rgba(88, 166, 255, 0.14);
+  --sig-red: #f87171;
+  --sig-red-ink: #fca5a5;
+  --sig-red-soft: rgba(248, 113, 113, 0.13);
+}
+.device-theme.v5-craft[data-theme="light"] {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #edf1f6;
+  --well: #e9edf3;
+  --border: rgba(15, 23, 42, 0.065);
+  --border-strong: rgba(15, 23, 42, 0.12);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #526071;
+  --sig-green: #0d9488;
+  --sig-green-ink: #0f766e;
+  --sig-green-soft: rgba(13, 148, 136, 0.11);
+  --sig-blue: #2563eb;
+  --sig-blue-ink: #1d4ed8;
+  --sig-blue-soft: rgba(37, 99, 235, 0.10);
+  --sig-red: #dc2626;
+  --sig-red-ink: #b91c1c;
+  --sig-red-soft: rgba(220, 38, 38, 0.09);
+}
+
+.v5-screen {
+  display: flex;
+  flex-direction: column;
+  padding: 0 2px 8px;
+}
+
+/* Topbar: locked optically to the 16px card grid below */
+.v5-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 16px;
+}
+.v5-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0;
+  padding-left: 2px;
+}
+.v5-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.v5-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.v5-icon-btn:hover { background: var(--surface); color: var(--ink); }
+.v5-icon-btn:active { transform: scale(0.94); }
+.v5-icon-btn svg { width: 18px; height: 18px; }
+
+/* Open-canvas live status strip */
+.v5-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 12px;
+}
+.v5-state-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.v5-state-left.live { color: var(--ink); }
+.v5-beacon {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--ink-3);
+}
+.v5-beacon.live {
+  background: var(--sig-green);
+  box-shadow: 0 0 0 3px var(--sig-green-soft);
+}
+.v5-timer {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.v5-probe-link {
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--sig-green-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+.v5-probe-link.fail { color: var(--sig-red-ink); }
+.v5-probe-link:active { opacity: 0.65; }
+
+/* Unified Matte Endpoint Slab (16px outer radius, bold IP:Port focal readout) */
+.v5-slab {
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.v5-ep-head {
+  padding: 15px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v5-ep-addr-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v5-lat-chip {
+  border: 0;
+  background: var(--sig-green-soft);
+  color: var(--sig-green-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: transform 140ms var(--emil-ease-out), opacity 140ms ease;
+}
+.v5-lat-chip.fail {
+  background: var(--sig-red-soft);
+  color: var(--sig-red-ink);
+}
+.v5-lat-chip:active { transform: scale(0.95); }
+.v5-ep-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.v5-head-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sig-green-ink);
+  background: var(--sig-green-bg);
+  padding: 3px 8px;
+  border-radius: 8px;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.v5-endpoint-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+.v5-endpoint-btn:hover { background: rgba(128, 128, 128, 0.04); }
+.v5-endpoint-btn:active { background: rgba(128, 128, 128, 0.08); }
+.v5-ep-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v5-ep-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.v5-ep-addr {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v5-switch-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  flex: 0 0 auto;
+}
+
+.v5-slab-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  border-top: 1px solid var(--border);
+}
+.v5-proto-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.v5-proto-pill {
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.v5-proto-pill.active {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.v5-edit-link {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.v5-edit-link:hover { color: var(--ink); background: var(--surface-2); }
+
+/* Slim Dual-Rail Optical Telemetry on Open Canvas */
+.v5-trace {
+  padding: 0 4px 16px;
+}
+.v5-trace-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.v5-trace-end {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.v5-trace-end.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.v5-fiber-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v5-fiber {
+  height: 2px;
+  background: var(--border-strong);
+  border-radius: 99px;
+  position: relative;
+  overflow: hidden;
+}
+.v5-fiber-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  border-radius: 99px;
+  opacity: 0;
+}
+.v5-trace.live .v5-fiber-pulse.up {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--sig-green), transparent);
+  animation: teleRight 1.45s linear infinite;
+}
+.v5-trace.live .v5-fiber-pulse.dn {
+  opacity: 1;
+  background: linear-gradient(270deg, transparent, var(--sig-blue), transparent);
+  animation: teleLeft 1.65s linear infinite;
+}
+.v5-trace-flags {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Primary Hardware Relay Switch (16px radius, semantic Play/Stop icon) */
+.v5-relay-btn {
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, opacity 140ms ease;
+}
+.v5-relay-btn:active { transform: scale(0.98); }
+.v5-relay-btn.start {
+  background: var(--ink);
+  color: var(--bg);
+}
+.v5-relay-btn.stop {
+  background: var(--sig-red-soft);
+  color: var(--sig-red-ink);
+}
+.v5-relay-btn svg { width: 15px; height: 15px; }
+
+/* Quieter Borderless Metrics Strip (16px radius, zero heavy outer stroke) */
+.v5-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 14px 4px;
+  background: var(--surface);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+.v5-metrics:active { transform: scale(0.985); }
+.v5-metric-cell {
+  text-align: center;
+  position: relative;
+}
+.v5-metric-cell + .v5-metric-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--border);
+}
+.v5-metric-num {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.v5-metric-num.warn { color: var(--sig-red-ink); }
+.v5-warn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--sig-red);
+}
+.v5-metric-lbl {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+
+
+/* ══ V5 Emil Design-Engineering Motion & Invisible Details ══ */
+:root {
+  --emil-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --emil-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tab switch: subtle, fast (<200ms) GPU enter */
+@keyframes v5ScreenIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.v5-screen {
+  animation: v5ScreenIn 180ms var(--emil-ease-out);
+}
+
+/* 1) Quiet Hardware LED Status Dot (steady, non-distracting) */
+.v5-beacon {
+  position: relative;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+.v5-beacon.live {
+  background: var(--sig-green);
+  box-shadow: 0 0 0 2.5px rgba(34, 197, 139, 0.16);
+}
+
+/* 2) Active Endpoint Slab — calm static rim (motion stays strictly inside the functional canvas) */
+.v5-slab {
+  position: relative;
+  transition: border-color 220ms ease, box-shadow 240ms ease;
+}
+.v5-slab.live {
+  border-color: rgba(34, 197, 139, 0.22);
+  box-shadow: 0 6px 22px -14px rgba(34, 197, 139, 0.28);
+}
+.v5-slab-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 3) Optical Dual-Rail Telemetry Conduit — 100% transform/opacity GPU animated */
+.v5-trace {
+  padding: 2px 4px 16px;
+}
+.v5-trace-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.v5-pin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  flex: 0 0 auto;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+.v5-trace.live .v5-pin-dot.l {
+  background: var(--sig-green);
+  box-shadow: 0 0 8px var(--sig-green);
+}
+.v5-trace.live .v5-pin-dot.r {
+  background: var(--sig-blue);
+  box-shadow: 0 0 8px var(--sig-blue);
+}
+.v5-conduit {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+.v5-fiber {
+  height: 2.5px;
+  background: var(--border-strong);
+  border-radius: 99px;
+  position: relative;
+  overflow: hidden;
+}
+.v5-trace:not(.live) .v5-fiber::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+  will-change: transform;
+  animation: v5StandbySweep 3.4s ease-in-out infinite;
+}
+@keyframes v5StandbySweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(390%); }
+}
+
+.v5-pkt {
+  position: absolute;
+  top: -0.5px;
+  left: 0;
+  height: 3.5px;
+  border-radius: 99px;
+  opacity: 0;
+  will-change: transform;
+}
+.v5-trace.live .v5-pkt.up1 {
+  width: 36%;
+  opacity: 1;
+  background: linear-gradient(90deg, transparent 0%, rgba(34,197,139,0.5) 55%, #5eead4 100%);
+  box-shadow: 0 0 10px var(--sig-green);
+  animation: v5FlowR 1.25s linear infinite;
+}
+.v5-trace.live .v5-pkt.up2 {
+  width: 22%;
+  opacity: 0.75;
+  background: linear-gradient(90deg, transparent 0%, var(--sig-green) 100%);
+  animation: v5FlowR 1.25s linear 0.62s infinite;
+}
+.v5-trace.live .v5-pkt.dn1 {
+  width: 36%;
+  opacity: 1;
+  background: linear-gradient(270deg, transparent 0%, rgba(88,166,255,0.5) 55%, #93c5fd 100%);
+  box-shadow: 0 0 10px var(--sig-blue);
+  animation: v5FlowL 1.45s linear infinite;
+}
+.v5-trace.live .v5-pkt.dn2 {
+  width: 20%;
+  opacity: 0.7;
+  background: linear-gradient(270deg, transparent 0%, var(--sig-blue) 100%);
+  animation: v5FlowL 1.45s linear 0.72s infinite;
+}
+@keyframes v5FlowR {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(340%); }
+}
+@keyframes v5FlowL {
+  0% { transform: translateX(340%); }
+  100% { transform: translateX(-110%); }
+}
+
+.v5-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 2.5px;
+  background: var(--bg);
+  border: 1.5px solid var(--border-strong);
+  z-index: 2;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+.v5-trace.live .v5-core {
+  background: var(--sig-green);
+  border-color: #a7f3d0;
+  box-shadow: 0 0 12px rgba(34, 197, 139, 0.75);
+  animation: v5CorePulse 1.8s ease-in-out infinite;
+}
+@keyframes v5CorePulse {
+  0%, 100% { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
+  50% { transform: translate(-50%, -50%) rotate(45deg) scale(1.2); }
+}
+
+/* 4) Sliding Segmented Track (Emil's smooth hardware selector thumb) */
+.v5-proto-group {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 2px;
+  border-radius: 11px;
+  background: var(--well);
+}
+.v5-proto-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  bottom: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 9px;
+  background: var(--surface-2);
+  transition: transform 200ms var(--emil-ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+.v5-proto-pill {
+  position: relative;
+  z-index: 1;
+  min-width: 58px;
+  text-align: center;
+  background: transparent !important;
+  transition: color 160ms ease, transform 140ms var(--emil-ease-out);
+}
+.v5-proto-pill:active { transform: scale(0.96); }
+
+.v5-seg {
+  position: relative;
+}
+.v5-seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / 2);
+  border-radius: 9px;
+  background: var(--surface-2);
+  transition: transform 200ms var(--emil-ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+.v5-seg-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  transition: color 160ms ease, transform 140ms var(--emil-ease-out);
+}
+.v5-seg-btn:active { transform: scale(0.97); }
+
+/* 5) Primary Relay Switch: GPU sheen + blur-masked state morphing + scale(0.97) */
+.v5-relay-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 160ms var(--emil-ease-out), background-color 200ms ease, box-shadow 220ms ease;
+}
+.v5-relay-btn:active { transform: scale(0.97); }
+.v5-relay-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: v5MorphIn 190ms var(--emil-ease-out);
+}
+@keyframes v5MorphIn {
+  from { opacity: 0.4; filter: blur(2px); transform: scale(0.96); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.v5-relay-btn.start {
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.45);
+}
+.v5-relay-btn.start::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,0.2), transparent);
+  will-change: transform;
+  animation: v5BtnSheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.device-theme.v5-craft[data-theme="dark"] .v5-relay-btn.start::after {
+  background: linear-gradient(105deg, transparent, rgba(13,17,23,0.14), transparent);
+}
+@keyframes v5BtnSheen {
+  0%, 72% { transform: translateX(-140%); }
+  100% { transform: translateX(340%); }
+}
+
+/* 6) Universal tactile press (scale 0.97) & Touch-safe Hover Media Query */
+.v5-endpoint-btn, .v5-node-row, .v5-metrics, .v5-add-app-btn, .v5-icon-btn, .v5-edit-link, .v5-row-icon {
+  transition: transform 160ms var(--emil-ease-out), background-color 160ms ease, color 160ms ease;
+}
+.v5-endpoint-btn:active, .v5-metrics:active, .v5-add-app-btn:active { transform: scale(0.98); }
+.v5-icon-btn:active, .v5-edit-link:active, .v5-row-icon:active { transform: scale(0.95); }
+
+/* Reset unguarded hover backgrounds on touch devices; re-enable only for fine pointers */
+.v5-icon-btn:hover, .v5-endpoint-btn:hover, .v5-edit-link:hover,
+.v5-node-row:hover, .v5-row-icon:hover, .v5-sec-link:hover {
+  background: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .v5-icon-btn:hover { background: var(--surface); color: var(--ink); }
+  .v5-endpoint-btn:hover { background: rgba(128, 128, 128, 0.045); }
+  .v5-edit-link:hover { color: var(--ink); background: var(--surface-2); }
+  .v5-node-row:hover { background: rgba(128, 128, 128, 0.045); }
+  .v5-row-icon:hover { background: var(--surface-2); color: var(--ink); }
+  .v5-row-icon.rm:hover { background: var(--sig-red-soft); color: var(--sig-red-ink); }
+  .v5-sec-link:hover { color: var(--ink); }
+}
+
+/* 7) Asymmetric BottomSheet enter (280ms --ease-drawer) vs faster exit (180ms --ease-out) */
+.sheet-scrim {
+  transition: opacity 180ms var(--emil-ease-out), visibility 180ms var(--emil-ease-out);
+}
+.sheet-scrim.open {
+  transition: opacity 240ms var(--emil-ease-out), visibility 240ms var(--emil-ease-out);
+}
+.sheet-scrim .sheet-card {
+  transition: transform 180ms var(--emil-ease-out);
+  will-change: transform;
+}
+.sheet-scrim.open .sheet-card {
+  transition: transform 280ms var(--emil-ease-drawer);
+}
+.sheet-grab { cursor: grab; touch-action: none; }
+.sheet-grab:active { cursor: grabbing; }
+
+/* 8) Accessible Reduced Motion: keep subtle opacity cues, drop positional movement */
+@media (prefers-reduced-motion: reduce) {
+  .v5-screen, .v5-relay-inner {
+    animation: v5FadeOnly 180ms ease !important;
+  }
+  .v5-beacon.live::after, .v5-slab.live::before,
+  .v5-trace .v5-fiber::after, .v5-trace.live .v5-pkt,
+  .v5-trace.live .v5-core, .v5-relay-btn.start::after {
+    animation: none !important;
+  }
+}
+@keyframes v5FadeOnly {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+
+/* ══ V5 Integrated Motion Inside Endpoint Slab (Zero Separate Card) ══ */
+.v5-slab-canvas {
+  margin: 0 12px 12px;
+  height: 86px;
+  border-radius: 10px;
+  background: var(--well);
+  overflow: hidden;
+  position: relative;
+}
+#v5HeroCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.v5-studio-anim-bar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.v5-studio-anim-bar.show {
+  display: flex;
+}
+.v5-studio-anim-pill {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.v5-studio-anim-pill.active {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #0f172a;
+}
+
+/* V5 Impeccable Routes Tab (Unified 16px/10px Craft) */
+.v5-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 8px;
+}
+.v5-sec-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.v5-sec-link {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.v5-sec-link:hover { color: var(--ink); }
+
+.v5-list-slab {
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.v5-node-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 12px 13px 14px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 140ms ease;
+}
+.v5-node-row + .v5-node-row { border-top: 1px solid var(--border); }
+.v5-node-row:hover { background: rgba(128, 128, 128, 0.04); }
+.v5-node-row.active { background: rgba(34, 197, 139, 0.06); }
+.v5-node-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  flex: 0 0 auto;
+}
+.v5-node-dot.on {
+  background: var(--sig-green);
+  box-shadow: 0 0 0 3px var(--sig-green-soft);
+}
+.v5-node-lat {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sig-green-ink);
+  flex: 0 0 auto;
+}
+.v5-node-lat.fail { color: var(--sig-red-ink); }
+.v5-row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.v5-row-icon:hover { background: var(--surface-2); color: var(--ink); }
+.v5-row-icon.rm:hover { background: var(--sig-red-soft); color: var(--sig-red-ink); }
+.v5-row-icon:active { transform: scale(0.92); }
+.v5-row-icon svg { width: 15px; height: 15px; }
+
+.v5-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--well);
+  margin-bottom: 12px;
+}
+.v5-seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.v5-seg-btn.active {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.v5-app-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.v5-app-row + .v5-app-row { border-top: 1px solid var(--border); }
+.v5-app-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.v5-add-app-btn {
+  width: 100%;
+  height: 40px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 140ms ease, transform 120ms ease;
+}
+.v5-add-app-btn:active { transform: scale(0.985); opacity: 0.85; }
+
+.v5-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+}
+.v5-bypass-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1.3;
+}
+
 /* V5 WCAG AA Contrast Override */
 .device-theme.v5-aa[data-theme="dark"] { --ink-3: #8b949e; }
 .device-theme.v5-aa[data-theme="light"] { --ink-3: #526071; }
@@ -1162,8 +2099,8 @@ ul { padding: 0; list-style: none; }
       </svg>
     </div>
     <div>
-      <h1>VPN Helper · 原创 UI 设计稿</h1>
-      <p>精密仪表盘 · V1–V5 演进对比</p>
+      <h1>抓包助手 · 原创 UI 设计稿</h1>
+      <p>精密仪表盘 · V1–V6 演进对比</p>
     </div>
   </div>
 
@@ -1173,7 +2110,8 @@ ul { padding: 0; list-style: none; }
       <button class="ver-btn" data-ver="v2" type="button">V2</button>
       <button class="ver-btn" data-ver="v3" type="button">V3</button>
       <button class="ver-btn" data-ver="v4" type="button">V4 · 现版</button>
-      <button class="ver-btn active" data-ver="v5" type="button">V5 · 精修稿</button>
+      <button class="ver-btn" data-ver="v5" type="button">V5 · 多动效</button>
+      <button class="ver-btn active" data-ver="v6" type="button">V6 · 定稿</button>
     </div>
     <nav class="st-tabs" role="tablist" aria-label="设计视图切换">
       <button class="st-tab active" data-view="proto" role="tab" aria-selected="true">交互原型</button>
@@ -1208,6 +2146,13 @@ ul { padding: 0; list-style: none; }
   <!-- ══ VIEW 1: Interactive Phone Prototype ══ -->
   <section class="view-pane active" id="view-proto">
     <div class="proto-grid">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="v5-studio-anim-bar" id="v5AnimBar" role="group" aria-label="V5 动效方案对比">
+          <button class="v5-studio-anim-pill" data-hero-anim="patch" type="button">A · 物理跳线桥</button>
+          <button class="v5-studio-anim-pill active" data-hero-anim="gate" type="button">B · 抓包分拣闸机</button>
+          <button class="v5-studio-anim-pill" data-hero-anim="scope" type="button">C · 双通道示波器</button>
+        </div>
+
       <div class="phone-frame">
         <div class="phone-notch" aria-hidden="true"></div>
         <div class="phone-viewport device-theme" id="mainDevice" data-theme="dark">
@@ -1256,6 +2201,7 @@ ul { padding: 0; list-style: none; }
 
           <div class="app-toast" id="appToast" role="status"></div>
         </div>
+      </div>
       </div>
 
       <aside class="side-col">
@@ -1309,7 +2255,7 @@ ul { padding: 0; list-style: none; }
               </div>
             </div>
 
-            <div class="hud-puck" id="hudPuck" style="left:264px;top:210px;" role="button" aria-label="展开 VPN 助手悬浮面板">
+            <div class="hud-puck" id="hudPuck" style="left:264px;top:210px;" role="button" aria-label="展开 抓包助手悬浮面板">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
               </svg>
@@ -1320,7 +2266,7 @@ ul { padding: 0; list-style: none; }
               <div class="hud-head">
                 <div style="display:flex;align-items:center;gap:7px;">
                   <span class="st-dot" id="hudDot" style="background:var(--sig-green);"></span>
-                  <strong style="font-size:13px;">VPN 助手 HUD</strong>
+                  <strong style="font-size:13px;">抓包助手 HUD</strong>
                   <span class="pkt-tag" id="hudModePill">HTTP</span>
                 </div>
                 <button class="icon-ctl" id="hudFoldBtn" type="button" aria-label="折叠为悬浮球" style="width:28px;height:28px;">
@@ -1377,7 +2323,7 @@ ul { padding: 0; list-style: none; }
                 </button>
                 <button class="qs-btn on" id="qsTileVpn" type="button">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                  <div><strong>VPN 助手</strong><span id="qsTileAddr">192.168.1.108:8888</span></div>
+                  <div><strong>抓包助手</strong><span id="qsTileAddr">192.168.1.108:8888</span></div>
                 </button>
                 <button class="qs-btn" type="button" disabled style="opacity:0.55;cursor:default;">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
@@ -1391,7 +2337,7 @@ ul { padding: 0; list-style: none; }
 
               <div class="qs-card">
                 <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:5px;">
-                  <span>VPN 助手 · 前台服务</span><span>实时</span>
+                  <span>抓包助手 · 前台服务</span><span>实时</span>
                 </div>
                 <div id="qsNotifH" style="font-size:13px;font-weight:700;margin-bottom:3px;">TUN 转发中 → MacBook · Charles</div>
                 <div id="qsNotifP" style="font-size:11.5px;color:#94a3b8;line-height:1.45;">HTTP · 192.168.1.108:8888 · 已还原 18 域名 · 拦截 QUIC 6 次</div>
@@ -1491,12 +2437,13 @@ const app = {
   certInstalled: false,
   certTab: 'preset',
   certPresetIdx: 0,
-  version: 'v5',
+  version: 'v6',
   liveSim: false,
   codeFmt: 'v5kt',
   appSearch: '',
   qrTorch: false,
   showV4Pins: true,
+  heroAnim: 'gate',
   probingId: null,
   simSeq: 100,
   activeProfileId: 'p1',
@@ -1512,7 +2459,7 @@ const app = {
     { id: 'a3', name: '美团', pkg: 'com.sankuai.meituan', on: true, self: false },
     { id: 'a4', name: 'Chrome', pkg: 'com.android.chrome', on: true, self: false },
     { id: 'a5', name: '小红书', pkg: 'com.xingin.xhs', on: false, self: false },
-    { id: 'a0', name: 'VPN 助手（本应用）', pkg: 'io.vpnhelper.app', on: false, self: true }
+    { id: 'a0', name: '抓包助手（本应用）', pkg: 'io.vpnhelper.app', on: false, self: true }
   ],
   bypass: ['127.0.0.1', '192.168.0.0/16', '10.0.0.0/8', '*.local', 'connectivitycheck.gstatic.com'],
   logs: [
@@ -1565,7 +2512,7 @@ function htmlTunnel(verOverride) {
     return `
       <div class="top-bar">
         <div class="top-title-group">
-          <h2 class="top-title">VPN 助手</h2>
+          <h2 class="top-title">抓包助手</h2>
         </div>
         <div class="top-icons">
           <button class="icon-ctl" type="button" data-open="qr" aria-label="扫码填入代理" style="width:32px;height:32px;">${SVG.qr}</button>
@@ -1588,7 +2535,7 @@ function htmlTunnel(verOverride) {
         </div>
 
         <div class="v4-pin-wrap">
-          ${pins ? '<span class="v4-pin">可滑切但无分页提示 · 单击误进编辑</span>' : ''}
+          ${pins ? '<span class="v4-pin">单活节点用滑切易误重启 · 单击直接进编辑</span>' : ''}
           <div class="target-row" data-edit-prof="${p.id}" role="button" tabindex="0">
             <div class="target-left">
               <div class="target-name"><span>${p.name}</span></div>
@@ -1642,110 +2589,86 @@ function htmlTunnel(verOverride) {
     `;
   }
 
-  if (ver === 'v5') {
+  if (ver === 'v5' || ver === 'v6') {
+    const failCnt = app.logs.filter(l => l.state === 'fail').length;
+    const playSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    const stopSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
     return `
-      <div class="top-bar">
-        <div class="top-title-group">
-          <h2 class="top-title">VPN 助手</h2>
-        </div>
-        <div class="top-icons">
-          <button class="icon-ctl" type="button" data-open="qr" aria-label="扫码填入代理" title="48dp 触控热区">${SVG.qr}</button>
-          <button class="icon-ctl" type="button" data-open="toolsDrawer" aria-label="工具与设置" title="48dp 触控热区">${SVG.gear}</button>
-        </div>
-      </div>
-
-      ${!p.ok && !run ? `
-        <div class="notice-bar danger">
-          <span>目标 <strong>${p.host}:${p.port}</strong> 最近检测异常，请先测连通或检查防火墙 / Access Control。</span>
-        </div>
-      ` : ''}
-
-      <div class="tunnel-deck" style="margin-bottom:11px;${run ? 'border-color:rgba(16,185,129,0.55);' : ''}"><span class="dev-tag">V5 · 保留 V4 三段式 · 无多余首屏开关</span>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:7px;">
-            <span class="tele-dot ${run ? 'live' : ''}"></span>
-            <span style="font-size:12.5px;font-weight:700;color:${run ? 'var(--sig-green)' : 'var(--ink-2)'};">${run ? '正在转发 · 00:14' : '未连接'}</span>
+      <div class="v5-screen">
+        <div class="v5-topbar">
+          <h2 class="v5-title">抓包助手</h2>
+          <div class="v5-top-actions">
+            <button class="v5-icon-btn" type="button" data-open="qr" aria-label="扫码填入代理">${SVG.qr}</button>
+            <button class="v5-icon-btn" type="button" data-open="toolsDrawer" aria-label="工具与设置">${SVG.gear}</button>
           </div>
-          <button class="latency-pill ${p.ok ? '' : 'fail'}" type="button" data-open="probe" style="border:0;cursor:pointer;">● ${app.probingId === p.id ? '测通中…' : p.latency}</button>
         </div>
 
-        <div class="deck-wrap" style="margin-bottom:11px;">
-          <div class="deck-viewport" id="profDeck">
-            ${app.profiles.map((item) => `
-              <div class="prof-card-v5 ${item.id === app.activeProfileId ? 'active' : ''}" data-deck-id="${item.id}">
-                <div class="target-left">
-                  <div class="target-name">
-                    <span>${item.name}</span>
-                    ${item.auth ? '<span class="pkt-tag lan" style="min-width:auto;">AUTH</span>' : ''}
-                  </div>
-                  <div class="target-addr">${item.host}:${item.port}</div>
-                </div>
-                <button class="prof-edit-btn" type="button" data-edit-prof="${item.id}" aria-label="编辑配置 ${item.name}" title="编辑节点（与滑切分离）">${SVG.edit}</button>
+        <div class="v5-slab ${run ? 'live' : ''}">
+          <div class="v5-ep-head">
+            <div class="v5-ep-top" data-open="profilePick" role="button" tabindex="0" aria-label="切换当前代理节点" style="cursor:pointer;">
+              <div class="v5-ep-name">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
+                ${p.auth ? '<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);">鉴权</span>' : ''}
               </div>
-            `).join('')}
-          </div>
-          <div class="deck-foot">
-            <div class="deck-dots">
-              ${app.profiles.map((item, idx) => `<button class="deck-dot ${item.id === app.activeProfileId ? 'on' : ''}" type="button" data-deck-jump="${idx}" aria-label="切换到方案 ${idx + 1}"></button>`).join('')}
-              <span style="font-size:10px;color:var(--ink-3);margin-left:4px;">左右滑切节点</span>
+              <div class="v5-ep-top-right">
+                ${run ? '<span class="v5-head-time">00:14:32</span>' : ''}
+                <span class="v5-switch-cue">切换<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+              </div>
             </div>
-            <div class="deck-arrows">
-              <button class="deck-arr" type="button" data-deck-step="-1" aria-label="上一个配置">‹</button>
-              <button class="deck-arr" type="button" data-deck-step="1" aria-label="下一个配置">›</button>
+            <div class="v5-ep-addr-row">
+              <div class="v5-ep-addr" data-open="profilePick" role="button" tabindex="0" style="cursor:pointer;">${p.host}:${p.port}</div>
+              <button class="v5-lat-chip ${p.ok ? '' : 'fail'}" type="button" data-open="probe" title="点击测连通">
+                <span>${app.probingId === p.id ? '测通中…' : p.ok ? p.latency : '异常'}</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        <div class="tele-bar v5 ${run ? 'live' : ''}" aria-label="双向流量转发遥测">
-          <div class="tele-top">
-            <span class="tele-end"><span class="tele-dot ${run ? 'live' : ''}"></span>${app.scope === 'global' ? '全局流量' : appCnt() + ' 个 App'}</span>
-            <span style="font-size:10px;color:var(--ink-3);font-family:var(--font-mono);">${app.sni ? 'SNI 引擎' : '直通'}${app.blockQuic ? ' · QUIC✕' : ''}</span>
-            <span class="tele-end">${app.mode} :${p.port}<span class="tele-dot ${run && p.ok ? 'blue' : ''}"></span></span>
+          <div class="v5-slab-canvas">
+            <canvas id="v5HeroCanvas" aria-label="流量抓包桥接实时动效"></canvas>
           </div>
-          <div class="tele-rails">
-            <div class="tele-rail"><div class="tele-comet up"></div></div>
-            <div class="tele-rail"><div class="tele-comet dn"></div></div>
+
+          <div class="v5-slab-foot">
+            <div class="v5-proto-group" role="tablist" aria-label="代理协议">
+              <div class="v5-proto-thumb" style="transform:translateX(${['HTTP','SOCKS5','TCP'].indexOf(app.mode) * 100}%);"></div>
+              ${['HTTP', 'SOCKS5', 'TCP'].map(m => `
+                <button class="v5-proto-pill ${app.mode === m ? 'active' : ''}" type="button" data-mode="${m}">${m}</button>
+              `).join('')}
+            </div>
+            <button class="v5-edit-link" type="button" data-edit-prof="${p.id}">编辑</button>
           </div>
         </div>
 
-        <div class="mode-bar" role="tablist" aria-label="转发协议模式" style="margin-bottom:0;">
-          ${['HTTP', 'SOCKS5', 'TCP'].map(m => `
-            <button class="mode-btn ${app.mode === m ? 'active' : ''}" type="button" data-mode="${m}">
-              ${m === 'HTTP' ? 'HTTP 代理' : m === 'SOCKS5' ? 'SOCKS5' : 'TCP 透传'}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="deck-actions" style="margin-bottom:12px;">
-        <button class="power-bar ${run ? 'running' : ''}" type="button" data-toggle-vpn="1" style="height:48px;border-radius:15px;">
-          ${SVG.pulse}
-          <span>${run ? '停止转发' : '启动转发'}</span>
+        <button class="v5-relay-btn ${run ? 'stop' : 'start'}" type="button" data-toggle-vpn="1">
+          <span class="v5-relay-inner">${run ? stopSvg : playSvg}<span>${run ? '停止流量转发' : '启动流量转发'}</span></span>
         </button>
-        <button class="probe-btn" type="button" data-open="probe" style="height:48px;border-radius:15px;background:var(--surface);">测连通</button>
-      </div>
 
-      <div class="health-strip" data-open="diagLog" role="button" tabindex="0" aria-label="查看内存连接诊断与失败归类">
-        <div class="health-cell">
-          <div class="health-val">${run ? 12 : 0}</div>
-          <div class="health-lbl">活跃连接</div>
+        <div class="v5-metrics" data-open="diagLog" role="button" tabindex="0" aria-label="查看内存连接诊断">
+          <div class="v5-metric-cell">
+            <div class="v5-metric-num">${run ? 12 : 0}</div>
+            <div class="v5-metric-lbl">活跃连接</div>
+          </div>
+          <div class="v5-metric-cell">
+            <div class="v5-metric-num">${app.blockQuic ? 6 : 0}</div>
+            <div class="v5-metric-lbl">拦截 QUIC</div>
+          </div>
+          <div class="v5-metric-cell">
+            <div class="v5-metric-num ${failCnt ? 'warn' : ''}">${failCnt ? '<span class="v5-warn-dot"></span>' : ''}${failCnt}</div>
+            <div class="v5-metric-lbl">异常诊断</div>
+          </div>
         </div>
-        <div class="health-cell">
-          <div class="health-val">${app.blockQuic ? 6 : 0}</div>
-          <div class="health-lbl">拦截 QUIC</div>
-        </div>
-        <div class="health-cell">
-          <div class="health-val ${app.logs.some(l => l.state === 'fail') ? 'warn' : ''}">${app.logs.filter(l => l.state === 'fail').length} ▸</div>
-          <div class="health-lbl">异常诊断</div>
-        </div>
+
+        ${!p.ok && !run ? `
+          <div class="notice-bar danger" style="border-radius:12px;margin-top:12px;margin-bottom:0;">
+            <span>无法连通 <strong>${p.host}:${p.port}</strong>，请检查电脑端代理与防火墙。</span>
+          </div>
+        ` : ''}
       </div>
-      <div class="v3-hint">请求明细请在电脑端抓包工具查看 · 手机端仅保留内存诊断缓冲</div>
     `;
   }
   return `
     <div class="top-bar">
       <div class="top-title-group">
-        <h2 class="top-title">VPN 助手</h2>
+        <h2 class="top-title">抓包助手</h2>
         <span class="top-badge ${run ? 'live' : ''}">${run ? 'TUN · 00:14:32' : '待机'}</span>
       </div>
       <div class="top-icons">
@@ -1903,7 +2826,81 @@ function htmlTunnel(verOverride) {
 
 function htmlRoutes(verOverride) {
   const ver = verOverride || app.version;
-  if (ver === 'v4' || ver === 'v5') {
+  if (ver === 'v5' || ver === 'v6') {
+    const selectedApps = app.apps.filter(a => a.on && !a.self);
+    const closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    return `
+      <div class="v5-screen">
+        <div class="v5-topbar">
+          <h2 class="v5-title">节点与分流</h2>
+          <div class="v5-top-actions">
+            <button class="v5-icon-btn" type="button" data-open="profileNew" aria-label="新增代理节点">${SVG.plus}</button>
+          </div>
+        </div>
+
+        <div class="v5-sec-head">
+          <span class="v5-sec-title">代理节点 · ${app.profiles.length}</span>
+          
+        </div>
+        <div class="v5-list-slab">
+          ${app.profiles.map(p => {
+            const isSel = p.id === app.activeProfileId;
+            return `
+              <div class="v5-node-row ${isSel ? 'active' : ''}" data-pick-prof="${p.id}">
+                <span class="v5-node-dot ${isSel ? 'on' : ''}"></span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}${p.auth ? ' <span style="font-size:10px;font-weight:600;color:var(--ink-3);margin-left:3px;">鉴权</span>' : ''}</div>
+                  <div style="font-size:12px;font-family:var(--font-mono);color:var(--ink-3);margin-top:2px;">${p.mode} · ${p.host}:${p.port}</div>
+                </div>
+                <span class="v5-node-lat ${p.ok ? '' : 'fail'}">${p.latency}</span>
+                <button class="v5-row-icon" type="button" data-edit-prof="${p.id}" aria-label="编辑 ${p.name}" title="编辑或删除节点">${SVG.edit}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="v5-sec-head">
+          <span class="v5-sec-title">代理范围</span>
+        </div>
+        <div class="v5-list-slab" style="padding:12px 14px 14px;">
+          <div class="v5-seg" role="tablist" aria-label="代理范围切换">
+            <div class="v5-seg-thumb" style="transform:translateX(${app.scope === 'selected' ? '100%' : '0%'});"></div>
+            <button class="v5-seg-btn ${app.scope === 'global' ? 'active' : ''}" type="button" data-scope="global">全局接管</button>
+            <button class="v5-seg-btn ${app.scope === 'selected' ? 'active' : ''}" type="button" data-scope="selected">${selectedApps.length ? `分应用 (${selectedApps.length})` : '分应用代理'}</button>
+          </div>
+
+          ${app.scope === 'global' ? `
+            <div style="font-size:12px;color:var(--ink-3);line-height:1.55;padding:2px 2px 0;">接管手机全部应用流量，已自动排除本应用防止回环。</div>
+          ` : `
+            <div>
+              ${selectedApps.length ? selectedApps.map(a => `
+                <div class="v5-app-row">
+                  <div class="v5-app-ico">${a.name.slice(0,1)}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:600;color:var(--ink);">${a.name}</div>
+                    <div style="font-size:11px;color:var(--ink-3);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${a.pkg}</div>
+                  </div>
+                  <button class="v5-row-icon rm" type="button" data-remove-app="${a.id}" aria-label="移除 ${a.name}" title="移出分流">${closeSvg}</button>
+                </div>
+              `).join('') : '<div style="font-size:12px;color:var(--ink-3);padding:8px 2px;">尚未选择抓包应用</div>'}
+            </div>
+            <button class="v5-add-app-btn" type="button" data-open="apps">+ 添加 / 管理抓包应用</button>
+          `}
+        </div>
+
+        <div class="v5-sec-head">
+          <span class="v5-sec-title">直连绕过名单 · ${app.bypass.length} 条</span>
+          <button class="v5-sec-link" type="button" data-open="bypass">编辑 ›</button>
+        </div>
+        <div class="v5-list-slab">
+          <div class="v5-chip-wrap">
+            ${app.bypass.map(rule => `<span class="v5-bypass-chip">${rule}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (ver === 'v4') {
     const selectedApps = app.apps.filter(a => a.on && !a.self);
     return `
       <div class="top-bar">
@@ -1941,7 +2938,7 @@ function htmlRoutes(verOverride) {
         </div>
 
         ${app.scope === 'global' ? `
-          <div style="font-size:11.5px;color:var(--ink-3);line-height:1.5;">当前接管手机全部应用流量（已自动排除 VPN 助手防回环）；切换到“分应用代理”可仅抓指定 App。</div>
+          <div style="font-size:11.5px;color:var(--ink-3);line-height:1.5;">当前接管手机全部应用流量（已自动排除抓包助手防回环）；切换到“分应用代理”可仅抓指定 App。</div>
         ` : `
           <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:9px;">
             ${selectedApps.length ? selectedApps.map(a => `
@@ -1955,7 +2952,7 @@ function htmlRoutes(verOverride) {
               </div>
             `).join('') : '<div style="font-size:11.5px;color:var(--ink-3);padding:4px 0;">暂未勾选任何应用，点击下方按钮从列表选择</div>'}
           </div>
-          <button class="s-btn primary" type="button" data-open="apps" style="width:100%;height:36px;font-size:12px;">+ 添加 / 管理抓包应用${ver === 'v5' ? '（支持搜索）' : ''}</button>
+          <button class="s-btn primary" type="button" data-open="apps" style="width:100%;height:36px;font-size:12px;">+ 添加 / 管理抓包应用${(ver === 'v5' || ver === 'v6') ? '（支持搜索）' : ''}</button>
         `}
       </div>
 
@@ -2009,7 +3006,7 @@ function htmlRoutes(verOverride) {
       <div class="row-item" data-open="apps">
         <div class="row-main">
           <div class="row-h">管理代理应用列表</div>
-          <div class="row-p">微信、抖音、美团、Chrome · 已自动排除 VPN 助手防回环</div>
+          <div class="row-p">微信、抖音、美团、Chrome · 已自动排除抓包助手防回环</div>
         </div>
         ${SVG.chev}
       </div>
@@ -2191,21 +3188,35 @@ function openSheet(type, extra) {
       closeSheet(); renderAll(); toast(`已填入 ${m[2]}:${m[3]}`);
     };
   } else if (type === 'profilePick') {
-    title.textContent = '切换代理配置方案';
+    title.textContent = '切换当前生效节点';
     body.innerHTML = `
-      <div class="module-card">
-        ${app.profiles.map(x => `
-          <div class="row-item" data-sp="${x.id}">
-            <span class="st-dot" style="background:${x.id === app.activeProfileId ? 'var(--sig-green)' : 'var(--ink-3)'};"></span>
-            <div class="row-main"><div class="row-h">${x.name}</div><div class="row-p mono">${x.mode} · ${x.host}:${x.port}</div></div>
-            <span class="latency-pill ${x.ok ? '' : 'fail'}">${x.latency}</span>
-          </div>
-        `).join('')}
+      ${app.running ? '<div style="font-size:11.5px;color:var(--sig-amber-ink);background:var(--sig-amber-soft);padding:8px 10px;border-radius:9px;margin-bottom:10px;">当前 TUN 正在转发，选择新节点后将自动平滑重连。</div>' : ''}
+      <div class="module-card" style="margin-bottom:10px;">
+        ${app.profiles.map(x => {
+          const isCur = x.id === app.activeProfileId;
+          return `
+            <div class="row-item" data-sp="${x.id}" style="${isCur ? 'background:var(--sig-green-soft);' : ''}">
+              <span class="st-dot" style="background:${isCur ? 'var(--sig-green)' : 'var(--ink-3)'};"></span>
+              <div class="row-main">
+                <div class="row-h">${x.name}${isCur ? ' <span style="font-size:10px;color:var(--sig-green);font-weight:700;margin-left:4px;">生效中</span>' : ''}</div>
+                <div class="row-p mono">${x.mode} · ${x.host}:${x.port}</div>
+              </div>
+              <span class="latency-pill ${x.ok ? '' : 'fail'}">${x.latency}</span>
+            </div>
+          `;
+        }).join('')}
       </div>
-      <button class="s-btn primary" id="spAdd" type="button" style="width:100%;height:38px;">+ 新建配置方案</button>
+      <button class="s-btn primary" id="spAdd" type="button" style="width:100%;height:40px;">+ 新建代理节点</button>
     `;
     body.querySelectorAll('[data-sp]').forEach(el => {
-      el.onclick = () => { app.activeProfileId = el.dataset.sp; app.mode = curP().mode; closeSheet(); renderAll(); toast(`已切换至 ${curP().name}`); };
+      el.onclick = () => {
+        const same = el.dataset.sp === app.activeProfileId;
+        app.activeProfileId = el.dataset.sp;
+        app.mode = curP().mode;
+        closeSheet();
+        renderAll();
+        if (!same) toast(app.running ? `已切换至 ${curP().name} 并重启转发` : `已切换至 ${curP().name}`);
+      };
     });
     body.querySelector('#spAdd').onclick = () => openSheet('profileNew');
   } else if (type === 'profileNew' || type === 'profileEdit') {
@@ -2346,7 +3357,7 @@ function openSheet(type, extra) {
     body.querySelector('#jsCopy').onclick = () => { try { navigator.clipboard.writeText(jsonStr); } catch (e) {} toast('JSON 配置已复制'); };
     body.querySelector('#jsImp').onclick = () => { try { JSON.parse(body.querySelector('#jsArea').value); closeSheet(); toast('JSON 导入成功'); } catch (e) { toast('JSON 语法错误'); } };
   } else if (type === 'toolsDrawer') {
-    if (app.version === 'v4' || app.version === 'v5') {
+    if (app.version === 'v4' || app.version === 'v5' || app.version === 'v6') {
       title.textContent = '工具与设置';
       body.innerHTML = `
         <div class="module-card" style="margin-bottom:10px;">
@@ -2392,7 +3403,7 @@ function openSheet(type, extra) {
             ${SVG.chev}
           </div>
         </div>
-        <div style="text-align:center;font-size:11px;color:var(--ink-3);padding-top:2px;">VPN 助手 v1.0</div>
+        <div style="text-align:center;font-size:11px;color:var(--ink-3);padding-top:2px;">抓包助手 v1.0</div>
       `;
       body.querySelector('#tdCertBtn').onclick = () => openSheet('certCustom');
       body.querySelector('#tdOverlaySw').onclick = () => { app.overlayOn = !app.overlayOn; openSheet('toolsDrawer'); renderAll(); };
@@ -2506,7 +3517,7 @@ const NOTES = {
     p: '统一管理多电脑端代理配置（Charles / Fiddler / mitmproxy / TCP 透传）、分应用范围与直连绕过规则，并支持扫码与 JSON 整包同步。',
     pts: [
       '多节点带延迟徽章与鉴权标记，单点切换并同步至隧道页与悬浮球。',
-      '分应用代理自动锁定排除 VPN 助手自身，防止回环死循环。',
+      '分应用代理自动锁定排除抓包助手自身，防止回环死循环。',
       '局域网直连 + 自定义 CIDR/域名绕过规则，保护内网通信。'
     ]
   },
@@ -2533,8 +3544,9 @@ function renderDevice() {
   const tkBtn = dock.querySelector('[data-tab="toolkit"]');
   const trBtn = dock.querySelector('[data-tab="traffic"]');
   dock.classList.remove('cols-2', 'cols-3');
-  document.getElementById('mainDevice').classList.toggle('v5-aa', app.version === 'v5');
-  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5') {
+  document.getElementById('mainDevice').classList.toggle('v5-aa', app.version === 'v5' || app.version === 'v6');
+  document.getElementById('mainDevice').classList.toggle('v5-craft', app.version === 'v5' || app.version === 'v6');
+  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5' || app.version === 'v6') {
     dock.classList.add('cols-2');
     if (tkBtn) tkBtn.style.display = 'none';
     if (trBtn) trBtn.style.display = 'none';
@@ -2593,6 +3605,15 @@ function renderDevice() {
   });
   el.querySelectorAll('[data-toggle-sim]').forEach(b => b.onclick = toggleLiveSim);
   el.querySelectorAll('[data-toggle-v4pins]').forEach(b => b.onclick = () => { app.showV4Pins = !app.showV4Pins; renderAll(); });
+  const animBar = document.getElementById('v5AnimBar');
+  if (animBar) {
+    animBar.classList.toggle('show', app.version === 'v5' && app.tab === 'tunnel');
+    animBar.querySelectorAll('[data-hero-anim]').forEach(b => {
+      b.classList.toggle('active', b.dataset.heroAnim === app.heroAnim);
+      b.onclick = () => { app.heroAnim = b.dataset.heroAnim; renderAll(); };
+    });
+  }
+  startV5HeroCanvas();
   el.querySelectorAll('[data-cert]').forEach(b => b.onclick = () => toast(`正在下载 ${b.dataset.cert} 根证书并拉起安装…`));
 
   const s = el.querySelector('#trafficSearch');
@@ -2617,7 +3638,7 @@ function renderHUD() {
   sc.textContent = app.scope === 'global' ? '全局代理' : `分应用 (${appCnt()})`;
   const hudLogsEl = document.getElementById('hudLogs');
   const hudClearEl = document.getElementById('hudClearBtn');
-  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5') {
+  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5' || app.version === 'v6') {
     hudLogsEl.style.display = 'none';
     hudClearEl.style.display = 'none';
     document.getElementById('hudHint').textContent = `${app.version.toUpperCase()} 轻量化面板（增量更新不吞点击）· 活跃 ${app.running ? 12 : 0} · 异常 ${app.logs.filter(l => l.state === 'fail').length}`;
@@ -2635,19 +3656,20 @@ function renderHUD() {
   document.getElementById('qsTileAddr').textContent = app.running ? `${p.host}:${p.port}` : '已关闭';
   document.getElementById('qsTileHud').classList.toggle('on', app.overlayOn);
   document.getElementById('qsTileHudTxt').textContent = app.overlayOn ? '运行中' : '已关闭';
-  document.getElementById('qsNotifH').textContent = app.running ? `TUN 转发中 → ${p.name}` : 'VPN 助手已暂停';
+  document.getElementById('qsNotifH').textContent = app.running ? `TUN 转发中 → ${p.name}` : '抓包助手已暂停';
   document.getElementById('qsNotifP').textContent = app.running ? `${app.mode} · ${p.host}:${p.port} · 已还原 ${app.logs.length + 12} 域名 · ${app.blockQuic ? '已屏蔽 UDP 443' : '未屏蔽 QUIC'}` : '点击磁贴或下方按钮一键恢复抓包转发。';
   document.getElementById('qsNotifToggle').textContent = app.running ? '停止转发' : '立即启动';
 }
 
 function renderBoards() {
   const list = [
+    ['V6 · 最终定稿（已装机）', '锁定分拣闸机 · 真状态融合 · 波形图标', htmlTunnel('v6'), 'v5-aa v5-craft'],
+    ['V5 · 多动效对比版', '3 套原生 Canvas 隐喻可切换对比', htmlTunnel('v5'), 'v5-aa v5-craft'],
     ['V4 · 本地现版基线', '双轨遥测条 · 含 5 处主页问题标注', htmlTunnel('v4'), ''],
-    ['V5 · 精修定稿（推荐）', '保留现版架构 · 补齐滑切引导/AA对比度/统一弹窗', htmlTunnel('v5'), 'v5-aa'],
     ['V3 · 2-Tab 极简原型', '去域名流 · 仅留健康条与内存诊断', htmlTunnel('v3'), ''],
     ['V2 · 3-Tab 卡片栈', '滑动卡片栈 + 齿轮收口证书', htmlTunnel('v2'), ''],
     ['V1 · 4-Tab 完整版', '弹窗选方案 + 独立抓包流与证书页', htmlTunnel('v1'), ''],
-    ['节点与分流页（现版架构）', '节点 + 分段范围 + 内联已选 App + 绕过', htmlRoutes('v5'), 'v5-aa']
+    ['节点与分流页（V6 定稿）', '节点 + 分段范围 + 内联已选 App + 绕过', htmlRoutes('v6'), 'v5-aa v5-craft']
   ];
   document.getElementById('boardRow').innerHTML = list.map(([t, s, h, cls]) => `
     <div>
@@ -2695,13 +3717,22 @@ function renderAll() {
       '渲染抖动：悬浮窗每秒全量 removeAllViews 会吞掉点击；TelemetryFlowView 每帧新建 4 个 LinearGradient。'
     ]
   } : (app.tab === 'tunnel' && app.version === 'v5') ? {
-    h: 'V5 · 精修设计稿（基于 V4 逐项修复）',
-    p: '保留 V4 的双轨遥测条与 2-Tab 极简架构，一次性修复所有交互断点、对比度与组件一致性问题：',
+    h: 'V5 · 多动效方案对比版',
+    p: '在统一单活节点硬件板内提供 3 套原生 Canvas 动效隐喻实时切换对比（点击画布上方胶囊切换）：',
     pts: [
-      '节点卡片升级：保留左右滑切并补齐分页点 + ‹ › 按钮，右侧独立出编辑图标按钮，彻底消除误触。',
-      '尊重现版信息架构：完整保留 V4 三段式首页（不堆低频开关）、现版节点分流页（内联已选 App 列表）与现版设置分组。',
-      '统一弹窗体系：分应用支持实时搜索与动态计数；证书弹窗补回「本地 .cer/.pem 导入」与 Android 7.0+ 说明；扫码页补齐等比取景框、返回与手电筒。',
-      '工程级规范：ink3 提升至 WCAG AA（#8B949E / #526071），触控热区 ≥48dp，themes.xml 拆分为浅/深双套防冷启动闪黑。'
+      'A · 物理跳线桥：模拟手机与 PC 端口间的物理同轴跳线与实时封包脉冲传输。',
+      'B · 抓包分拣闸机：左侧应用流量进入光学分拣闸口，绿色拦截包直奔代理端、灰色直连包向下分流。',
+      'C · 双通道示波器：实时双轨波形扫描，将抓包吞吐与代理活跃度转化为高频硬件示波反馈。',
+      '交互一致：三套动效均融入节点板内部，启动即驱动动效，无需冗余“转发中”文字标签。'
+    ]
+  } : (app.tab === 'tunnel' && app.version === 'v6') ? {
+    h: 'V6 · 最终定稿（已编译装机）',
+    p: '锁定「B · 抓包分拣闸机」动效并完成真状态融合与脉冲波形桌面图标升级，已编译安装至实机：',
+    pts: [
+      '真状态融合：去除顶部冗余光条与「转发中 / 未连接」文字及脉冲圆点，以闸机动效运行本身传达连接态，测通延迟与速率无缝融入单活节点卡。',
+      '分拣闸机定稿：锁定 B 方案原生 Canvas 动效（TelemetryFlowView.kt），运行态动态分拣拦截/放行流量，待机态自动静默。',
+      '全链路原生升级：滑动分段控件、搜索式分应用弹窗、本地 .cer/.pem 导入、增量悬浮窗与波形脉冲 App 图标全部落盘。',
+      '工程规范：WCAG AA 对比度（#8B949E / #526071），触控热区 ≥48dp，浅/深双套主题防冷启动闪黑。'
     ]
   } : NOTES[app.tab];
   document.getElementById('contextNote').innerHTML = `<h3>${n.h}</h3><p class="note-p">${n.p}</p><ul class="note-list">${n.pts.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -2734,6 +3765,51 @@ document.getElementById('themeBtn').onclick = () => {
 document.getElementById('topVpnPill').onclick = () => { app.running = !app.running; renderAll(); };
 document.getElementById('sheetCloseBtn').onclick = closeSheet;
 document.getElementById('sheetScrim').onclick = (e) => { if (e.target.id === 'sheetScrim') closeSheet(); };
+
+// Emil Design-Eng: BottomSheet Drag-to-Dismiss with upward friction damping & momentum velocity (>0.11)
+(function () {
+  const scrim = document.getElementById('sheetScrim');
+  const card = scrim ? scrim.querySelector('.sheet-card') : null;
+  const grab = scrim ? scrim.querySelector('.sheet-grab') : null;
+  const top = scrim ? scrim.querySelector('.sheet-top') : null;
+  if (!scrim || !card) return;
+  let active = false, startY = 0, startTime = 0, lastDy = 0;
+
+  function onDown(e) {
+    if (e.target.closest('button')) return;
+    active = true;
+    startY = e.clientY;
+    startTime = Date.now();
+    lastDy = 0;
+    card.style.transition = 'none';
+    if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function onMove(e) {
+    if (!active) return;
+    const rawDy = e.clientY - startY;
+    // Friction damping when dragging upward past boundary (no hard wall)
+    lastDy = rawDy < 0 ? -Math.pow(-rawDy, 0.65) : rawDy;
+    card.style.transform = `translateY(${lastDy}px)`;
+  }
+  function onUp() {
+    if (!active) return;
+    active = false;
+    const dt = Math.max(1, Date.now() - startTime);
+    const velocity = lastDy / dt;
+    card.style.transition = '';
+    card.style.transform = '';
+    if (lastDy > 88 || velocity > 0.11) {
+      closeSheet();
+    }
+  }
+  [grab, top].forEach(el => {
+    if (!el) return;
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  });
+})();
 
 // ── Floating HUD Drag / Dock / Close ──────────────────────────
 (function () {
@@ -2851,7 +3927,7 @@ document.querySelectorAll('.ver-btn').forEach(b => {
     app.version = b.dataset.ver;
     document.querySelectorAll('.ver-btn').forEach(x => x.classList.toggle('active', x.dataset.ver === app.version));
     renderAll();
-    const verNames = { v1: 'V1 · 4-Tab 完整版', v2: 'V2 · 3-Tab 卡片栈版', v3: 'V3 · 2-Tab 极简原型', v4: 'V4 · 本地现版基线（含问题标注）', v5: 'V5 · 精修定稿（推荐）' };
+    const verNames = { v1: 'V1 · 4-Tab 完整版', v2: 'V2 · 3-Tab 卡片栈版', v3: 'V3 · 2-Tab 极简原型', v4: 'V4 · 本地现版基线（含问题标注）', v5: 'V5 · 多动效对比版', v6: 'V6 · 最终定稿（分拣闸机）' };
     toast('已切换至 ' + (verNames[app.version] || app.version));
   };
 });
@@ -2949,6 +4025,394 @@ document.getElementById('copyCodeBtn').onclick = () => {
   setTimeout(() => { document.getElementById('copyCodeBtn').textContent = '复制代码'; }, 1400);
 };
 renderThemeCode();
+
+
+// ── V5 Top Hero Motion Engine (3 Android-Canvas-Portable Product Metaphors) ──
+let v5HeroRaf = null;
+const v5Motion = {
+  plugProgress: 1, // 0 = disconnected, 1 = plugged in (spring-interpolated)
+  packets: [],
+  lastSpawn: 0,
+  scopePhase: 0,
+  quicSpikes: []
+};
+
+function startV5HeroCanvas() {
+  if (v5HeroRaf) { cancelAnimationFrame(v5HeroRaf); v5HeroRaf = null; }
+  const canvas = document.querySelector('#mainDevice #v5HeroCanvas');
+  if (!canvas || typeof canvas.getContext !== 'function') return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = canvas.clientWidth || 292;
+  const ch = canvas.clientHeight || 86;
+  canvas.width = Math.round(cw * dpr);
+  canvas.height = Math.round(ch * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const domains = ['weixin', 'api', 'meituan', 'dy', 'cdn'];
+
+  function palette() {
+    const dark = app.theme === 'dark';
+    return {
+      bg: dark ? '#10151c' : '#e9edf3',
+      grid: dark ? 'rgba(240,246,252,0.045)' : 'rgba(15,23,42,0.055)',
+      line: dark ? 'rgba(240,246,252,0.14)' : 'rgba(15,23,42,0.16)',
+      ink: dark ? '#f0f6fc' : '#0f172a',
+      muted: dark ? '#8b949e' : '#526071',
+      green: dark ? '#22c58b' : '#0d9488',
+      greenSoft: dark ? 'rgba(34,197,139,0.18)' : 'rgba(13,148,136,0.15)',
+      blue: dark ? '#58a6ff' : '#2563eb',
+      blueSoft: dark ? 'rgba(88,166,255,0.18)' : 'rgba(37,99,235,0.14)',
+      amber: dark ? '#f59e0b' : '#d97706',
+      amberSoft: dark ? 'rgba(245,158,11,0.2)' : 'rgba(217,119,6,0.16)',
+      slate: dark ? '#475569' : '#94a3b8'
+    };
+  }
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPhoneNode(x, y, c, active) {
+    rr(x - 13, y - 18, 26, 36, 5);
+    ctx.fillStyle = active ? c.greenSoft : c.grid;
+    ctx.fill();
+    ctx.strokeStyle = active ? c.green : c.line;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = active ? c.green : c.muted;
+    ctx.fillRect(x - 4, y + 12, 8, 2);
+    ctx.font = '600 9px var(--font-mono), monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = c.muted;
+    ctx.fillText(app.scope === 'global' ? '全局' : appCnt() + 'APP', x, y + 29);
+  }
+
+  function drawPcNode(x, y, c, active) {
+    rr(x - 16, y - 14, 32, 22, 4.5);
+    ctx.fillStyle = active ? c.blueSoft : c.grid;
+    ctx.fill();
+    ctx.strokeStyle = active ? c.blue : c.line;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = active ? c.blue : c.line;
+    ctx.fillRect(x - 10, y + 10, 20, 2);
+    ctx.font = '600 9px var(--font-mono), monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = c.muted;
+    ctx.fillText(':' + curP().port, x, y + 29);
+  }
+
+  function drawPatchBay(now, c) {
+    const run = app.running;
+    const target = run ? 1 : 0;
+    v5Motion.plugProgress += (target - v5Motion.plugProgress) * (reduced ? 1 : 0.14);
+    const pg = v5Motion.plugProgress;
+    const cy = ch * 0.46;
+    const lx = 34, rx = cw - 36;
+
+    // Subtle engineering dot grid
+    ctx.fillStyle = c.grid;
+    for (let gx = 16; gx < cw; gx += 18) {
+      for (let gy = 14; gy < ch; gy += 18) ctx.fillRect(gx, gy, 1.5, 1.5);
+    }
+
+    drawPhoneNode(lx, cy, c, run);
+    drawPcNode(rx, cy, c, run);
+
+    // Jack sockets
+    const jL = lx + 18, jR = rx - 21;
+    [jL, jR].forEach((jx, idx) => {
+      ctx.beginPath();
+      ctx.arc(jx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = (run && idx === 0) ? c.green : (run && idx === 1) ? c.blue : c.bg;
+      ctx.fill();
+      ctx.strokeStyle = run ? (idx === 0 ? c.green : c.blue) : c.line;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    // Physical patch cable: sags when unplugged, snaps taut into PC jack when connected
+    const plugX = jL + 28 + (jR - jL - 28) * pg;
+    const plugY = cy + (1 - pg) * 20;
+    const sag = (1 - pg) * 28;
+    ctx.beginPath();
+    ctx.moveTo(jL + 4, cy);
+    ctx.quadraticCurveTo((jL + plugX) * 0.5, cy + sag, plugX - 4, plugY);
+    ctx.strokeStyle = run ? c.green : c.slate;
+    ctx.lineWidth = run ? 2.4 : 2;
+    ctx.stroke();
+
+    // Metal connector plug head
+    rr(plugX - 8, plugY - 4.5, 11, 9, 2.5);
+    ctx.fillStyle = run ? c.ink : c.muted;
+    ctx.fill();
+
+    // Discrete rectangular TCP frame blocks + QUIC bounce
+    if (run && !reduced) {
+      const t = now * 0.001;
+      for (let i = 0; i < 3; i++) {
+        const u = ((t * 0.65 + i * 0.33) % 1);
+        const px = jL + 10 + (jR - jL - 22) * u;
+        rr(px - 6, cy - 11, 12, 5, 2);
+        ctx.fillStyle = c.green;
+        ctx.fill();
+      }
+      // Return ACK frame below cable
+      for (let i = 0; i < 2; i++) {
+        const u = 1 - ((t * 0.52 + i * 0.5) % 1);
+        const px = jL + 10 + (jR - jL - 22) * u;
+        rr(px - 5, cy + 6, 10, 4.5, 2);
+        ctx.fillStyle = c.blue;
+        ctx.fill();
+      }
+      // QUIC block deflected mid-bridge if blockQuic is ON
+      if (app.blockQuic) {
+        const q = (t * 0.45) % 1;
+        const midX = (jL + jR) * 0.5;
+        if (q < 0.5) {
+          const qx = jL + 12 + (midX - jL - 18) * (q / 0.5);
+          rr(qx - 4, cy - 22, 9, 5, 2);
+          ctx.fillStyle = c.amber;
+          ctx.fill();
+        } else {
+          const k = (q - 0.5) / 0.5;
+          const qx = midX - 6 - k * 14;
+          const qy = cy - 22 - k * 16;
+          ctx.globalAlpha = 1 - k;
+          rr(qx - 4, qy, 9, 5, 2);
+          ctx.fillStyle = c.amber;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        // Deflector baffle
+        ctx.beginPath();
+        ctx.moveTo(midX - 4, cy - 27);
+        ctx.lineTo(midX + 4, cy - 16);
+        ctx.strokeStyle = c.amber;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawPacketGate(now, c) {
+    const run = app.running;
+    const cy = ch * 0.5;
+    const lx = 32, rx = cw - 34, mx = cw * 0.48;
+
+    // Guide rails
+    ctx.strokeStyle = c.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(lx + 18, cy);
+    ctx.lineTo(rx - 20, cy);
+    ctx.stroke();
+
+    drawPhoneNode(lx, cy, c, run);
+    drawPcNode(rx, cy, c, run);
+
+    // Center TUN + SNI Inspection Gate
+    rr(mx - 18, 10, 36, ch - 20, 8);
+    ctx.fillStyle = run ? c.greenSoft : c.grid;
+    ctx.fill();
+    ctx.strokeStyle = run ? c.green : c.line;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Vertical optical scanner slit inside gate
+    if (run) {
+      const scanY = 16 + ((Math.sin(now * 0.004) + 1) * 0.5) * (ch - 32);
+      ctx.fillStyle = c.green;
+      ctx.globalAlpha = 0.65;
+      ctx.fillRect(mx - 12, scanY, 24, 1.5);
+      ctx.globalAlpha = 1;
+    }
+    ctx.font = '700 8.5px var(--font-mono), monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = run ? c.green : c.muted;
+    ctx.fillText(app.sni ? 'SNI' : 'TUN', mx, 21);
+    if (app.blockQuic) {
+      ctx.fillStyle = c.amber;
+      ctx.fillText('QUIC✕', mx, ch - 14);
+    }
+
+    // Spawn & animate real packet inspection flow
+    if (run && !reduced) {
+      if (now - v5Motion.lastSpawn > 680) {
+        v5Motion.lastSpawn = now;
+        const isQuic = app.blockQuic && Math.random() < 0.34;
+        v5Motion.packets.push({
+          x: lx + 18,
+          y: cy + (isQuic ? -12 : (Math.random() < 0.5 ? -3 : 6)),
+          vy: 0,
+          vx: 1.35 + Math.random() * 0.35,
+          isQuic,
+          deflected: false,
+          decoded: false,
+          label: domains[Math.floor(Math.random() * domains.length)],
+          alpha: 1
+        });
+      }
+      for (let i = v5Motion.packets.length - 1; i >= 0; i--) {
+        const pk = v5Motion.packets[i];
+        if (!pk.deflected) {
+          pk.x += pk.vx;
+          if (pk.isQuic && pk.x >= mx - 20) {
+            pk.deflected = true;
+            pk.vx = -0.9;
+            pk.vy = -1.45;
+          } else if (!pk.isQuic && pk.x >= mx + 6) {
+            pk.decoded = true;
+          }
+        } else {
+          pk.x += pk.vx;
+          pk.y += pk.vy;
+          pk.alpha -= 0.032;
+        }
+
+        ctx.globalAlpha = Math.max(0, pk.alpha);
+        if (pk.isQuic) {
+          rr(pk.x - 13, pk.y - 6, 26, 12, 4);
+          ctx.fillStyle = c.amberSoft;
+          ctx.fill();
+          ctx.strokeStyle = c.amber;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.font = '700 8px var(--font-mono), monospace';
+          ctx.fillStyle = c.amber;
+          ctx.textAlign = 'center';
+          ctx.fillText('UDP', pk.x, pk.y + 3);
+        } else if (!pk.decoded) {
+          // Raw encrypted gray packet before SNI gate
+          rr(pk.x - 8, pk.y - 5, 16, 10, 3);
+          ctx.fillStyle = c.slate;
+          ctx.fill();
+        } else {
+          // Decoded readable TCP/SNI pill flowing into PC!
+          const txt = app.sni ? pk.label : 'TCP';
+          const tw = Math.max(26, txt.length * 5.6 + 10);
+          rr(pk.x - tw / 2, pk.y - 7, tw, 14, 5);
+          ctx.fillStyle = c.greenSoft;
+          ctx.fill();
+          ctx.strokeStyle = c.green;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.font = '600 8.5px var(--font-mono), monospace';
+          ctx.fillStyle = c.ink;
+          ctx.textAlign = 'center';
+          ctx.fillText(txt, pk.x, pk.y + 3);
+        }
+        ctx.globalAlpha = 1;
+        if (pk.alpha <= 0 || pk.x > rx - 18 || pk.y < 2) {
+          v5Motion.packets.splice(i, 1);
+        }
+      }
+    } else if (!run) {
+      v5Motion.packets.length = 0;
+      ctx.font = '500 10px -apple-system, sans-serif';
+      ctx.fillStyle = c.muted;
+      ctx.textAlign = 'center';
+      // Idle state communicated visually by parked gate
+    }
+  }
+
+  function drawOscilloscope(now, c) {
+    const run = app.running;
+    const midY = ch * 0.5;
+    // Graticule grid
+    ctx.strokeStyle = c.grid;
+    ctx.lineWidth = 1;
+    for (let x = 24; x < cw; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, ch - 18); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(10, midY); ctx.lineTo(cw - 10, midY); ctx.stroke();
+
+    const t = now * 0.0032;
+    const amp = run ? (reduced ? 6 : 16) : 1.5;
+
+    // Channel 1: Uplink TCP requests (emerald)
+    ctx.beginPath();
+    for (let x = 10; x <= cw - 10; x += 3) {
+      const env = Math.sin((x / cw) * Math.PI);
+      const y = midY - 6 - (run
+        ? Math.abs(Math.sin(x * 0.06 - t) * Math.cos(x * 0.025 + t * 0.7)) * amp * env
+        : Math.sin(x * 0.04 + t * 0.3) * 1.2);
+      if (x === 10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = run ? c.green : c.slate;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+
+    // Channel 2: Downlink PC proxy response (blue)
+    ctx.beginPath();
+    for (let x = 10; x <= cw - 10; x += 3) {
+      const env = Math.sin((x / cw) * Math.PI);
+      const y = midY + 6 + (run
+        ? Math.abs(Math.sin(x * 0.055 + t * 0.85) * Math.sin(x * 0.03 - t * 0.5)) * (amp * 0.85) * env
+        : Math.cos(x * 0.04 - t * 0.3) * 1.0);
+      if (x === 10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = run ? c.blue : c.line;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // QUIC block amber ticks on lower rail
+    if (run && app.blockQuic) {
+      ctx.strokeStyle = c.amber;
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        const sx = 24 + (((cw - 48) - ((now * 0.045 + i * 74) % (cw - 48))));
+        ctx.beginPath();
+        ctx.moveTo(sx, ch - 24);
+        ctx.lineTo(sx, ch - 33);
+        ctx.stroke();
+      }
+    }
+
+    // Bottom instrument scale ticks
+    ctx.font = '600 9px var(--font-mono), monospace';
+    ctx.fillStyle = c.muted;
+    ctx.textAlign = 'left';
+    ctx.fillText('TX ' + (run ? 'TCP' : 'IDLE'), 12, 17);
+    ctx.fillStyle = run ? c.green : c.muted;
+    ctx.textAlign = 'right';
+    if (!run) ctx.fillText('IDLE', cw - 12, 17);
+
+    ctx.fillStyle = c.muted;
+    ctx.textAlign = 'left';
+    ctx.fillText('TUN', 12, ch - 6);
+    ctx.textAlign = 'center';
+    ctx.fillText(app.sni ? 'SNI DECODER' : 'RAW PASS', cw * 0.5, ch - 6);
+    ctx.textAlign = 'right';
+    ctx.fillText('PC :' + curP().port, cw - 12, ch - 6);
+  }
+
+  function frame(now) {
+    if (!document.querySelector('#mainDevice #v5HeroCanvas')) { v5HeroRaf = null; return; }
+    const c = palette();
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, cw, ch);
+
+    if (app.version === 'v6') drawPacketGate(now, c);
+    else if (app.heroAnim === 'patch') drawPatchBay(now, c);
+    else if (app.heroAnim === 'scope') drawOscilloscope(now, c);
+    else drawPacketGate(now, c);
+
+    v5HeroRaf = requestAnimationFrame(frame);
+  }
+  v5HeroRaf = requestAnimationFrame(frame);
+}
 
 renderSwatches();
 renderAll();

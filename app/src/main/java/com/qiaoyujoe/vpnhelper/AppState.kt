@@ -25,6 +25,7 @@ object AppState {
     @Volatile var txBytes: Long = 0L
     @Volatile var rxBytes: Long = 0L
     @Volatile var probingProfileId: String? = null
+    val probeErrors = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     val activeConnections = AtomicInteger(0)
     val blockedQuicCount = AtomicInteger(0)
