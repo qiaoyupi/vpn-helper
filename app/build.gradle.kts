@@ -22,12 +22,13 @@ android {
         applicationId = "com.qiaoyujoe.vpnhelper"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a")
         }
+        resourceConfigurations += listOf("zh", "en")
     }
 
     base {
@@ -78,12 +79,22 @@ android {
     }
 
     packaging {
+        dex {
+            useLegacyPackaging = true
+        }
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             excludes += listOf(
                 "META-INF/LICENSE*",
                 "META-INF/NOTICE*",
                 "META-INF/*.kotlin_module",
-                "kotlin/**/*.kotlin_builtins"
+                "META-INF/*.version",
+                "META-INF/com/**",
+                "kotlin/**",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json"
             )
         }
     }
@@ -92,6 +103,5 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.google.zxing:core:3.5.3")
     implementation(files("libs/hev-socks5-tunnel-2.19.1.aar"))
 }

@@ -87,20 +87,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val qrLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
-        if (res.resultCode == RESULT_OK) {
-            val raw = res.data?.getStringExtra("qr").orEmpty()
-            val parsed = SettingsStore.parseProxyUri(raw)
-            if (parsed != null) {
-                AppState.settings.upsertProfile(parsed)
-                AppState.notifyChanged()
-                toast("已导入扫码配置：${parsed.host}:${parsed.port}")
-            } else {
-                toast("未识别到有效的代理地址：$raw")
-            }
-        }
-    }
-
     private var pendingExportCertBytes: ByteArray? = null
     private var pendingExportCertAlias: String = "Charles-CA"
     private var pendingExportCertFileName: String = "charles-ca.pem"
@@ -312,12 +298,9 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        topBar.addView(vectorIconBtn(t, R.drawable.ic_qr, "扫码导入代理") {
-            qrLauncher.launch(Intent(this, QrScanActivity::class.java))
-        })
         topBar.addView(vectorIconBtn(t, R.drawable.ic_settings, "工具与设置") {
             openToolsDialog()
-        }, LinearLayout.LayoutParams(t.dp(44), t.dp(44)).apply { marginStart = t.dp(8) })
+        }, LinearLayout.LayoutParams(t.dp(44), t.dp(44)))
         contentCol.addView(topBar, marginBottom(t, 12))
 
         // 2) Unified Node Slab (static subtle emerald border tint when active, zero top-edge sweep)
