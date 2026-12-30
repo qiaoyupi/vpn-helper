@@ -55,7 +55,7 @@ class ProxyVpnService : VpnService() {
             Notifications.ongoing(
                 this,
                 ProxyVpnService::class.java,
-                "VPN 转发中 → ${profile.name}",
+                "抓包转发中 → ${profile.name}",
                 "${profile.mode.shortLabel} · ${profile.host}:${profile.port}",
                 11
             )
@@ -115,7 +115,7 @@ class ProxyVpnService : VpnService() {
         val settings = AppState.settings
         val target = settings.activeProfile()
         val builder = Builder()
-            .setSession("VPN 助手 · ${target.host}:${target.port}")
+            .setSession("抓包助手 · ${target.host}:${target.port}")
             .setMtu(profile.mtu)
             .setMetered(profile.metered)
             .addAddress("10.231.0.1", 32)

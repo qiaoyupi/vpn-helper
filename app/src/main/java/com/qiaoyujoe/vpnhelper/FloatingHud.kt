@@ -225,7 +225,7 @@ class FloatingHud(private val service: Service) {
             background = t.oval(if (run) t.green else t.ink3)
         }, LinearLayout.LayoutParams(t.dp(8), t.dp(8)))
         head.addView(TextView(context).apply {
-            text = " VPN 助手 HUD"
+            text = " 抓包助手"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)

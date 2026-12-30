@@ -43,7 +43,7 @@ class OverlayService : Service() {
                 Notifications.ongoing(
                     this,
                     OverlayService::class.java,
-                    "VPN 助手悬浮窗",
+                    "抓包助手悬浮窗",
                     "随时启停抓包与测连通；停止仅关闭悬浮窗",
                     13
                 )

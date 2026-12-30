@@ -302,7 +302,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(t.dp(2), t.dp(4), t.dp(2), t.dp(4))
         }
         topBar.addView(TextView(this).apply {
-            text = "VPN 助手"
+            text = "抓包助手"
             textSize = 22f
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
@@ -715,7 +715,7 @@ class MainActivity : AppCompatActivity() {
 
         if (isGlobal) {
             scopeCard.addView(TextView(this).apply {
-                text = "当前接管手机全部应用流量（已自动排除 VPN 助手防回环）；切换到“分应用代理”可仅抓指定 App。"
+                text = "当前接管手机全部应用流量（已自动排除抓包助手防回环）；切换到“分应用代理”可仅抓指定 App。"
                 textSize = 11.5f
                 setTextColor(t.ink3)
             }, marginTopFull(t, 10))
@@ -1333,7 +1333,7 @@ class MainActivity : AppCompatActivity() {
         body.addView(actionCard)
 
         body.addView(TextView(this).apply {
-            text = "VPN 助手 v${BuildConfig.VERSION_NAME}"
+            text = "抓包助手 v${BuildConfig.VERSION_NAME}"
             textSize = 11.5f
             gravity = Gravity.CENTER
             setTextColor(t.ink3)

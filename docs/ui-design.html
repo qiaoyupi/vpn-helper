@@ -616,6 +616,255 @@ ul { padding: 0; list-style: none; }
   padding: 6px 8px 2px; line-height: 1.5;
 }
 
+/* V4 & V5 Dual-Rail Telemetry Bar (TelemetryFlowView) */
+.tele-bar {
+  position: relative;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  margin-bottom: 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.tele-bar.v5 {
+  padding: 8px 16px;
+}
+.tele-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  position: relative;
+  z-index: 2;
+}
+.tele-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tele-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--ink-3);
+  flex: 0 0 auto;
+}
+.tele-dot.live { background: var(--sig-green); box-shadow: 0 0 8px rgba(16,185,129,0.55); }
+.tele-dot.blue { background: var(--sig-blue); }
+.tele-rails {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+}
+.tele-rail {
+  height: 3px;
+  border-radius: 99px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.tele-comet {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 42%;
+  border-radius: 99px;
+  opacity: 0;
+}
+.tele-bar.live .tele-comet.up {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--sig-green));
+  animation: teleRight 1.35s linear infinite;
+}
+.tele-bar.live .tele-comet.dn {
+  opacity: 1;
+  background: linear-gradient(270deg, transparent, var(--sig-blue));
+  animation: teleLeft 1.55s linear infinite;
+}
+@keyframes teleRight {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes teleLeft {
+  0% { transform: translateX(260%); }
+  100% { transform: translateX(-110%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tele-bar.live .tele-comet.up,
+  .tele-bar.live .tele-comet.dn {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+/* V4 Audit Pins */
+.v4-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: var(--sig-red-ink);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.v4-pin-wrap { position: relative; }
+.v4-pin {
+  position: absolute;
+  top: -7px;
+  right: 8px;
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+  pointer-events: none;
+}
+.v4-pin.amber { background: #d97706; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35); }
+.v4-missing-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.07);
+  color: var(--sig-amber-ink);
+  font-size: 11px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* V5 Dedicated Edit Button inside Swipe Card */
+.prof-card-v5 {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  padding: 10px 10px 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.prof-card-v5.active {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: linear-gradient(135deg, var(--surface-2) 0%, var(--sig-green-soft) 170%);
+}
+.prof-edit-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--well);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+}
+.prof-edit-btn:hover { border-color: var(--sig-blue); color: var(--ink); }
+.prof-edit-btn:active { transform: scale(0.94); }
+.prof-edit-btn svg { width: 15px; height: 15px; }
+
+/* V5 WCAG AA Contrast Override */
+.device-theme.v5-aa[data-theme="dark"] { --ink-3: #8b949e; }
+.device-theme.v5-aa[data-theme="light"] { --ink-3: #526071; }
+
+/* V5 Upgraded QR Viewfinder */
+.qr-stage {
+  height: 196px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 45%, #162032 0%, #070a0f 100%);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+.qr-top-ctl {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 3;
+}
+.qr-pill-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(12, 15, 20, 0.72);
+  color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.qr-pill-btn.on { border-color: #f59e0b; color: #fbbf24; }
+.qr-box {
+  width: 118px;
+  height: 118px;
+  position: relative;
+  border-radius: 12px;
+  box-shadow: 0 0 0 999px rgba(5, 7, 10, 0.45);
+}
+.qr-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #10b981;
+  border-style: solid;
+}
+.qr-corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+.qr-corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+.qr-corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+.qr-corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+.qr-scanline {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #10b981, transparent);
+  box-shadow: 0 0 8px #10b981;
+  animation: qrScan 2s ease-in-out infinite;
+}
+@keyframes qrScan {
+  0%, 100% { top: 10px; opacity: 0.45; }
+  50% { top: 104px; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-scanline { animation: none; top: 56px; }
+}
+
+
 /* Code Export Block in Spec View */
 .code-tabs { display: inline-flex; gap: 4px; background: #e2e8f0; padding: 3px; border-radius: 8px; }
 .code-tab {
@@ -914,15 +1163,17 @@ ul { padding: 0; list-style: none; }
     </div>
     <div>
       <h1>VPN Helper · 原创 UI 设计稿</h1>
-      <p>精密仪表盘 · 双版本对比</p>
+      <p>精密仪表盘 · V1–V5 演进对比</p>
     </div>
   </div>
 
   <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
     <div class="ver-switch" role="group" aria-label="设计稿版本对比">
-      <button class="ver-btn" data-ver="v1" type="button">V1 · 4-Tab</button>
-      <button class="ver-btn" data-ver="v2" type="button">V2 · 3-Tab</button>
-      <button class="ver-btn active" data-ver="v3" type="button">V3 · 2-Tab 极简</button>
+      <button class="ver-btn" data-ver="v1" type="button">V1</button>
+      <button class="ver-btn" data-ver="v2" type="button">V2</button>
+      <button class="ver-btn" data-ver="v3" type="button">V3</button>
+      <button class="ver-btn" data-ver="v4" type="button">V4 · 现版</button>
+      <button class="ver-btn active" data-ver="v5" type="button">V5 · 精修稿</button>
     </div>
     <nav class="st-tabs" role="tablist" aria-label="设计视图切换">
       <button class="st-tab active" data-view="proto" role="tab" aria-selected="true">交互原型</button>
@@ -1193,7 +1444,8 @@ ul { padding: 0; list-style: none; }
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <div class="code-tabs">
-              <button class="code-tab active" data-code-fmt="compose" type="button">Jetpack Compose</button>
+              <button class="code-tab active" data-code-fmt="v5kt" type="button">V5 UiTheme.kt + themes.xml</button>
+              <button class="code-tab" data-code-fmt="compose" type="button">Jetpack Compose</button>
               <button class="code-tab" data-code-fmt="xml" type="button">Android XML</button>
             </div>
             <button class="st-btn" id="copyCodeBtn" type="button">复制代码</button>
@@ -1239,9 +1491,12 @@ const app = {
   certInstalled: false,
   certTab: 'preset',
   certPresetIdx: 0,
-  version: 'v3',
+  version: 'v5',
   liveSim: false,
-  codeFmt: 'compose',
+  codeFmt: 'v5kt',
+  appSearch: '',
+  qrTorch: false,
+  showV4Pins: true,
   probingId: null,
   simSeq: 100,
   activeProfileId: 'p1',
@@ -1293,6 +1548,7 @@ function toast(msg) {
 const SVG = {
   qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
   pulse: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   chev: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-3);flex:0 0 auto;" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
@@ -1304,6 +1560,188 @@ function htmlTunnel(verOverride) {
   const p = curP();
   const run = app.running;
   const recent = app.logs.slice(0, 3);
+  if (ver === 'v4') {
+    const pins = app.showV4Pins;
+    return `
+      <div class="top-bar">
+        <div class="top-title-group">
+          <h2 class="top-title">VPN 助手</h2>
+        </div>
+        <div class="top-icons">
+          <button class="icon-ctl" type="button" data-open="qr" aria-label="扫码填入代理" style="width:32px;height:32px;">${SVG.qr}</button>
+          <button class="icon-ctl" type="button" data-open="toolsDrawer" aria-label="工具与设置" style="width:32px;height:32px;">${SVG.gear}</button>
+        </div>
+      </div>
+
+      <div class="v4-banner">
+        <span>V4 本地现版基线 · 审查标注</span>
+        <button class="s-btn" type="button" data-toggle-v4pins="1" style="height:22px;padding:0 7px;font-size:10px;">${pins ? '隐藏标注' : '显示标注'}</button>
+      </div>
+
+      <div class="tunnel-deck" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span class="tele-dot ${run ? 'live' : ''}"></span>
+            <span style="font-size:12px;font-weight:700;color:${run ? 'var(--sig-green)' : 'var(--ink-2)'};">${run ? '正在转发 · 00:14' : '未连接'}</span>
+          </div>
+          <button class="latency-pill ${p.ok ? '' : 'fail'}" type="button" data-open="probe" style="border:0;cursor:pointer;">● ${p.latency}</button>
+        </div>
+
+        <div class="v4-pin-wrap">
+          ${pins ? '<span class="v4-pin">可滑切但无分页提示 · 单击误进编辑</span>' : ''}
+          <div class="target-row" data-edit-prof="${p.id}" role="button" tabindex="0">
+            <div class="target-left">
+              <div class="target-name"><span>${p.name}</span></div>
+              <div class="target-addr">${p.host}:${p.port}</div>
+            </div>
+            <span style="font-size:11.5px;color:#6e7681;">编辑 ▸</span>
+          </div>
+        </div>
+
+        <div class="v4-pin-wrap">
+          ${pins ? '<span class="v4-pin amber">每帧新建4个Gradient</span>' : ''}
+          <div class="tele-bar ${run ? 'live' : ''}">
+            <div class="tele-top">
+              <span class="tele-end">${app.scope === 'global' ? '全局流量' : appCnt() + ' 个 App'}</span>
+              <span style="font-size:10px;color:#6e7681;">${app.sni ? 'SNI 引擎' : '直通'}</span>
+              <span class="tele-end">${app.mode} :${p.port}</span>
+            </div>
+            <div class="tele-rails">
+              <div class="tele-rail"><div class="tele-comet up"></div></div>
+              <div class="tele-rail"><div class="tele-comet dn"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-bar" role="tablist" style="margin-bottom:0;">
+          ${['HTTP', 'SOCKS5', 'TCP'].map(m => `
+            <button class="mode-btn ${app.mode === m ? 'active' : ''}" type="button" data-mode="${m}">
+              ${m === 'HTTP' ? 'HTTP 代理' : m === 'SOCKS5' ? 'SOCKS5' : 'TCP 透传'}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="deck-actions" style="margin-bottom:11px;">
+        <button class="power-bar ${run ? 'running' : ''}" type="button" data-toggle-vpn="1" style="height:46px;border-radius:14px;">
+          ${SVG.pulse}
+          <span>${run ? '停止转发' : '启动转发'}</span>
+        </button>
+        <button class="probe-btn" type="button" data-open="probe" style="height:46px;border-radius:14px;background:var(--surface);">测连通</button>
+      </div>
+
+      <div class="v4-pin-wrap">
+        ${pins ? '<span class="v4-pin amber">ink3 对比度不足 4.5:1</span>' : ''}
+        <div class="health-strip" data-open="diagLog" role="button" tabindex="0">
+          <div class="health-cell"><div class="health-val">${run ? 12 : 0}</div><div class="health-lbl" style="color:#6e7681;">活跃连接</div></div>
+          <div class="health-cell"><div class="health-val">${app.blockQuic ? 6 : 0}</div><div class="health-lbl" style="color:#6e7681;">拦截 QUIC</div></div>
+          <div class="health-cell"><div class="health-val ${app.logs.some(l => l.state === 'fail') ? 'warn' : ''}">${app.logs.filter(l => l.state === 'fail').length} ▸</div><div class="health-lbl" style="color:#6e7681;">异常诊断</div></div>
+        </div>
+      </div>
+      <div class="v3-hint" style="color:#6e7681;">请求明细请在电脑端抓包工具查看 · 手机端仅保留内存诊断缓冲</div>
+    `;
+  }
+
+  if (ver === 'v5') {
+    return `
+      <div class="top-bar">
+        <div class="top-title-group">
+          <h2 class="top-title">VPN 助手</h2>
+        </div>
+        <div class="top-icons">
+          <button class="icon-ctl" type="button" data-open="qr" aria-label="扫码填入代理" title="48dp 触控热区">${SVG.qr}</button>
+          <button class="icon-ctl" type="button" data-open="toolsDrawer" aria-label="工具与设置" title="48dp 触控热区">${SVG.gear}</button>
+        </div>
+      </div>
+
+      ${!p.ok && !run ? `
+        <div class="notice-bar danger">
+          <span>目标 <strong>${p.host}:${p.port}</strong> 最近检测异常，请先测连通或检查防火墙 / Access Control。</span>
+        </div>
+      ` : ''}
+
+      <div class="tunnel-deck" style="margin-bottom:11px;${run ? 'border-color:rgba(16,185,129,0.55);' : ''}"><span class="dev-tag">V5 · 保留 V4 三段式 · 无多余首屏开关</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span class="tele-dot ${run ? 'live' : ''}"></span>
+            <span style="font-size:12.5px;font-weight:700;color:${run ? 'var(--sig-green)' : 'var(--ink-2)'};">${run ? '正在转发 · 00:14' : '未连接'}</span>
+          </div>
+          <button class="latency-pill ${p.ok ? '' : 'fail'}" type="button" data-open="probe" style="border:0;cursor:pointer;">● ${app.probingId === p.id ? '测通中…' : p.latency}</button>
+        </div>
+
+        <div class="deck-wrap" style="margin-bottom:11px;">
+          <div class="deck-viewport" id="profDeck">
+            ${app.profiles.map((item) => `
+              <div class="prof-card-v5 ${item.id === app.activeProfileId ? 'active' : ''}" data-deck-id="${item.id}">
+                <div class="target-left">
+                  <div class="target-name">
+                    <span>${item.name}</span>
+                    ${item.auth ? '<span class="pkt-tag lan" style="min-width:auto;">AUTH</span>' : ''}
+                  </div>
+                  <div class="target-addr">${item.host}:${item.port}</div>
+                </div>
+                <button class="prof-edit-btn" type="button" data-edit-prof="${item.id}" aria-label="编辑配置 ${item.name}" title="编辑节点（与滑切分离）">${SVG.edit}</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="deck-foot">
+            <div class="deck-dots">
+              ${app.profiles.map((item, idx) => `<button class="deck-dot ${item.id === app.activeProfileId ? 'on' : ''}" type="button" data-deck-jump="${idx}" aria-label="切换到方案 ${idx + 1}"></button>`).join('')}
+              <span style="font-size:10px;color:var(--ink-3);margin-left:4px;">左右滑切节点</span>
+            </div>
+            <div class="deck-arrows">
+              <button class="deck-arr" type="button" data-deck-step="-1" aria-label="上一个配置">‹</button>
+              <button class="deck-arr" type="button" data-deck-step="1" aria-label="下一个配置">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tele-bar v5 ${run ? 'live' : ''}" aria-label="双向流量转发遥测">
+          <div class="tele-top">
+            <span class="tele-end"><span class="tele-dot ${run ? 'live' : ''}"></span>${app.scope === 'global' ? '全局流量' : appCnt() + ' 个 App'}</span>
+            <span style="font-size:10px;color:var(--ink-3);font-family:var(--font-mono);">${app.sni ? 'SNI 引擎' : '直通'}${app.blockQuic ? ' · QUIC✕' : ''}</span>
+            <span class="tele-end">${app.mode} :${p.port}<span class="tele-dot ${run && p.ok ? 'blue' : ''}"></span></span>
+          </div>
+          <div class="tele-rails">
+            <div class="tele-rail"><div class="tele-comet up"></div></div>
+            <div class="tele-rail"><div class="tele-comet dn"></div></div>
+          </div>
+        </div>
+
+        <div class="mode-bar" role="tablist" aria-label="转发协议模式" style="margin-bottom:0;">
+          ${['HTTP', 'SOCKS5', 'TCP'].map(m => `
+            <button class="mode-btn ${app.mode === m ? 'active' : ''}" type="button" data-mode="${m}">
+              ${m === 'HTTP' ? 'HTTP 代理' : m === 'SOCKS5' ? 'SOCKS5' : 'TCP 透传'}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="deck-actions" style="margin-bottom:12px;">
+        <button class="power-bar ${run ? 'running' : ''}" type="button" data-toggle-vpn="1" style="height:48px;border-radius:15px;">
+          ${SVG.pulse}
+          <span>${run ? '停止转发' : '启动转发'}</span>
+        </button>
+        <button class="probe-btn" type="button" data-open="probe" style="height:48px;border-radius:15px;background:var(--surface);">测连通</button>
+      </div>
+
+      <div class="health-strip" data-open="diagLog" role="button" tabindex="0" aria-label="查看内存连接诊断与失败归类">
+        <div class="health-cell">
+          <div class="health-val">${run ? 12 : 0}</div>
+          <div class="health-lbl">活跃连接</div>
+        </div>
+        <div class="health-cell">
+          <div class="health-val">${app.blockQuic ? 6 : 0}</div>
+          <div class="health-lbl">拦截 QUIC</div>
+        </div>
+        <div class="health-cell">
+          <div class="health-val ${app.logs.some(l => l.state === 'fail') ? 'warn' : ''}">${app.logs.filter(l => l.state === 'fail').length} ▸</div>
+          <div class="health-lbl">异常诊断</div>
+        </div>
+      </div>
+      <div class="v3-hint">请求明细请在电脑端抓包工具查看 · 手机端仅保留内存诊断缓冲</div>
+    `;
+  }
   return `
     <div class="top-bar">
       <div class="top-title-group">
@@ -1463,7 +1901,71 @@ function htmlTunnel(verOverride) {
   `;
 }
 
-function htmlRoutes() {
+function htmlRoutes(verOverride) {
+  const ver = verOverride || app.version;
+  if (ver === 'v4' || ver === 'v5') {
+    const selectedApps = app.apps.filter(a => a.on && !a.self);
+    return `
+      <div class="top-bar">
+        <h2 class="top-title">节点与分流</h2>
+        <div class="top-icons">
+          <button class="icon-ctl" type="button" data-open="profileNew" aria-label="新增代理配置">${SVG.plus}</button>
+        </div>
+      </div>
+
+      <div class="module-card" style="padding:13px 13px 11px;margin-bottom:11px;">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:9px;">代理节点 (${app.profiles.length})</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          ${app.profiles.map(p => {
+            const isSel = p.id === app.activeProfileId;
+            return `
+              <div data-pick-prof="${p.id}" style="display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:11px;background:${isSel ? 'var(--sig-green-soft)' : 'var(--surface-2)'};cursor:pointer;">
+                <span class="st-dot" style="background:${isSel ? 'var(--sig-green)' : 'var(--ink-3)'};"></span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}${p.auth ? ' · AUTH' : ''}</div>
+                  <div style="font-size:11.5px;font-family:var(--font-mono);color:var(--ink-2);margin-top:1px;">${p.mode} · ${p.host}:${p.port}</div>
+                </div>
+                <button class="s-btn" type="button" data-edit-prof="${p.id}" style="height:30px;padding:0 9px;font-size:11.5px;">编辑</button>
+                ${app.profiles.length > 1 ? `<button class="s-btn" type="button" data-del-prof="${p.id}" style="height:30px;padding:0 8px;font-size:11.5px;color:var(--sig-red-ink);">删</button>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="module-card" style="padding:13px;margin-bottom:11px;">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:9px;">代理范围</div>
+        <div class="mode-bar" style="margin-bottom:10px;">
+          <button class="mode-btn ${app.scope === 'global' ? 'active' : ''}" type="button" data-scope="global">全局接管</button>
+          <button class="mode-btn ${app.scope === 'selected' ? 'active' : ''}" type="button" data-scope="selected">${selectedApps.length ? `分应用 (${selectedApps.length})` : '分应用代理'}</button>
+        </div>
+
+        ${app.scope === 'global' ? `
+          <div style="font-size:11.5px;color:var(--ink-3);line-height:1.5;">当前接管手机全部应用流量（已自动排除 VPN 助手防回环）；切换到“分应用代理”可仅抓指定 App。</div>
+        ` : `
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:9px;">
+            ${selectedApps.length ? selectedApps.map(a => `
+              <div style="display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:var(--surface-2);">
+                <div style="width:26px;height:26px;border-radius:7px;background:var(--sig-blue-soft);color:var(--sig-blue-ink);font-size:11px;font-weight:700;display:grid;place-items:center;flex:0 0 auto;">${a.name.slice(0,1)}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:12.5px;font-weight:700;color:var(--ink);">${a.name}</div>
+                  <div style="font-size:10.5px;color:var(--ink-3);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.pkg}</div>
+                </div>
+                <button type="button" data-remove-app="${a.id}" style="border:0;background:transparent;color:var(--sig-red-ink);font-size:11.5px;font-weight:600;padding:4px 6px;">移除</button>
+              </div>
+            `).join('') : '<div style="font-size:11.5px;color:var(--ink-3);padding:4px 0;">暂未勾选任何应用，点击下方按钮从列表选择</div>'}
+          </div>
+          <button class="s-btn primary" type="button" data-open="apps" style="width:100%;height:36px;font-size:12px;">+ 添加 / 管理抓包应用${ver === 'v5' ? '（支持搜索）' : ''}</button>
+        `}
+      </div>
+
+      <div class="module-card" style="padding:13px;">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;">直连绕过名单（跳过代理）</div>
+        <div style="padding:9px 10px;border-radius:10px;background:var(--surface-2);font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);line-height:1.5;word-break:break-all;">${app.bypass.join(' , ')}</div>
+        <button type="button" data-open="bypass" style="border:0;background:transparent;color:var(--sig-blue-ink);font-size:12px;font-weight:600;padding:8px 0 0;cursor:pointer;">编辑绕过规则 ▸</button>
+      </div>
+    `;
+  }
   return `
     <div class="top-bar">
       <h2 class="top-title">节点与分流</h2>
@@ -1661,15 +2163,25 @@ function openSheet(type, extra) {
     body.querySelector('#reprobeAct').onclick = () => { p.ok = true; p.latency = '3ms'; openSheet('probe'); renderAll(); toast('物理网卡探测通过 · 3ms'); };
     body.querySelector('#probeGoAct').onclick = () => { app.running = true; closeSheet(); renderAll(); toast('TUN 转发已启动'); };
   } else if (type === 'qr') {
-    title.textContent = '扫码填入代理地址';
+    title.textContent = '扫码填入代理地址（V5 取景框）';
     body.innerHTML = `
-      <div style="height:160px;border-radius:12px;background:#05070a;border:1px solid var(--border);display:grid;place-items:center;position:relative;margin-bottom:12px;">
-        <div style="width:112px;height:112px;border:2px solid var(--sig-green);border-radius:12px;"></div>
-        <span style="position:absolute;bottom:8px;font-size:11px;color:#94a3b8;">支持 http://ip:port 与 socks5://ip:port</span>
+      <div class="qr-stage">
+        <div class="qr-top-ctl">
+          <button class="qr-pill-btn" id="qrBackBtn" type="button">← 返回</button>
+          <button class="qr-pill-btn ${app.qrTorch ? 'on' : ''}" id="qrTorchBtn" type="button">${app.qrTorch ? '手电筒 · 开' : '手电筒'}</button>
+        </div>
+        <div class="qr-box">
+          <span class="qr-corner tl"></span><span class="qr-corner tr"></span>
+          <span class="qr-corner bl"></span><span class="qr-corner br"></span>
+          <div class="qr-scanline"></div>
+        </div>
+        <span style="position:absolute;bottom:10px;font-size:11px;color:#cbd5e1;z-index:3;">等比取景（无拉伸）· 支持 http:// / socks5://</span>
       </div>
       <div class="f-grp"><label class="f-lbl">模拟扫码结果（可直接修改）</label><input class="f-in" id="qrIn" value="http://192.168.1.201:8888" style="font-family:var(--font-mono);"></div>
       <button class="s-btn green" id="qrGo" type="button" style="width:100%;height:40px;">解析并切换为此节点</button>
     `;
+    body.querySelector('#qrBackBtn').onclick = closeSheet;
+    body.querySelector('#qrTorchBtn').onclick = () => { app.qrTorch = !app.qrTorch; openSheet('qr'); };
     body.querySelector('#qrGo').onclick = () => {
       const m = body.querySelector('#qrIn').value.trim().match(/^(https?|socks5):\/\/([^:/]+):(\d+)/i);
       if (!m) { toast('格式需为 http://ip:port 或 socks5://ip:port'); return; }
@@ -1734,18 +2246,33 @@ function openSheet(type, extra) {
     const del = body.querySelector('#fDel');
     if (del) del.onclick = () => { app.profiles = app.profiles.filter(x => x.id !== ed.id); app.activeProfileId = app.profiles[0].id; closeSheet(); renderAll(); toast('方案已删除'); };
   } else if (type === 'apps') {
-    title.textContent = '分应用代理（Per-App Proxy）';
+    const q = (app.appSearch || '').trim().toLowerCase();
+    const filteredApps = app.apps.filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q));
+    title.textContent = `分应用代理 · 已选 ${appCnt()} 个`;
     body.innerHTML = `
-      <p style="font-size:11.5px;color:var(--ink-2);margin-bottom:8px;">勾选需要进入本地 TUN 转发的应用；本应用已锁定排除防止流量回环。</p>
-      <div class="module-card">
-        ${app.apps.map(a => `
+      <div class="f-grp" style="margin-bottom:9px;">
+        <input class="f-in" id="appSearchIn" value="${app.appSearch || ''}" placeholder="搜索应用名或包名（如：微信 / mm）…" autocomplete="off">
+      </div>
+      <p style="font-size:11.5px;color:var(--ink-2);margin-bottom:8px;">勾选需要进入本地 TUN 转发的应用；本应用已锁定排除防止回环。</p>
+      <div class="module-card" style="max-height:250px;overflow-y:auto;">
+        ${filteredApps.length ? filteredApps.map(a => `
           <div class="row-item" data-app-id="${a.id}" style="${a.self ? 'opacity:0.55;cursor:not-allowed;' : ''}">
             <div class="row-main"><div class="row-h">${a.name}</div><div class="row-p mono">${a.pkg}</div></div>
             ${a.self ? '<span class="pkt-tag quic">防回环排除</span>' : `<button class="sw ${a.on ? 'on' : ''}" type="button"></button>`}
           </div>
-        `).join('')}
+        `).join('') : '<div style="padding:18px;text-align:center;font-size:12px;color:var(--ink-3);">未找到匹配的应用</div>'}
       </div>
     `;
+    const searchEl = body.querySelector('#appSearchIn');
+    if (searchEl) {
+      searchEl.oninput = (e) => {
+        app.appSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        openSheet('apps');
+        const next = document.getElementById('appSearchIn');
+        if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+      };
+    }
     body.querySelectorAll('[data-app-id]').forEach(el => {
       el.onclick = () => { const it = app.apps.find(x => x.id === el.dataset.appId); if (!it || it.self) return; it.on = !it.on; openSheet('apps'); renderAll(); };
     });
@@ -1819,6 +2346,69 @@ function openSheet(type, extra) {
     body.querySelector('#jsCopy').onclick = () => { try { navigator.clipboard.writeText(jsonStr); } catch (e) {} toast('JSON 配置已复制'); };
     body.querySelector('#jsImp').onclick = () => { try { JSON.parse(body.querySelector('#jsArea').value); closeSheet(); toast('JSON 导入成功'); } catch (e) { toast('JSON 语法错误'); } };
   } else if (type === 'toolsDrawer') {
+    if (app.version === 'v4' || app.version === 'v5') {
+      title.textContent = '工具与设置';
+      body.innerHTML = `
+        <div class="module-card" style="margin-bottom:10px;">
+          <div class="row-item" id="tdCertBtn">
+            <div class="row-main">
+              <div class="row-h">安装证书</div>
+              <div class="row-p">检测系统 CA 状态 · 导出 Charles / Fiddler / mitmproxy 证书</div>
+            </div>
+            ${SVG.chev}
+          </div>
+        </div>
+
+        <div class="module-card" style="margin-bottom:10px;">
+          <div class="row-item" id="tdOverlaySw">
+            <div class="row-main"><div class="row-h">悬浮球控制台</div><div class="row-p">切到其他 App 时随时启停转发与测连通</div></div>
+            <button class="sw ${app.overlayOn ? 'on' : ''}" type="button"></button>
+          </div>
+          <div class="row-item" id="tdSniSw">
+            <div class="row-main"><div class="row-h">域名还原 (SNI / Host)</div><div class="row-p">自动识别 HTTPS 域名，确保抓包工具显示完整域名</div></div>
+            <button class="sw ${app.sni ? 'on' : ''}" type="button"></button>
+          </div>
+          <div class="row-item" id="tdQuicSw">
+            <div class="row-main"><div class="row-h">防漏抓 (屏蔽 UDP 443)</div><div class="row-p">禁用 HTTP/3 QUIC，强制降级回 TCP 抓包</div></div>
+            <button class="sw ${app.blockQuic ? 'on' : ''}" type="button"></button>
+          </div>
+          <div class="row-item" id="tdDarkSw">
+            <div class="row-main"><div class="row-h">深色主题</div><div class="row-p">切换暗色 / 浅色界面风格</div></div>
+            <button class="sw ${app.theme === 'dark' ? 'on' : ''}" type="button"></button>
+          </div>
+        </div>
+
+        <div class="module-card" style="margin-bottom:10px;">
+          <div class="row-item" id="tdJsonExp">
+            <div class="row-main"><div class="row-h">导出配置 JSON</div><div class="row-p">复制全部节点、分应用与绕过规则到剪贴板</div></div>
+            ${SVG.chev}
+          </div>
+          <div class="row-item" id="tdJsonImp">
+            <div class="row-main"><div class="row-h">导入配置 JSON</div><div class="row-p">粘贴 JSON 文本恢复配置方案</div></div>
+            ${SVG.chev}
+          </div>
+          <div class="row-item" id="tdDiagBtn">
+            <div class="row-main"><div class="row-h">内存连接诊断</div><div class="row-p">查看近期异常连接归类（零落盘）</div></div>
+            ${SVG.chev}
+          </div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:var(--ink-3);padding-top:2px;">VPN 助手 v1.0</div>
+      `;
+      body.querySelector('#tdCertBtn').onclick = () => openSheet('certCustom');
+      body.querySelector('#tdOverlaySw').onclick = () => { app.overlayOn = !app.overlayOn; openSheet('toolsDrawer'); renderAll(); };
+      body.querySelector('#tdSniSw').onclick = () => { app.sni = !app.sni; openSheet('toolsDrawer'); renderAll(); };
+      body.querySelector('#tdQuicSw').onclick = () => { app.blockQuic = !app.blockQuic; openSheet('toolsDrawer'); renderAll(); };
+      body.querySelector('#tdDarkSw').onclick = () => {
+        app.theme = app.theme === 'dark' ? 'light' : 'dark';
+        document.getElementById('themeTxt').textContent = app.theme === 'dark' ? '深色仪表盘' : '浅色制图板';
+        openSheet('toolsDrawer'); renderAll();
+      };
+      body.querySelector('#tdJsonExp').onclick = () => { toast('配置 JSON 已复制到剪贴板'); };
+      body.querySelector('#tdJsonImp').onclick = () => openSheet('json');
+      body.querySelector('#tdDiagBtn').onclick = () => openSheet('diagLog');
+      scrim.classList.add('open');
+      return;
+    }
     title.textContent = '证书与系统工具';
     const failCnt = app.logs.filter(l => l.state === 'fail').length;
     body.innerHTML = `
@@ -1943,7 +2533,8 @@ function renderDevice() {
   const tkBtn = dock.querySelector('[data-tab="toolkit"]');
   const trBtn = dock.querySelector('[data-tab="traffic"]');
   dock.classList.remove('cols-2', 'cols-3');
-  if (app.version === 'v3') {
+  document.getElementById('mainDevice').classList.toggle('v5-aa', app.version === 'v5');
+  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5') {
     dock.classList.add('cols-2');
     if (tkBtn) tkBtn.style.display = 'none';
     if (trBtn) trBtn.style.display = 'none';
@@ -1969,6 +2560,20 @@ function renderDevice() {
   el.querySelectorAll('[data-go-studio]').forEach(b => b.onclick = () => setStudioView(b.dataset.goStudio));
   el.querySelectorAll('[data-pick-prof]').forEach(b => b.onclick = () => { app.activeProfileId = b.dataset.pickProf; app.mode = curP().mode; renderAll(); toast(`已切换至 ${curP().name}`); });
   el.querySelectorAll('[data-edit-prof]').forEach(b => b.onclick = (e) => { e.stopPropagation(); openSheet('profileEdit', b.dataset.editProf); });
+  el.querySelectorAll('[data-del-prof]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    if (app.profiles.length <= 1) return;
+    app.profiles = app.profiles.filter(x => x.id !== b.dataset.delProf);
+    if (!app.profiles.some(x => x.id === app.activeProfileId)) app.activeProfileId = app.profiles[0].id;
+    renderAll(); toast('已删除代理配置');
+  });
+  el.querySelectorAll('[data-remove-app]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const it = app.apps.find(x => x.id === b.dataset.removeApp);
+    if (it) it.on = false;
+    if (!app.apps.some(x => x.on && !x.self)) app.scope = 'global';
+    renderAll();
+  });
   el.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => { app.scope = b.dataset.scope; renderAll(); });
   el.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { app.logFilter = b.dataset.filter; renderDevice(); });
   el.querySelectorAll('[data-expand-log]').forEach(b => b.onclick = () => { const id = +b.dataset.expandLog; app.expandedLogId = app.expandedLogId === id ? null : id; renderDevice(); });
@@ -1987,6 +2592,7 @@ function renderDevice() {
     switchDeckIndex(nextIdx);
   });
   el.querySelectorAll('[data-toggle-sim]').forEach(b => b.onclick = toggleLiveSim);
+  el.querySelectorAll('[data-toggle-v4pins]').forEach(b => b.onclick = () => { app.showV4Pins = !app.showV4Pins; renderAll(); });
   el.querySelectorAll('[data-cert]').forEach(b => b.onclick = () => toast(`正在下载 ${b.dataset.cert} 根证书并拉起安装…`));
 
   const s = el.querySelector('#trafficSearch');
@@ -2011,10 +2617,10 @@ function renderHUD() {
   sc.textContent = app.scope === 'global' ? '全局代理' : `分应用 (${appCnt()})`;
   const hudLogsEl = document.getElementById('hudLogs');
   const hudClearEl = document.getElementById('hudClearBtn');
-  if (app.version === 'v3') {
+  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5') {
     hudLogsEl.style.display = 'none';
     hudClearEl.style.display = 'none';
-    document.getElementById('hudHint').textContent = `V3 轻量化面板 · 活跃 ${app.running ? 12 : 0} · 异常 ${app.logs.filter(l => l.state === 'fail').length}`;
+    document.getElementById('hudHint').textContent = `${app.version.toUpperCase()} 轻量化面板（增量更新不吞点击）· 活跃 ${app.running ? 12 : 0} · 异常 ${app.logs.filter(l => l.state === 'fail').length}`;
   } else {
     hudLogsEl.style.display = 'block';
     hudClearEl.style.display = 'inline-flex';
@@ -2036,15 +2642,17 @@ function renderHUD() {
 
 function renderBoards() {
   const list = [
-    ['V1 · 4-Tab 完整版', '弹窗选方案 + 独立抓包流与证书页', htmlTunnel('v1')],
-    ['V2 · 3-Tab 增强版', '滑动卡片栈 + 齿轮收口证书', htmlTunnel('v2')],
-    ['V3 · 2-Tab 极简版（推荐）', '去域名流 · 仅留健康条与内存诊断', htmlTunnel('v3')],
-    ['节点与分流页', '多配置 + 分应用 + 绕过规则', htmlRoutes()]
+    ['V4 · 本地现版基线', '双轨遥测条 · 含 5 处主页问题标注', htmlTunnel('v4'), ''],
+    ['V5 · 精修定稿（推荐）', '保留现版架构 · 补齐滑切引导/AA对比度/统一弹窗', htmlTunnel('v5'), 'v5-aa'],
+    ['V3 · 2-Tab 极简原型', '去域名流 · 仅留健康条与内存诊断', htmlTunnel('v3'), ''],
+    ['V2 · 3-Tab 卡片栈', '滑动卡片栈 + 齿轮收口证书', htmlTunnel('v2'), ''],
+    ['V1 · 4-Tab 完整版', '弹窗选方案 + 独立抓包流与证书页', htmlTunnel('v1'), ''],
+    ['节点与分流页（现版架构）', '节点 + 分段范围 + 内联已选 App + 绕过', htmlRoutes('v5'), 'v5-aa']
   ];
-  document.getElementById('boardRow').innerHTML = list.map(([t, s, h]) => `
+  document.getElementById('boardRow').innerHTML = list.map(([t, s, h, cls]) => `
     <div>
       <div style="display:flex;justify-content:space-between;margin-bottom:7px;font-size:12.5px;"><strong>${t}</strong><span style="color:var(--st-muted);">${s}</span></div>
-      <div class="mini-frame device-theme" data-theme="${app.theme}"><div class="app-body">${h}</div></div>
+      <div class="mini-frame device-theme ${cls || ''}" data-theme="${app.theme}"><div class="app-body">${h}</div></div>
     </div>
   `).join('');
 }
@@ -2077,7 +2685,25 @@ function renderAll() {
   const pill = document.getElementById('topVpnPill');
   pill.classList.toggle('on', app.running);
   document.getElementById('topVpnLbl').textContent = app.running ? `TUN 运行中` : 'VPN 已停止';
-  const n = NOTES[app.tab];
+  const n = (app.tab === 'tunnel' && app.version === 'v4') ? {
+    h: 'V4 · 本地现版基线（问题审查）',
+    p: '基于你本地 MainActivity.kt / UiTheme.kt / TelemetryFlowView.kt / FloatingHud.kt 1:1 还原，开启红橙标注可对照核验：',
+    pts: [
+      '交互断点：targetBox 可左右滑切但无任何指示器，单击却进编辑；certPicker 已注册但弹窗里无本地导入按钮；分应用无搜索。',
+      '保留优点：现版三段式首页、节点分流页与设置分组都很清晰，低频开关留在设置页是对的。',
+      '视觉割裂：自定义暗色弹窗与原生 AlertDialog 混用；themes.xml 硬编码暗底导致浅色模式冷启动闪黑；ink3 对比度低于 4.5:1。',
+      '渲染抖动：悬浮窗每秒全量 removeAllViews 会吞掉点击；TelemetryFlowView 每帧新建 4 个 LinearGradient。'
+    ]
+  } : (app.tab === 'tunnel' && app.version === 'v5') ? {
+    h: 'V5 · 精修设计稿（基于 V4 逐项修复）',
+    p: '保留 V4 的双轨遥测条与 2-Tab 极简架构，一次性修复所有交互断点、对比度与组件一致性问题：',
+    pts: [
+      '节点卡片升级：保留左右滑切并补齐分页点 + ‹ › 按钮，右侧独立出编辑图标按钮，彻底消除误触。',
+      '尊重现版信息架构：完整保留 V4 三段式首页（不堆低频开关）、现版节点分流页（内联已选 App 列表）与现版设置分组。',
+      '统一弹窗体系：分应用支持实时搜索与动态计数；证书弹窗补回「本地 .cer/.pem 导入」与 Android 7.0+ 说明；扫码页补齐等比取景框、返回与手电筒。',
+      '工程级规范：ink3 提升至 WCAG AA（#8B949E / #526071），触控热区 ≥48dp，themes.xml 拆分为浅/深双套防冷启动闪黑。'
+    ]
+  } : NOTES[app.tab];
   document.getElementById('contextNote').innerHTML = `<h3>${n.h}</h3><p class="note-p">${n.p}</p><ul class="note-list">${n.pts.map(x => `<li>${x}</li>`).join('')}</ul>`;
   renderDevice();
   renderHUD();
@@ -2225,7 +2851,8 @@ document.querySelectorAll('.ver-btn').forEach(b => {
     app.version = b.dataset.ver;
     document.querySelectorAll('.ver-btn').forEach(x => x.classList.toggle('active', x.dataset.ver === app.version));
     renderAll();
-    toast(app.version === 'v3' ? '已切换至 V3 · 2-Tab 极简无日志版' : app.version === 'v2' ? '已切换至 V2 · 3-Tab 卡片栈版' : '已切换至 V1 · 4-Tab 完整版');
+    const verNames = { v1: 'V1 · 4-Tab 完整版', v2: 'V2 · 3-Tab 卡片栈版', v3: 'V3 · 2-Tab 极简原型', v4: 'V4 · 本地现版基线（含问题标注）', v5: 'V5 · 精修定稿（推荐）' };
+    toast('已切换至 ' + (verNames[app.version] || app.version));
   };
 });
 
@@ -2284,7 +2911,29 @@ val VpnLightColorScheme = lightColorScheme(
     <color name="vpn_sig_red">#DC2626</color>
 </resources>`;
 
-  document.getElementById('themeCodeBlock').textContent = app.codeFmt === 'compose' ? composeCode : xmlCode;
+  const v5ktCode = `// 1) UiTheme.kt — V5 WCAG AA 修复版（仅列出关键对比度与语义色修正）
+val ink1 = Color.parseColor(if (dark) "#F0F6FC" else "#0F172A")
+val ink2 = Color.parseColor(if (dark) "#B1BAC4" else "#334155")
+// 修复：从 #6E7681 / #9CA3AF（<3:1）提升至 WCAG AA ≥4.5:1
+val ink3 = Color.parseColor(if (dark) "#8B949E" else "#526071")
+
+// 2) res/values/themes.xml（浅色模式防冷启动闪黑）
+<style name="Theme.VpnHelper" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">#F3F5F8</item>
+    <item name="android:statusBarColor">#F3F5F8</item>
+    <item name="android:navigationBarColor">#FFFFFF</item>
+    <item name="android:windowLightStatusBar">true</item>
+</style>
+
+// 3) res/values-night/themes.xml（深色模式与 UiTheme.bg 严丝合缝）
+<style name="Theme.VpnHelper" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:windowBackground">#0D1117</item>
+    <item name="android:statusBarColor">#0D1117</item>
+    <item name="android:navigationBarColor">#161B22</item>
+    <item name="android:windowLightStatusBar">false</item>
+</style>`;
+
+  document.getElementById('themeCodeBlock').textContent = app.codeFmt === 'v5kt' ? v5ktCode : app.codeFmt === 'compose' ? composeCode : xmlCode;
 }
 document.querySelectorAll('.code-tab').forEach(b => {
   b.onclick = () => {

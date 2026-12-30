@@ -17,11 +17,11 @@ object Notifications {
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             val ch = NotificationChannel(
                 CHANNEL_ID,
-                "VPN 抓包转发状态",
+                "抓包转发状态",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 setShowBadge(false)
-                description = "显示当前 VPN 转发与悬浮窗服务状态"
+                description = "显示当前抓包转发与悬浮窗服务状态"
             }
             nm.createNotificationChannel(ch)
         }
