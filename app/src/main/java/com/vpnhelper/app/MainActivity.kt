@@ -1,4 +1,4 @@
-package com.qiaoyujoe.vpnhelper
+package com.vpnhelper.app
 
 import android.Manifest
 import android.content.ClipData
@@ -43,6 +43,17 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.vpnhelper.app.transfer.LanTransferClient
+import com.vpnhelper.app.transfer.LanTransferService
+import com.vpnhelper.app.transfer.LanTransferTab
+import com.vpnhelper.app.transfer.NetworkUtils
+import com.vpnhelper.app.transfer.PeerDevice
+import com.vpnhelper.app.transfer.SharedFileItem
+import com.vpnhelper.app.transfer.TransferState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -70,6 +81,238 @@ class MainActivity : AppCompatActivity() {
 
     private val ioPool = Executors.newCachedThreadPool()
     private val main = Handler(Looper.getMainLooper())
+    private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main + kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
+        android.util.Log.e("LanPerf", "MainActivity uiScope error", e)
+    })
+    private var pendingPeerSend: PeerDevice? = null
+    private var pendingWifiDirectAction: (() -> Unit)? = null
+
+    private val transferFilePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        val peer = pendingPeerSend
+        pendingPeerSend = null
+        if (uris.isNullOrEmpty()) return@registerForActivityResult
+        if (peer != null) {
+            uiScope.launch {
+                for (uri in uris) {
+                    LanTransferClient.sendUriToPeer(this@MainActivity, peer, uri)
+                }
+            }
+        } else {
+            val newUris = mutableListOf<Uri>()
+            var skippedDup = 0
+            for (uri in uris) {
+                try {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {
+                }
+                val (name, size, mime) = NetworkUtils.resolveUriMeta(this, uri)
+                val safeSize = size.coerceAtLeast(0L)
+                val uriStr = uri.toString()
+                val alreadyShared = TransferState.sharedFiles.any {
+                    !it.isReceived && (it.uriString == uriStr || (it.name == name && it.size == safeSize))
+                }
+                if (alreadyShared) {
+                    skippedDup++
+                    continue
+                }
+                newUris.add(uri)
+                TransferState.addSharedFile(
+                    SharedFileItem(
+                        id = UUID.randomUUID().toString().take(10),
+                        name = name,
+                        size = safeSize,
+                        mimeType = mime,
+                        uriString = uriStr,
+                        fromDevice = TransferState.deviceName,
+                        isReceived = false
+                    )
+                )
+            }
+            if (skippedDup > 0) {
+                toast(if (newUris.isEmpty()) "所选文件已在共享列表中" else "已跳过 $skippedDup 个重复共享的文件")
+            }
+            if (newUris.isNotEmpty()) {
+                LanTransferService.broadcastFiles(this)
+                val connectedPeers = TransferState.peers.values.filter { it.connected }
+                if (connectedPeers.isNotEmpty()) {
+                    uiScope.launch {
+                        for (p in connectedPeers) {
+                            for (uri in newUris) {
+                                LanTransferClient.sendUriToPeer(this@MainActivity, p, uri)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private val systemShareFilePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNullOrEmpty()) return@registerForActivityResult
+        val items = uris.map { uri ->
+            val (name, size, mime) = NetworkUtils.resolveUriMeta(this, uri)
+            SharedFileItem(
+                id = UUID.randomUUID().toString().take(10),
+                name = name,
+                size = size.coerceAtLeast(0L),
+                mimeType = mime,
+                uriString = uri.toString()
+            )
+        }
+        NetworkUtils.shareViaSystem(this, items)
+    }
+
+    private var pendingPermCallback: (() -> Unit)? = null
+    private var pendingPermHint: String = "请在应用权限设置中开启所需权限"
+    private var permReqStartMs: Long = 0L
+
+    private val unifiedPermLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val callback = pendingPermCallback
+        val hint = pendingPermHint
+        val elapsed = System.currentTimeMillis() - permReqStartMs
+        pendingPermCallback = null
+        val allGranted = result.isNotEmpty() && result.values.all { it }
+        if (allGranted) {
+            callback?.invoke()
+            return@registerForActivityResult
+        }
+        val deniedPerms = result.filterValues { !it }.keys
+        val blockedBySystem = elapsed < 350L || deniedPerms.any { !shouldShowRequestPermissionRationale(it) }
+        toast(hint)
+        if (blockedBySystem) {
+            openAppPermissionSettings()
+        }
+    }
+
+    private var blePermPrompted = false
+    private val bleEnableLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (res.resultCode == RESULT_OK && TransferState.serverRunning) {
+            LanTransferService.triggerScan(this)
+        }
+    }
+    private val blePermLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        val (wl, nl) = com.vpnhelper.app.transfer.NetworkUtils.resolveCurrentWifiLabel(this)
+        TransferState.currentWifiLabel = wl
+        TransferState.wifiNeedsLocationPerm = nl
+        TransferState.notifyChanged()
+        if (com.vpnhelper.app.transfer.BleAddressDiscovery.hasPermissions(this)) {
+            if (!com.vpnhelper.app.transfer.BleAddressDiscovery.isBluetoothEnabled(this)) {
+                try {
+                    bleEnableLauncher.launch(Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE))
+                } catch (_: Exception) {
+                }
+            } else if (TransferState.serverRunning) {
+                LanTransferService.triggerScan(this)
+            }
+        }
+    }
+
+    private fun requestBlePermsSoft() {
+        val needed = LinkedHashSet<String>()
+        com.vpnhelper.app.transfer.BleAddressDiscovery.requiredPermissions().forEach { perm ->
+            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(perm)
+            }
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
+            needed.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        if (needed.isNotEmpty()) {
+            if (blePermPrompted) return
+            blePermPrompted = true
+            blePermLauncher.launch(needed.toTypedArray())
+            return
+        }
+        if (!com.vpnhelper.app.transfer.BleAddressDiscovery.isBluetoothEnabled(this)) {
+            if (blePermPrompted) return
+            blePermPrompted = true
+            try {
+                bleEnableLauncher.launch(Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private val wifiLocLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        val (wl, nl) = com.vpnhelper.app.transfer.NetworkUtils.resolveCurrentWifiLabel(this)
+        TransferState.currentWifiLabel = wl
+        TransferState.wifiNeedsLocationPerm = nl
+        TransferState.notifyChanged()
+    }
+
+    private fun requestWifiLocationPerm() {
+        wifiLocLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
+
+    private fun openAppPermissionSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun ensureRuntimePermissions(perms: Array<String>, hint: String, onGranted: () -> Unit) {
+        val missing = perms.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty()) {
+            onGranted()
+            return
+        }
+        pendingPermCallback = onGranted
+        pendingPermHint = hint
+        permReqStartMs = System.currentTimeMillis()
+        unifiedPermLauncher.launch(missing.toTypedArray())
+    }
+
+    private val transferTab by lazy {
+        LanTransferTab(
+            activity = this,
+            onPickFilesForShare = {
+                pendingPeerSend = null
+                transferFilePicker.launch(arrayOf("*/*"))
+            },
+            onPickFilesForPeer = { peer ->
+                pendingPeerSend = peer
+                transferFilePicker.launch(arrayOf("*/*"))
+            },
+            onPickFilesForSystemShare = {
+                systemShareFilePicker.launch(arrayOf("*/*"))
+            },
+            onRequestWifiDirectPerms = { action ->
+                val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
+                } else {
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+                }
+                val hint = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    "请在权限设置中开启“附近设备”权限"
+                } else {
+                    "请在权限设置中开启“位置信息”权限"
+                }
+                ensureRuntimePermissions(perms, hint, action)
+            },
+            onRequestCameraPerm = { action ->
+                ensureRuntimePermissions(
+                    arrayOf(Manifest.permission.CAMERA),
+                    "请在权限设置中开启“相机”权限以扫描快传二维码",
+                    action
+                )
+            },
+            onRequestBlePermsSoft = {
+                requestBlePermsSoft()
+            },
+            onRequestWifiLocationPerm = {
+                requestWifiLocationPerm()
+            }
+        )
+    }
 
     private val listener = Runnable { renderIfNeeded() }
     private val ticker = object : Runnable {
@@ -153,9 +396,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppCompatDelegate.setDefaultNightMode(
-            if (AppState.settings.darkTheme) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-        )
+        AppState.settings.darkTheme = false
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -184,22 +426,28 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(rootFrame) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val changed = bars.top != insetTop || bars.bottom != insetBottom || bars.left != insetLeft || bars.right != insetRight
             insetTop = bars.top
             insetBottom = bars.bottom
             insetLeft = bars.left
             insetRight = bars.right
-            render()
+            scrollHost.setPadding(0, 0, 0, ime.bottom)
+            if (changed) render()
             insets
         }
 
         AppState.listen(listener)
+        TransferState.listen(listener)
         OverlayService.sync(this)
         render()
-        runProbe(AppState.settings.activeProfile(), showDialog = false)
     }
 
     override fun onResume() {
         super.onResume()
+        val (wl, nl) = com.vpnhelper.app.transfer.NetworkUtils.resolveCurrentWifiLabel(this)
+        TransferState.currentWifiLabel = wl
+        TransferState.wifiNeedsLocationPerm = nl
         main.post(ticker)
         render()
     }
@@ -211,6 +459,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         AppState.unlisten(listener)
+        TransferState.unlisten(listener)
+        transferTab.release()
         main.removeCallbacksAndMessages(null)
         ioPool.shutdownNow()
         super.onDestroy()
@@ -228,6 +478,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderIfNeeded() {
+        transferTab.checkPendingConnectDialog()
+        if (activeTab == 1 && currentFocus is EditText) {
+            return
+        }
         val sig = currentSignature()
         if (sig == lastRenderSignature && activeTab == 0 && liveFlowView != null) {
             updateLiveStats()
@@ -257,7 +511,7 @@ class MainActivity : AppCompatActivity() {
         liveFailDot = null
 
         val prevScrollY = scrollHost.scrollY
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         WindowInsetsControllerCompat(window, rootFrame).apply {
             isAppearanceLightStatusBars = !t.dark
             isAppearanceLightNavigationBars = !t.dark
@@ -265,15 +519,34 @@ class MainActivity : AppCompatActivity() {
         rootFrame.setBackgroundColor(t.bg)
 
         contentCol.removeAllViews()
-        val pad = t.dp(14)
-        contentCol.setPadding(
-            pad + insetLeft,
-            insetTop + t.dp(10),
-            pad + insetRight,
-            insetBottom + t.dp(88)
-        )
+        if (activeTab == 1) {
+            // V9 Scheme A: frameless edge-to-edge layout
+            contentCol.setPadding(
+                insetLeft,
+                insetTop + t.dp(4),
+                insetRight,
+                insetBottom + t.dp(88)
+            )
+        } else {
+            val pad = t.dp(14)
+            contentCol.setPadding(
+                pad + insetLeft,
+                insetTop + t.dp(10),
+                pad + insetRight,
+                insetBottom + t.dp(88)
+            )
+        }
 
-        if (activeTab == 0) renderTunnelTab(t) else renderRoutesTab(t)
+        when (activeTab) {
+            0 -> renderTunnelTab(t)
+            1 -> transferTab.render(t, contentCol)
+            else -> renderRoutesTab(t)
+        }
+        if (activeTab == 1 && TransferState.serverRunning) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         renderDock(t)
         scrollHost.post { scrollHost.scrollTo(0, prevScrollY) }
     }
@@ -396,22 +669,23 @@ class MainActivity : AppCompatActivity() {
         }
 
         val isProbing = AppState.probingProfileId == active.id
-        val isTestedOk = active.healthy && active.latencyText != "未检测"
+        val hasProbeError = !active.healthy && !AppState.probeErrors[active.id].isNullOrBlank()
+        val isTestedOk = active.healthy && active.latencyText != "未检测" && (running || AppState.probeErrors.isEmpty() && active.latencyText.endsWith("ms"))
         val chipText = when {
             isProbing -> "测通中…"
-            !active.healthy -> "异常"
+            hasProbeError -> "异常"
             isTestedOk -> active.latencyText
             else -> "测连通"
         }
         val chipFg = when {
             isProbing -> t.blue
-            !active.healthy -> t.red
+            hasProbeError -> t.red
             isTestedOk -> t.greenInk
             else -> t.ink2
         }
         val chipBg = when {
             isProbing -> t.blueBg
-            !active.healthy -> t.redBg
+            hasProbeError -> t.redBg
             isTestedOk -> t.greenBg
             else -> t.well
         }
@@ -547,10 +821,10 @@ class MainActivity : AppCompatActivity() {
         metrics.addView(quicCell.third, LinearLayout.LayoutParams(0, -2, 1f))
         metrics.addView(View(this).apply { setBackgroundColor(t.line) }, LinearLayout.LayoutParams(1, t.dp(28)))
         metrics.addView(failCell.third, LinearLayout.LayoutParams(0, -2, 1f))
-        contentCol.addView(metrics, marginBottom(t, if (!active.healthy) 12 else 10))
+        contentCol.addView(metrics, marginBottom(t, if (hasProbeError) 12 else 10))
 
-        // V6 In-page persistent error notice-bar (stays visible until healthy / reconnected)
-        if (!active.healthy) {
+        // V6 In-page persistent error notice-bar (only shown after Start/Probe fails in this session)
+        if (hasProbeError) {
             val hostPort = "${active.host}:${active.port}"
             val reason = AppState.probeErrors[active.id]
             val fullMsg = if (!reason.isNullOrBlank()) {
@@ -906,15 +1180,16 @@ class MainActivity : AppCompatActivity() {
 
         listOf(
             Triple(0, "隧道", R.drawable.ic_pulse),
-            Triple(1, "节点分流", R.drawable.ic_nodes)
+            Triple(2, "节点分流", R.drawable.ic_nodes),
+            Triple(1, "快传", R.drawable.ic_swap)
         ).forEachIndexed { i, (idx, label, iconRes) ->
             val active = activeTab == idx
             val tabPill = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                minimumWidth = t.dp(116)
+                minimumWidth = t.dp(92)
                 background = if (active) t.rippleBox(t.greenBg, 22) else t.rippleTransparent(22)
-                setPadding(t.dp(20), t.dp(11), t.dp(20), t.dp(11))
+                setPadding(t.dp(14), t.dp(10), t.dp(14), t.dp(10))
                 setOnClickListener {
                     if (activeTab != idx) {
                         activeTab = idx
@@ -1124,7 +1399,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openPreflightDialog(items: List<PreflightItem>, canForceStart: Boolean) {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(t.bg)
@@ -1156,7 +1431,6 @@ class MainActivity : AppCompatActivity() {
             setTextColor(t.ink3)
         }, marginTop(t, 2))
         head.addView(titleCol, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "关闭") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 12))
 
         val card = LinearLayout(this).apply {
@@ -1300,7 +1574,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openProfilePickerDialog() {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val settings = AppState.settings
         val active = settings.activeProfile()
 
@@ -1322,7 +1596,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "关闭") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 10))
 
         if (AppState.vpnRunning) {
@@ -1419,7 +1692,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openProfileEditor(existing: ProxyProfile?) {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val settings = AppState.settings
         var chosenMode = existing?.mode ?: ProxyMode.HTTP
 
@@ -1445,7 +1718,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "取消") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 12))
 
         fun fieldLabel(text: String) = TextView(this).apply {
@@ -1582,14 +1854,16 @@ class MainActivity : AppCompatActivity() {
             false
         }
         if (hasMiuiPermDef && ContextCompat.checkSelfPermission(this, miuiPerm) != PackageManager.PERMISSION_GRANTED) {
-            appListPermLauncher.launch(miuiPerm)
+            ensureRuntimePermissions(arrayOf(miuiPerm), "请在权限管理中开启“获取应用列表”权限") {
+                openAppPickerDialogInternal()
+            }
             return
         }
         openAppPickerDialogInternal()
     }
 
     private fun openAppPickerDialogInternal() {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val pm = packageManager
         data class AppItem(val pkg: String, val label: String, val launchable: Boolean, val isSystem: Boolean)
 
@@ -1655,7 +1929,6 @@ class MainActivity : AppCompatActivity() {
             setTextColor(t.ink1)
         }
         head.addView(titleTv, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "取消") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 10))
 
         // Real-time search box
@@ -1812,7 +2085,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openBypassEditor() {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(t.bg)
@@ -1830,7 +2103,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "取消") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 8))
 
         body.addView(TextView(this).apply {
@@ -1871,7 +2143,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openDiagDialog() {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val entries = AppState.snapshotDiags()
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1890,7 +2162,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "关闭") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 10))
 
         val msg = if (entries.isEmpty()) {
@@ -1935,7 +2206,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openToolsDialog() {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(t.bg)
@@ -1958,7 +2229,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "关闭") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 12))
 
         // Top Card: 安装证书
@@ -2054,39 +2324,6 @@ class MainActivity : AppCompatActivity() {
                 render()
             }
         })
-        switchCard.addView(View(this).apply { setBackgroundColor(t.line) }, LinearLayout.LayoutParams(-1, 1))
-        switchCard.addView(switchRow(
-            "域名还原 (SNI / Host)",
-            "自动识别 HTTPS 域名，确保抓包工具显示完整域名",
-            AppState.settings.sniSniff
-        ) { on ->
-            AppState.settings.sniSniff = on
-            render()
-        })
-        switchCard.addView(View(this).apply { setBackgroundColor(t.line) }, LinearLayout.LayoutParams(-1, 1))
-        switchCard.addView(switchRow(
-            "防漏抓 (屏蔽 UDP 443)",
-            "禁用 HTTP/3 QUIC，强制降级回 TCP 抓包",
-            AppState.settings.blockQuic
-        ) { on ->
-            AppState.settings.blockQuic = on
-            render()
-        })
-        switchCard.addView(View(this).apply { setBackgroundColor(t.line) }, LinearLayout.LayoutParams(-1, 1))
-        switchCard.addView(switchRow(
-            "深色主题",
-            "切换暗色 / 浅色界面风格",
-            AppState.settings.darkTheme
-        ) { wantDark ->
-            if (AppState.settings.darkTheme != wantDark) {
-                AppState.settings.darkTheme = wantDark
-                dialog.dismiss()
-                // Let AppCompatDelegate handle night-mode switch cleanly without double-render flicker
-                AppCompatDelegate.setDefaultNightMode(
-                    if (wantDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-                )
-            }
-        })
         body.addView(switchCard, marginBottom(t, 12))
 
         // 3-Action Card
@@ -2153,7 +2390,7 @@ class MainActivity : AppCompatActivity() {
         suggestedPresetId: String? = null,
         detectedIssuerCn: String? = null
     ) {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(t.bg)
@@ -2253,14 +2490,6 @@ class MainActivity : AppCompatActivity() {
                         setPadding(t.dp(11), t.dp(6), t.dp(11), t.dp(6))
                         setOnClickListener { renderSheet() }
                     })
-                    head.addView(TextView(this).apply {
-                        text = "关闭"
-                        textSize = 12.5f
-                        setTextColor(t.ink2)
-                        background = t.rippleBox(t.card, 10)
-                        setPadding(t.dp(11), t.dp(6), t.dp(11), t.dp(6))
-                        setOnClickListener { dialog.dismiss() }
-                    }, marginStart(t, 6))
                     body.addView(head, marginBottom(t, 14))
 
                     // Status Card
@@ -2571,7 +2800,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openImportJsonDialog() {
-        val t = UiTheme(this, AppState.settings.darkTheme)
+        val t = UiTheme(this, false)
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(t.bg)
@@ -2589,7 +2818,6 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(t.ink1)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(iconPill(t, "取消") { dialog.dismiss() })
         body.addView(head, marginBottom(t, 10))
 
         val et = EditText(this).apply {

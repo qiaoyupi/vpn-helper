@@ -1,4 +1,4 @@
-package com.qiaoyujoe.vpnhelper
+package com.vpnhelper.app
 
 import java.nio.charset.StandardCharsets
 

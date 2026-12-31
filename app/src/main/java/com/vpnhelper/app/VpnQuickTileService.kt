@@ -1,4 +1,4 @@
-package com.qiaoyujoe.vpnhelper
+package com.vpnhelper.app
 
 import android.app.PendingIntent
 import android.content.ComponentName

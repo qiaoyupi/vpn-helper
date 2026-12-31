@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F3F5F8">
+<title>局域网快传</title>
+<style>
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --well: #edf1f6;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #526071;
+  --green: #0d9488;
+  --green-ink: #0f766e;
+  --green-soft: rgba(13, 148, 136, 0.12);
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.12);
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.13);
+  --red: #dc2626;
+  --red-ink: #b91c1c;
+  --red-soft: rgba(220, 38, 38, 0.11);
+  --on-accent: #ffffff;
+  --font-ui: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  padding: 22px 18px 36px;
+}
+
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--green-soft); }
+  50% { box-shadow: 0 0 0 6px rgba(13, 148, 136, 0.14); }
+}
+@keyframes progSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(240%); }
+}
+
+.v9w-shell {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+}
+
+/* Header */
+.v9w-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.v9w-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v9w-mark {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: var(--green-soft); color: var(--green-ink);
+  display: grid; place-items: center;
+}
+.v9w-title {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--ink); line-height: 1.2;
+}
+.v9w-meta {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 3px;
+}
+.v9w-dev-name {
+  font-size: 12px; font-weight: 700; color: var(--ink-2);
+}
+.v9w-dev-addr {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  color: var(--green-ink); background: var(--green-soft);
+  padding: 1px 7px; border-radius: 6px;
+}
+.v9w-live {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  font-size: 12px; font-weight: 600; color: var(--green-ink);
+}
+.v9w-live.reconnecting { color: var(--amber); }
+.v9w-live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+.v9w-live.reconnecting .v9w-live-dot { background: var(--amber); animation: none; }
+
+/* PC 2-Column Workbench */
+.v9w-pc-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: stretch;
+  min-height: 520px;
+}
+.v9w-pc-left {
+  display: flex; flex-direction: column; min-width: 0;
+  border-right: 1px solid var(--border);
+}
+.v9w-pc-right {
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--surface-2);
+}
+
+/* PC Dropzone */
+.v9w-drop-wrap { padding: 16px 20px 12px; }
+.v9w-drop {
+  border: 1.5px dashed rgba(13, 148, 136, 0.38);
+  border-radius: 14px;
+  padding: 18px 18px;
+  background: rgba(13, 148, 136, 0.04);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
+}
+.v9w-drop:hover, .v9w-drop.dragover {
+  border-color: var(--green);
+  background: rgba(13, 148, 136, 0.09);
+}
+.v9w-drop:active { transform: scale(0.992); }
+.v9w-drop-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.v9w-drop-ico {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  background: var(--green); color: var(--on-accent);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.24);
+}
+.v9w-drop-t { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.v9w-drop-s { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.v9w-drop-btn {
+  height: 32px; padding: 0 14px; border-radius: 99px; flex-shrink: 0;
+  background: var(--surface); color: var(--green-ink);
+  border: 1px solid rgba(13, 148, 136, 0.34);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* H5 Compact Upload Bar (hidden on PC) */
+.v9w-h5-up {
+  display: none;
+  margin: 12px 14px 4px; padding: 11px 14px; border-radius: 14px; cursor: pointer;
+  background: rgba(13, 148, 136, 0.05);
+  border: 1px dashed rgba(13, 148, 136, 0.38);
+  align-items: center; gap: 11px;
+}
+.v9w-h5-up-ico {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: var(--green); color: var(--on-accent);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.24);
+}
+
+/* Underline Tabs */
+.v9w-tabs {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 20px; border-bottom: 1px solid var(--border);
+}
+.v9w-tab-group { display: flex; align-items: center; gap: 18px; }
+.v9w-tab {
+  position: relative; border: 0; background: transparent; padding: 11px 2px;
+  font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer;
+  transition: color 150ms ease;
+}
+.v9w-tab.active { color: var(--ink); }
+.v9w-tab.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  border-radius: 2px; background: var(--green);
+}
+.v9w-tab.h5-only { display: none; }
+.tab-badge {
+  position: absolute; top: 3px; right: -14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 99px; background: var(--red); color: #fff;
+  font-size: 9.5px; font-weight: 700; line-height: 1;
+  pointer-events: none;
+}
+
+/* Sub-toolbar */
+.v9w-subbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.v9w-auto-lbl {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+  user-select: none;
+}
+.v9w-switch {
+  width: 32px; height: 18px; border-radius: 99px; border: 0; padding: 2px;
+  background: var(--border-strong); cursor: pointer; position: relative; flex-shrink: 0;
+  transition: background-color 160ms ease;
+}
+.v9w-switch::after {
+  content: ""; display: block; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; transition: transform 160ms ease;
+}
+.v9w-switch.on { background: var(--green); }
+.v9w-switch.on::after { transform: translateX(14px); }
+
+/* Chips & Buttons */
+.chip-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-2);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+  flex-shrink: 0; transition: background-color 140ms ease, color 140ms ease, transform 110ms ease;
+}
+.chip-btn:hover { background: var(--well); color: var(--ink); }
+.chip-btn:active { transform: scale(0.96); }
+.chip-btn.primary {
+  background: var(--green-soft); border-color: transparent; color: var(--green-ink);
+}
+.chip-btn.danger {
+  background: var(--red-soft); border-color: transparent; color: var(--red-ink);
+}
+.chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Full-bleed File Stream */
+.v9w-list { display: flex; flex-direction: column; flex: 1; }
+.v9w-row {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  transition: background-color 140ms ease;
+}
+.v9w-row:hover { background: rgba(15, 23, 42, 0.02); }
+.v9w-row:last-child { border-bottom: 0; }
+.v9w-row.transferring {
+  padding-bottom: 15px;
+  background: rgba(13, 148, 136, 0.04);
+}
+.v9w-ext {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+  background: var(--well); color: var(--ink-2);
+}
+.v9w-ext.apk { background: var(--green-soft); color: var(--green-ink); }
+.v9w-ext.cert { background: var(--amber-soft); color: var(--amber); }
+.v9w-ext.dev { background: var(--blue-soft); color: var(--blue); }
+.v9w-info { min-width: 0; flex: 1; }
+.v9w-row-name {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.v9w-row-meta {
+  display: flex; align-items: center; gap: 6px; margin-top: 2px;
+  font-size: 11.5px; color: var(--ink-3); min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v9w-row-tele {
+  margin-top: 2px; font-size: 11px; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v9w-row-stat {
+  color: var(--green-ink); font-weight: 600; font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v9w-row-stat.err { color: var(--red-ink); }
+.v9w-done-tag {
+  display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+  padding: 1px 6px; border-radius: 99px;
+  background: var(--green-soft); color: var(--green-ink);
+  font-size: 10px; font-weight: 600; line-height: 1.4;
+}
+.v9w-row-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.v9w-row-prog {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: rgba(13, 148, 136, 0.14); overflow: hidden;
+}
+.v9w-row-prog-fill {
+  height: 100%; background: var(--green); position: relative; overflow: hidden;
+  transition: width 160ms linear;
+}
+.v9w-row-prog-fill::after {
+  content: ""; position: absolute; inset: 0; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.48), transparent);
+  animation: progSheen 1.5s linear infinite;
+}
+.v9w-empty {
+  text-align: center; padding: 34px 16px; color: var(--ink-3); font-size: 12.5px;
+}
+
+/* Clipboard / Text Panel */
+.v9w-clip-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 14px 18px 10px;
+}
+.v9w-clip-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+.v9w-clip-hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.v9w-compose {
+  margin: 0 18px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px 8px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.v9w-compose:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+.v9w-compose textarea {
+  width: 100%; min-height: 66px; border: 0; background: transparent;
+  color: var(--ink); font-size: 12.5px; font-family: inherit;
+  line-height: 1.5; resize: none; outline: none; display: block;
+}
+.v9w-compose textarea::placeholder { color: var(--ink-3); }
+.v9w-compose-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border);
+}
+.v9w-send-btn {
+  height: 30px; padding: 0 14px; border-radius: 99px; border: 0; cursor: pointer;
+  background: var(--green); color: var(--on-accent);
+  font-size: 12px; font-weight: 600;
+  transition: opacity 140ms ease, transform 110ms ease;
+}
+.v9w-send-btn:active { transform: scale(0.96); }
+.v9w-msg-list { display: flex; flex-direction: column; overflow-y: auto; max-height: 440px; }
+.v9w-msg-row {
+  padding: 11px 18px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background-color 140ms ease;
+}
+.v9w-msg-row:hover { background: var(--well); }
+.v9w-msg-row:last-child { border-bottom: 0; }
+.v9w-msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.v9w-msg-sender { font-size: 11px; font-weight: 600; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v9w-msg-time { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.v9w-file-time { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v9w-msg-body { font-size: 12.5px; color: var(--ink); word-break: break-word; white-space: pre-wrap; line-height: 1.48; }
+
+/* PIN Modal */
+.pin-scrim {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 18px;
+}
+.pin-scrim.show { display: flex; }
+.pin-modal {
+  width: 100%; max-width: 330px; border-radius: 18px; padding: 22px 20px 20px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22); text-align: center;
+}
+.pin-ico {
+  width: 44px; height: 44px; border-radius: 13px; margin: 0 auto 10px;
+  background: var(--green-soft); color: var(--green-ink);
+  display: grid; place-items: center;
+}
+.pin-input {
+  width: 100%; height: 48px; border-radius: 12px; text-align: center;
+  background: var(--well); border: 1.5px solid var(--border-strong); color: var(--ink);
+  font-family: var(--font-mono); font-size: 22px; font-weight: 700;
+  letter-spacing: 0.36em; padding-left: 0.36em; outline: none;
+}
+.pin-input:focus { border-color: var(--green); }
+.pin-err { min-height: 18px; font-size: 11.5px; color: var(--red-ink); margin: 6px 0 10px; }
+.pin-ok {
+  width: 100%; height: 42px; border-radius: 12px; border: 0; cursor: pointer;
+  background: var(--green); color: var(--on-accent); font-size: 14px; font-weight: 600;
+}
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
+  background: rgba(15, 23, 42, 0.9); color: #fff;
+  padding: 9px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 500;
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 200; max-width: 88vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* H5 Mobile-First Responsive Breakpoint */
+@media (max-width: 767px) {
+  body { padding: 0; background: var(--surface); }
+  .v9w-shell {
+    max-width: 100%; border-radius: 0; border: 0; box-shadow: none; min-height: 100vh;
+  }
+  .v9w-header { padding: 12px 14px; }
+  .v9w-pc-grid { display: block; min-height: 0; }
+  .v9w-pc-left { border-right: 0; }
+  .v9w-drop-wrap { display: none; }
+  .v9w-h5-up { display: flex; }
+  .v9w-tabs { padding: 0 14px; }
+  .v9w-tab.h5-only { display: inline-block; }
+  .v9w-subbar { padding: 8px 14px; }
+  .v9w-row { padding: 11px 14px; }
+  .v9w-pc-right { display: none; background: var(--surface); }
+  .v9w-pc-right.h5-show { display: flex; }
+  .v9w-clip-head { display: none; }
+  .v9w-compose { margin: 12px 14px 10px; background: var(--surface-2); }
+  .v9w-msg-row { padding: 11px 14px; }
+  .v9w-msg-list { max-height: none; }
+  .h5-hide { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="v9w-shell">
+  <header class="v9w-header">
+    <div class="v9w-brand">
+      <div class="v9w-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6.5 12 9.5 5 14.5 19 17.5 12 22 12"/></svg>
+      </div>
+      <div style="min-width:0;">
+        <div class="v9w-title">局域网快传</div>
+        <div class="v9w-meta" id="deviceMeta">正在连接设备…</div>
+      </div>
+    </div>
+    <span class="v9w-live" id="wsBadge"><span class="v9w-live-dot"></span><span id="wsText">连接中…</span></span>
+  </header>
+
+  <div class="v9w-pc-grid">
+    <div class="v9w-pc-left">
+      <!-- PC Dropzone -->
+      <div class="v9w-drop-wrap">
+        <div class="v9w-drop" id="dropZone" role="button" tabindex="0">
+          <div class="v9w-drop-l">
+            <div class="v9w-drop-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <div class="v9w-drop-t">拖放文件到这里，直传到手机</div>
+              <div class="v9w-drop-s">支持多选与大文件 4 通道高速并行传输</div>
+            </div>
+          </div>
+          <button class="v9w-drop-btn" type="button">选择文件</button>
+        </div>
+      </div>
+
+      <!-- H5 Compact Upload Bar -->
+      <div class="v9w-h5-up" id="h5UploadBtn" role="button" tabindex="0">
+        <div class="v9w-h5-up-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13.5px;font-weight:700;color:var(--ink);">发送文件到手机</div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:1px;">点击选择照片、APK 或任意文件</div>
+        </div>
+        <span style="color:var(--green-ink);display:grid;place-items:center;" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </span>
+      </div>
+
+      <input id="fileInput" type="file" multiple style="display:none">
+
+      <!-- Frameless Underline Tabs -->
+      <div class="v9w-tabs" role="tablist">
+        <div class="v9w-tab-group">
+          <button class="v9w-tab active" type="button" data-tab="shared">手机共享<span class="tab-badge" id="badgeShared" style="display:none"></span></button>
+          <button class="v9w-tab" type="button" data-tab="sent">已发至手机</button>
+          <button class="v9w-tab h5-only" type="button" data-tab="text">文本<span class="tab-badge" id="badgeText" style="display:none"></span></button>
+        </div>
+      </div>
+
+      <!-- Sub-toolbar (shown on 手机共享) -->
+      <div class="v9w-subbar" id="sharedSubbar">
+        <label class="v9w-auto-lbl" id="autoRecvToggle">
+          <button class="v9w-switch on" id="autoRecvSwitch" type="button" aria-label="切换自动接收新文件"></button>
+          <span>自动接收新文件</span>
+        </label>
+        <button class="chip-btn" id="zipBtn" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>打包下载</span>
+        </button>
+      </div>
+
+      <!-- Unified File & Progress Stream -->
+      <div class="v9w-list" id="fileStream">
+        <div class="v9w-empty">正在加载共享文件…</div>
+      </div>
+    </div>
+
+    <!-- Right Column (PC) / 3rd Tab (H5): Clipboard & Text -->
+    <aside class="v9w-pc-right" id="textPanel">
+      <div class="v9w-clip-head">
+        <span class="v9w-clip-title">剪贴板与文本</span>
+        <span class="v9w-clip-hint">⌘↵ 发送</span>
+      </div>
+      <div class="v9w-compose">
+        <textarea id="msgInput" placeholder="粘贴链接、代理地址或配置文本…"></textarea>
+        <div class="v9w-compose-foot">
+          <span style="font-size:11px;color:var(--ink-3);">点击下方任意文本即可复制</span>
+          <button class="v9w-send-btn" id="sendMsgBtn" type="button">发送到手机</button>
+        </div>
+      </div>
+      <div class="v9w-msg-list" id="msgList">
+        <div class="v9w-empty">暂无文本记录</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- PIN Auth Overlay -->
+<div class="pin-scrim" id="pinModal" role="dialog" aria-modal="true" aria-label="输入连接 PIN 码">
+  <div class="pin-modal">
+    <div class="pin-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div style="font-size:15.5px;font-weight:700;color:var(--ink);">输入连接 PIN 码</div>
+    <div style="font-size:12px;color:var(--ink-3);margin:4px 0 14px;">请对照手机端快传页面输入 4 位数字</div>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <div class="pin-err" id="pinErr"></div>
+    <button class="pin-ok" id="pinSubmit" type="button">验证并进入</button>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+const CHUNK_SIZE = 12 * 1024 * 1024; // 12 MB x 4 concurrent chunks
+const DL_CHUNK = 8 * 1024 * 1024;
+const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const senderLabel = isMobileUa ? '手机浏览器' : '电脑浏览器';
+const canFastDownload = typeof window.showSaveFilePicker === 'function' && !isMobileUa;
+
+let pinCode = sessionStorage.getItem('vpnhelper_pin') || '';
+let activeTab = 'shared'; // 'shared' | 'sent' | 'text'
+let autoRecv = localStorage.getItem('vpnhelper_autorecv') !== '0';
+let allFiles = [];
+let knownSharedIds = null;
+let allMessages = [];
+let unreadShared = 0;
+let unreadText = 0;
+let ws = null;
+
+function updateBadges() {
+  const bs = document.getElementById('badgeShared');
+  const bt = document.getElementById('badgeText');
+  if (bs) {
+    bs.style.display = unreadShared > 0 ? 'inline-flex' : 'none';
+    bs.textContent = unreadShared > 99 ? '99+' : String(unreadShared);
+  }
+  if (bt) {
+    bt.style.display = unreadText > 0 ? 'inline-flex' : 'none';
+    bt.textContent = unreadText > 99 ? '99+' : String(unreadText);
+  }
+}
+
+// Active transfers keyed by id -> { id, fileName, bytesDone, totalBytes, speed, isUpload, finished, error, local, cancelFn }
+const activeTx = new Map();
+
+function headers(extra = {}) {
+  const h = Object.assign({}, extra);
+  if (pinCode) h['X-Pin'] = pinCode;
+  return h;
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function fmtBytes(b) {
+  if (!b || b < 1024) return (b || 0) + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB';
+  return (b / 1073741824).toFixed(2) + ' GB';
+}
+
+function fmtEta(rem, bps) {
+  if (!bps || bps <= 0 || rem <= 0) return '';
+  const sec = Math.ceil(rem / bps);
+  if (sec < 60) return `剩余 ${sec} 秒`;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return s > 0 ? `剩余 ${m} 分 ${s} 秒` : `剩余 ${m} 分钟`;
+}
+
+function extInfo(name) {
+  const ext = (name || '').split('.').pop().toUpperCase();
+  const label = (!name || !name.includes('.')) ? 'FILE' : ext.slice(0, 4);
+  if (ext === 'APK') return { label, cls: 'apk' };
+  if (['CER','PEM','CRT','P12','KEY'].includes(ext)) return { label, cls: 'cert' };
+  if (['ZIP','RAR','7Z','TAR','GZ','HAR','JSON','LOG','PDF','MP4','MOV'].includes(ext)) return { label, cls: 'dev' };
+  return { label, cls: '' };
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function sendControlEvent(payload) {
+  const txt = JSON.stringify(payload);
+  if (ws && ws.readyState === 1) {
+    try { ws.send(txt); return; } catch (_) {}
+  }
+  fetch('/api/peer-event', {
+    method: 'POST',
+    headers: headers({ 'Content-Type': 'application/json' }),
+    body: txt
+  }).catch(() => {});
+}
+
+function setWsStatus(online, label) {
+  const badge = document.getElementById('wsBadge');
+  badge.classList.toggle('reconnecting', !online);
+  document.getElementById('wsText').textContent = label;
+}
+
+function syncTabUi() {
+  const isNarrow = window.innerWidth < 768;
+  if (!isNarrow && activeTab === 'text') activeTab = 'shared';
+  if (activeTab === 'shared') unreadShared = 0;
+  if (activeTab === 'text' || !isNarrow) unreadText = 0;
+  updateBadges();
+  document.querySelectorAll('.v9w-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === activeTab);
+  });
+  const subbar = document.getElementById('sharedSubbar');
+  const fileStream = document.getElementById('fileStream');
+  const textPanel = document.getElementById('textPanel');
+  if (isNarrow && activeTab === 'text') {
+    subbar.classList.add('h5-hide');
+    fileStream.classList.add('h5-hide');
+    textPanel.classList.add('h5-show');
+  } else {
+    textPanel.classList.remove('h5-show');
+    fileStream.classList.remove('h5-hide');
+    subbar.style.display = activeTab === 'shared' ? 'flex' : 'none';
+    subbar.classList.remove('h5-hide');
+  }
+  renderStream();
+}
+
+function isUploadedByBrowser(f) {
+  return !!f.isReceived && (f.fromDevice === '电脑浏览器' || f.fromDevice === '手机浏览器' || f.fromDevice === '网页端');
+}
+
+function renderStream() {
+  const container = document.getElementById('fileStream');
+  const q = pinCode ? '?pin=' + encodeURIComponent(pinCode) : '';
+  // Hub phone ONLY exposes its own shared files (!isReceived) — never re-shares received files from other phones
+  const sharedFiles = allFiles.filter(f => !f.isReceived);
+  const sentFiles = allFiles.filter(f => isUploadedByBrowser(f));
+  document.getElementById('zipBtn').disabled = sharedFiles.length === 0;
+
+  const list = activeTab === 'shared' ? sharedFiles : sentFiles;
+  const tabTxList = Array.from(activeTx.values()).filter(tx => {
+    if (activeTab === 'sent') return tx.isUpload;
+    return !tx.isUpload;
+  });
+
+  const matchedTxIds = new Set();
+  const txByFile = new Map();
+  for (const f of list) {
+    const found = tabTxList.find(tx => !matchedTxIds.has(tx.id) && (tx.fileId === f.id || tx.fileName === f.name));
+    if (found) {
+      matchedTxIds.add(found.id);
+      txByFile.set(f.id, found);
+    }
+  }
+  const unmatchedTx = tabTxList.filter(tx => !matchedTxIds.has(tx.id));
+
+  if (list.length === 0 && unmatchedTx.length === 0) {
+    container.innerHTML = `<div class="v9w-empty">${activeTab === 'shared' ? '手机端暂未共享文件' : '暂未发送文件到手机'}</div>`;
+    return;
+  }
+
+  const chkSvg = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const dlSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
+  let html = '';
+
+  // 1) Active transfers not yet in file list (e.g. uploading new file to phone)
+  for (const tx of unmatchedTx) {
+    html += buildRowHtml({ name: tx.fileName, size: tx.totalBytes }, tx, activeTab, q, chkSvg, dlSvg);
+  }
+
+  // 2) Files in current tab (with inline progress if currently transferring)
+  for (const f of list) {
+    html += buildRowHtml(f, txByFile.get(f.id) || null, activeTab, q, chkSvg, dlSvg);
+  }
+
+  container.innerHTML = html;
+
+  container.querySelectorAll('[data-cancel-tx]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.cancelTx;
+      const tx = activeTx.get(id);
+      if (tx && tx.cancelFn) {
+        tx.cancelFn(true);
+      } else if (tx) {
+        activeTx.delete(id);
+        sendControlEvent({ type: 'TRANSFER_CANCEL', transferId: id, fileName: tx.fileName || '' });
+        renderStream();
+        showToast('已取消传输');
+      }
+    };
+  });
+
+  container.querySelectorAll('[data-smart-dl]').forEach(btn => {
+    btn.onclick = () => {
+      const f = sharedFiles.find(x => x.id === btn.dataset.smartDl);
+      if (f) downloadFileSmart(f, false);
+    };
+  });
+}
+
+function buildRowHtml(f, tx, tabKey, q, chkSvg, dlSvg) {
+  const ex = extInfo(f.name);
+  const transferring = tx && !tx.finished && !tx.error;
+  const pct = tx && tx.totalBytes > 0 ? Math.min(100, Math.round((tx.bytesDone * 100) / tx.totalBytes)) : 0;
+
+  let metaHtml = '';
+  if (tx) {
+    if (tx.error) {
+      metaHtml = `<span class="v9w-row-stat err">${esc(tx.error)}</span>`;
+    } else if (tx.finished) {
+      metaHtml = `<span class="v9w-row-stat">完成 · ${fmtBytes(tx.speed || 0)}/s</span>`;
+    } else {
+      const eta = fmtEta((tx.totalBytes || 0) - (tx.bytesDone || 0), tx.speed);
+      const rttSuffix = tx.rttMs >= 0 ? ` · ${tx.rttMs}ms` : '';
+      metaHtml = `<span class="v9w-row-stat">${pct}% · ${fmtBytes(tx.speed || 0)}/s${eta ? ' · ' + eta : ''}${rttSuffix}</span>`;
+    }
+  } else {
+    const dlTag = (tabKey === 'shared' && f.downloadCount > 0)
+      ? `<span class="v9w-done-tag">${chkSvg}已下载 ${f.downloadCount} 次</span>`
+      : (tabKey === 'sent' ? `<span class="v9w-done-tag">${chkSvg}已送达</span>` : '');
+    const timeText = fmtMsgTime(f.addedAt);
+    const timeTag = timeText ? `<span class="v9w-file-time">· ${esc(timeText)}</span>` : '';
+    metaHtml = `<span>${fmtBytes(f.size)}</span>${timeTag}${dlTag}`;
+  }
+
+  let actsHtml = '';
+  if (tx && !tx.finished && !tx.error) {
+    actsHtml = `<button class="chip-btn danger" type="button" data-cancel-tx="${esc(tx.id)}">取消</button>`;
+  } else if (!tx && tabKey === 'shared') {
+    actsHtml = `<button class="chip-btn" type="button" data-smart-dl="${esc(f.id)}">${dlSvg}<span>${f.downloadCount > 0 ? '再次下载' : '下载'}</span></button>`;
+  }
+
+  const progBar = transferring ? `<div class="v9w-row-prog"><div class="v9w-row-prog-fill" style="width:${pct}%;"></div></div>` : '';
+
+  return `
+    <div class="v9w-row${transferring ? ' transferring' : ''}">
+      <div class="v9w-ext ${ex.cls}">${esc(ex.label)}</div>
+      <div class="v9w-info">
+        <div class="v9w-row-name" title="${esc(f.name)}">${esc(f.name)}</div>
+        <div class="v9w-row-meta">${metaHtml}</div>
+      </div>
+      <div class="v9w-row-acts">${actsHtml}</div>
+      ${progBar}
+    </div>
+  `;
+}
+
+function fmtMsgTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return sameDay
+    ? `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+    : `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function renderMessages() {
+  const el = document.getElementById('msgList');
+  if (!allMessages.length) {
+    el.innerHTML = '<div class="v9w-empty">暂无文本记录</div>';
+    return;
+  }
+  el.innerHTML = allMessages.map((m, i) => `
+    <div class="v9w-msg-row" data-copy-idx="${i}" title="点击复制">
+      <div class="v9w-msg-head">
+        <div class="v9w-msg-sender">${esc(m.sender || '设备')}</div>
+        <div class="v9w-msg-time">${esc(fmtMsgTime(m.timestamp))}</div>
+      </div>
+      <div class="v9w-msg-body">${esc(m.text)}</div>
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-copy-idx]').forEach(row => {
+    row.onclick = async () => {
+      const m = allMessages[Number(row.dataset.copyIdx)];
+      if (!m) return;
+      try {
+        await navigator.clipboard.writeText(m.text);
+        showToast('已复制到剪贴板');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = m.text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已复制到剪贴板');
+      }
+    };
+  });
+}
+
+function applyFilesUpdate(newFiles) {
+  const prevShared = knownSharedIds;
+  const curShared = newFiles.filter(f => !f.isReceived);
+  allFiles = newFiles;
+  if (prevShared !== null) {
+    const q = pinCode ? '?pin=' + encodeURIComponent(pinCode) : '';
+    let newCount = 0;
+    for (const f of curShared) {
+      if (!prevShared.has(f.id)) {
+        newCount++;
+        if (autoRecv) {
+          downloadFileSmart(f, true);
+        }
+      }
+    }
+    if (newCount > 0 && activeTab !== 'shared') {
+      unreadShared += newCount;
+      updateBadges();
+    }
+  }
+  knownSharedIds = new Set(curShared.map(f => f.id));
+  renderStream();
+}
+
+async function probeLinkSpeed() {
+  const bytes = 256 * 1024;
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 1400);
+  try {
+    const t0 = performance.now();
+    const res = await fetch(`/api/probe?bytes=${bytes}&t=${Date.now()}`, {
+      headers: headers(),
+      cache: 'no-store',
+      signal: ac.signal
+    });
+    const tHdr = performance.now();
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    const tEnd = performance.now();
+    const rttMs = Math.max(1, Math.round(tHdr - t0));
+    const totalSec = Math.max(0.005, (tEnd - t0) / 1000);
+    const bps = buf.byteLength / totalSec;
+    const mbps = bps / (1024 * 1024);
+    let initLanes = 4, initChunk = 4 * 1024 * 1024;
+    if (rttMs < 8 && mbps >= 15) { initLanes = 6; initChunk = 12 * 1024 * 1024; }
+    else if (rttMs < 20 && mbps >= 5) { initLanes = 5; initChunk = 8 * 1024 * 1024; }
+    else if (rttMs < 60 && mbps >= 1.5) { initLanes = 4; initChunk = 4 * 1024 * 1024; }
+    else { initLanes = 3; initChunk = 2 * 1024 * 1024; }
+    return { rttMs, bps, initLanes, initChunk };
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function uploadChunked(file) {
+  const fileId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const ac = new AbortController();
+  let cancelled = false;
+  let uploaded = 0;
+
+  // Dynamic Adaptive Scheduler with Pre-Transfer Link Probe:
+  // - Probes RTT & throughput (256KB) to pick optimal initial chunk size & concurrency
+  // - Byte-range queue allows shrinking chunk size mid-transfer & splitting stalled chunks in half
+  // - AIMD concurrency scales dynamically between 2 and 6 lanes
+  const MIN_CHUNK = 1 * 1024 * 1024;   // 1 MB floor when splitting stalled chunks
+  const MAX_CHUNK = 12 * 1024 * 1024;  // 12 MB ceiling on fast Wi-Fi / hotspot / USB
+  const MIN_CONC = 2;
+  const MAX_CONC = 6;
+  let probe = null;
+  if (file.size > MIN_CHUNK * 2) {
+    probe = await probeLinkSpeed();
+  }
+  const startMs = Date.now();
+  let curChunkSize = Math.min(probe ? probe.initChunk : 4 * 1024 * 1024, Math.max(MIN_CHUNK, file.size || MIN_CHUNK));
+  let targetConc = file.size > MIN_CHUNK ? (probe ? probe.initLanes : 4) : 1;
+  let nextOffset = 0;
+  let seqId = 0;
+  let healthyStreak = 0;
+  let splitCount = 0;
+  let ewmaLaneBps = probe ? probe.bps : 0; // Exponential moving average per-lane speed (bytes/sec)
+  const retryQueue = []; // Priority queue of split/retried { start, end, attempts }
+
+  const tx = {
+    id: fileId,
+    fileName: file.name,
+    bytesDone: 0,
+    totalBytes: file.size || 1,
+    speed: 0,
+    isUpload: true,
+    finished: false,
+    error: null,
+    local: true,
+    rttMs: probe ? probe.rttMs : -1,
+    activeLanes: targetConc,
+    chunkSizeMb: Math.max(1, Math.round(curChunkSize / (1024 * 1024))),
+    splitCount: 0,
+    cancelFn: (notifyPeer) => {
+      if (cancelled) return;
+      cancelled = true;
+      ac.abort();
+      activeTx.delete(fileId);
+      renderStream();
+      if (notifyPeer) {
+        sendControlEvent({ type: 'TRANSFER_CANCEL', transferId: fileId, fileName: file.name });
+        showToast('已取消上传');
+      }
+    }
+  };
+  activeTx.set(fileId, tx);
+  if (activeTab !== 'sent') {
+    activeTab = 'sent';
+    syncTabUi();
+  } else {
+    renderStream();
+  }
+
+  const inFlightBytes = new Map();
+  let lastRenderMs = 0;
+
+  function refreshUploadProgress(force) {
+    const now = Date.now();
+    if (!force && now - lastRenderMs < 250) return;
+    lastRenderMs = now;
+    let inFlight = 0;
+    for (const v of inFlightBytes.values()) inFlight += v;
+    const totalDone = Math.min(file.size, uploaded + inFlight);
+    const elapsed = Math.max(0.1, (now - startMs) / 1000);
+    tx.bytesDone = totalDone;
+    tx.speed = totalDone / elapsed;
+    tx.activeLanes = targetConc;
+    tx.chunkSizeMb = Math.max(1, Math.round(curChunkSize / (1024 * 1024)));
+    tx.splitCount = splitCount;
+    renderStream();
+  }
+
+  function pickChunkSizeFromLaneSpeed(bps) {
+    // Target ~2.0s per chunk so fast links use big chunks and slow links use small chunks
+    const target = bps * 2.0;
+    if (target >= 10 * 1024 * 1024) return 12 * 1024 * 1024;
+    if (target >= 6 * 1024 * 1024) return 8 * 1024 * 1024;
+    if (target >= 3 * 1024 * 1024) return 4 * 1024 * 1024;
+    if (target >= 1.5 * 1024 * 1024) return 2 * 1024 * 1024;
+    return MIN_CHUNK;
+  }
+
+  function nextTask() {
+    if (retryQueue.length > 0) return retryQueue.shift();
+    if (file.size === 0 && seqId === 0) return { start: 0, end: 0, attempts: 0 };
+    if (nextOffset >= file.size) return null;
+    const start = nextOffset;
+    const end = Math.min(file.size, start + curChunkSize);
+    nextOffset = end;
+    return { start, end, attempts: 0 };
+  }
+
+  function postRangeOnce(taskId, task, blob) {
+    return new Promise((resolve, reject) => {
+      if (cancelled) { reject(new DOMException('Cancelled', 'AbortError')); return; }
+      const xhr = new XMLHttpRequest();
+      const chunkStartMs = Date.now();
+      let lastProgMs = chunkStartMs;
+      let lastLoaded = 0;
+      let stalled = false;
+
+      const cleanup = () => {
+        clearInterval(watchdog);
+        ac.signal.removeEventListener('abort', onAbort);
+      };
+      const onAbort = () => { cleanup(); try { xhr.abort(); } catch (_) {} };
+      ac.signal.addEventListener('abort', onAbort, { once: true });
+
+      // Stall watchdog: if no progress for 3.5s, or >5s at <30% healthy lane speed, abort & split!
+      const watchdog = setInterval(() => {
+        if (cancelled) { cleanup(); return; }
+        const now = Date.now();
+        const idleMs = now - lastProgMs;
+        const elapsedMs = now - chunkStartMs;
+        const curRate = lastLoaded / Math.max(0.5, elapsedMs / 1000);
+        const isTooSlow = elapsedMs > 5000 && ewmaLaneBps > 400 * 1024 && curRate < ewmaLaneBps * 0.30 && (blob.size - lastLoaded) > MIN_CHUNK;
+        if (idleMs > 3500 || isTooSlow) {
+          stalled = true;
+          cleanup();
+          try { xhr.abort(); } catch (_) {}
+          reject(new Error('STALL_SPLIT'));
+        }
+      }, 1000);
+
+      xhr.open('POST', '/api/upload');
+      const hdrs = headers({
+        'X-File-Id': fileId,
+        'X-File-Name': encodeURIComponent(file.name),
+        'X-Chunk-Index': String(taskId),
+        'X-Total-Chunks': '1',
+        'X-Total-Size': String(file.size),
+        'X-Chunk-Offset': String(task.start),
+        'X-Dynamic-Range': '1',
+        'X-Probe-Rtt': String(probe ? probe.rttMs : -1),
+        'X-Active-Lanes': String(targetConc),
+        'X-Chunk-Mb': String(Math.max(1, Math.round(curChunkSize / (1024 * 1024)))),
+        'X-Split-Count': String(splitCount),
+        'X-Sender-Name': encodeURIComponent(senderLabel)
+      });
+      for (const [k, v] of Object.entries(hdrs)) xhr.setRequestHeader(k, v);
+      xhr.upload.onprogress = (ev) => {
+        if (cancelled) return;
+        const loaded = Math.min(blob.size, ev.loaded || 0);
+        if (loaded > lastLoaded) {
+          lastLoaded = loaded;
+          lastProgMs = Date.now();
+        }
+        inFlightBytes.set(taskId, loaded);
+        refreshUploadProgress(false);
+      };
+      xhr.onload = () => {
+        cleanup();
+        if (xhr.status === 409) {
+          cancelled = true;
+          ac.abort();
+          reject(new Error('对方已取消接收'));
+        } else if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(Date.now() - chunkStartMs);
+        } else {
+          reject(new Error('HTTP ' + xhr.status));
+        }
+      };
+      xhr.onerror = () => {
+        cleanup();
+        if (!stalled) reject(new Error('网络中断'));
+      };
+      xhr.onabort = () => {
+        cleanup();
+        if (!stalled) reject(new DOMException('Cancelled', 'AbortError'));
+      };
+      xhr.send(blob);
+    });
+  }
+
+  let activeWorkers = 0;
+  let fatalErr = null;
+
+  async function workerLoop(workerId) {
+    activeWorkers++;
+    try {
+      while (!cancelled && !fatalErr) {
+        // Dynamically back off excess workers when targetConc shrinks
+        if (workerId >= targetConc && retryQueue.length === 0) {
+          if (nextOffset >= file.size) break;
+          await new Promise(r => setTimeout(r, 300));
+          continue;
+        }
+        const task = nextTask();
+        if (!task) break;
+        const taskId = seqId++;
+        const len = task.end - task.start;
+        inFlightBytes.set(taskId, 0);
+        try {
+          const ms = await postRangeOnce(taskId, task, file.slice(task.start, task.end));
+          inFlightBytes.delete(taskId);
+          if (cancelled) return;
+          uploaded += len;
+          refreshUploadProgress(true);
+          // AIMD positive feedback: adapt chunk size & concurrency upward
+          if (len > 0) {
+            const laneBps = len / Math.max(0.05, ms / 1000);
+            ewmaLaneBps = ewmaLaneBps > 0 ? (ewmaLaneBps * 0.65 + laneBps * 0.35) : laneBps;
+            curChunkSize = Math.max(MIN_CHUNK, Math.min(MAX_CHUNK, pickChunkSizeFromLaneSpeed(ewmaLaneBps)));
+          }
+          healthyStreak++;
+          if (healthyStreak >= 3 && targetConc < MAX_CONC && nextOffset < file.size) {
+            healthyStreak = 0;
+            targetConc = Math.min(MAX_CONC, targetConc + 1);
+          }
+        } catch (err) {
+          inFlightBytes.delete(taskId);
+          if (cancelled || err.name === 'AbortError' || (err.message && err.message.includes('取消'))) {
+            return;
+          }
+          healthyStreak = 0;
+          if (err.message === 'STALL_SPLIT' && len >= MIN_CHUNK * 2) {
+            // Split stalled range in half and push to front of queue for healthy workers
+            splitCount++;
+            const mid = task.start + Math.floor(len / 2);
+            retryQueue.unshift({ start: mid, end: task.end, attempts: task.attempts });
+            retryQueue.unshift({ start: task.start, end: mid, attempts: task.attempts });
+            curChunkSize = Math.max(MIN_CHUNK, Math.floor(curChunkSize / 2));
+            targetConc = Math.max(MIN_CONC, targetConc - 1);
+          } else if (task.attempts < 4) {
+            task.attempts++;
+            if (len >= MIN_CHUNK * 2) {
+              const mid = task.start + Math.floor(len / 2);
+              retryQueue.unshift({ start: mid, end: task.end, attempts: task.attempts });
+              retryQueue.unshift({ start: task.start, end: mid, attempts: task.attempts });
+            } else {
+              retryQueue.push(task);
+            }
+            curChunkSize = Math.max(MIN_CHUNK, Math.floor(curChunkSize / 2));
+            targetConc = Math.max(MIN_CONC, targetConc - 1);
+            await new Promise(r => setTimeout(r, 400 * task.attempts));
+          } else {
+            fatalErr = err;
+            ac.abort();
+            return;
+          }
+        }
+      }
+    } finally {
+      activeWorkers--;
+    }
+  }
+
+  try {
+    const poolSize = file.size > MIN_CHUNK ? MAX_CONC : 1;
+    await Promise.all(Array.from({ length: poolSize }, (_, idx) => workerLoop(idx)));
+    if (fatalErr) throw fatalErr;
+    if (cancelled) return;
+    tx.finished = true;
+    tx.bytesDone = tx.totalBytes;
+    renderStream();
+    showToast(`已发送 ${file.name}`);
+    setTimeout(() => { activeTx.delete(fileId); renderStream(); }, 1500);
+  } catch (e) {
+    if (cancelled || e.name === 'AbortError') { activeTx.delete(fileId); renderStream(); return; }
+    tx.error = '发送失败：' + e.message;
+    renderStream();
+    setTimeout(() => { activeTx.delete(fileId); renderStream(); }, 5000);
+  }
+}
+
+function triggerDirectDownload(f) {
+  const q = pinCode ? '?pin=' + encodeURIComponent(pinCode) : '';
+  const a = document.createElement('a');
+  a.href = `/api/download/${encodeURIComponent(f.id)}${q}`;
+  a.download = f.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function downloadFileSmart(f, isAuto) {
+  const PARALLEL_MIN = 4 * 1024 * 1024;
+  if (!isAuto && canFastDownload && f.size >= PARALLEL_MIN) {
+    fastDownload(f);
+  } else {
+    triggerDirectDownload(f);
+  }
+}
+
+async function fastDownload(f) {
+  let handle;
+  try {
+    handle = await window.showSaveFilePicker({ suggestedName: f.name });
+  } catch (_) {
+    return;
+  }
+  const writable = await handle.createWritable();
+  const totalSize = f.size || 1;
+  const totalChunks = Math.max(1, Math.ceil(totalSize / DL_CHUNK));
+  const ac = new AbortController();
+  let cancelled = false;
+  let doneBytes = 0;
+  let nextIdx = 0;
+  const startMs = Date.now();
+  const txId = 'dl_' + f.id;
+
+  const tx = {
+    id: txId,
+    fileId: f.id,
+    fileName: f.name,
+    bytesDone: 0,
+    totalBytes: totalSize,
+    speed: 0,
+    isUpload: false,
+    finished: false,
+    error: null,
+    local: true,
+    cancelFn: (notifyPeer) => {
+      if (cancelled) return;
+      cancelled = true;
+      ac.abort();
+      activeTx.delete(txId);
+      renderStream();
+      if (notifyPeer) {
+        sendControlEvent({ type: 'TRANSFER_CANCEL', transferId: txId, fileName: f.name });
+        showToast('已取消下载');
+      }
+    }
+  };
+  activeTx.set(txId, tx);
+  renderStream();
+
+  async function dlWorker() {
+    while (nextIdx < totalChunks && !cancelled) {
+      const idx = nextIdx++;
+      const start = idx * DL_CHUNK;
+      const end = Math.min(totalSize - 1, start + DL_CHUNK - 1);
+      let buf = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (cancelled) return;
+        try {
+          const r = await fetch(`/api/download/${encodeURIComponent(f.id)}`, {
+            headers: headers({ 'Range': `bytes=${start}-${end}`, 'X-Silent-Progress': '1' }),
+            signal: ac.signal
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          buf = await r.arrayBuffer();
+          break;
+        } catch (err) {
+          if (cancelled || err.name === 'AbortError') throw err;
+          if (attempt === 2) throw err;
+          await new Promise(res => setTimeout(res, 500 * (attempt + 1)));
+        }
+      }
+      if (cancelled) return;
+      await writable.write({ type: 'write', position: start, data: buf });
+      doneBytes += buf.byteLength;
+      const elapsed = Math.max(0.1, (Date.now() - startMs) / 1000);
+      tx.bytesDone = doneBytes;
+      tx.speed = doneBytes / elapsed;
+      renderStream();
+    }
+  }
+
+  const cleanupPartialFile = async () => {
+    try { await writable.abort(); } catch (_) {}
+    try { if (typeof handle.remove === 'function') await handle.remove(); } catch (_) {}
+  };
+
+  try {
+    await Promise.all(Array.from({ length: Math.min(4, totalChunks) }, () => dlWorker()));
+    if (cancelled) { await cleanupPartialFile(); return; }
+    await writable.close();
+    tx.finished = true;
+    tx.bytesDone = totalSize;
+    tx.speed = totalSize / Math.max(0.1, (Date.now() - startMs) / 1000);
+    renderStream();
+    sendControlEvent({ type: 'MARK_DOWNLOADED', fileId: f.id });
+    showToast(`已下载 ${f.name}`);
+    setTimeout(() => { activeTx.delete(txId); renderStream(); }, 1800);
+  } catch (e) {
+    await cleanupPartialFile();
+    if (cancelled || e.name === 'AbortError') { activeTx.delete(txId); renderStream(); return; }
+    tx.error = '下载失败：' + e.message;
+    renderStream();
+    setTimeout(() => { activeTx.delete(txId); renderStream(); }, 5000);
+  }
+}
+
+function handleRemoteProgress(p) {
+  // Ignore remote progress if we already track this file locally
+  for (const tx of activeTx.values()) {
+    if (tx.local && tx.fileName === p.fileName) return;
+  }
+  const existing = activeTx.get(p.id);
+  const tx = existing || {
+    id: p.id,
+    fileName: p.fileName || '传输中',
+    isUpload: !p.isUpload, // Phone's isUpload=true (sending to browser) is browser's download (isUpload=false)
+    local: false
+  };
+  tx.bytesDone = p.bytesDone || 0;
+  tx.totalBytes = p.totalBytes || p.bytesDone || 1;
+  tx.speed = p.speedBytesPerSec || 0;
+  tx.finished = !!p.finished;
+  tx.error = p.error || null;
+  activeTx.set(p.id, tx);
+  renderStream();
+  if (tx.finished) {
+    setTimeout(() => {
+      if (activeTx.get(p.id) === tx) {
+        activeTx.delete(p.id);
+        renderStream();
+      }
+    }, tx.error ? 4000 : 1600);
+  }
+}
+
+function handleRemoteCancel(id, fileName) {
+  for (const [k, tx] of activeTx.entries()) {
+    if (k === id || (fileName && tx.fileName === fileName)) {
+      if (tx.cancelFn) tx.cancelFn(false);
+      else activeTx.delete(k);
+    }
+  }
+  renderStream();
+}
+
+let wsReconnectTimer = null;
+function connectWs() {
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(proto + '//' + location.host + '/ws');
+  ws.onopen = () => setWsStatus(true, '已连接');
+  ws.onclose = () => {
+    setWsStatus(false, '重连中…');
+    if (!wsReconnectTimer) {
+      wsReconnectTimer = setTimeout(() => { wsReconnectTimer = null; connectWs(); }, 2000);
+    }
+  };
+  ws.onmessage = (ev) => {
+    try {
+      const d = JSON.parse(ev.data);
+      if (d.type === 'init') {
+        if (d.files) {
+          knownSharedIds = new Set(d.files.filter(f => !f.isReceived).map(f => f.id));
+          allFiles = d.files;
+          renderStream();
+        }
+        if (d.messages) { allMessages = d.messages; renderMessages(); }
+      } else if (d.type === 'files_updated') {
+        applyFilesUpdate(d.files || []);
+      } else if (d.type === 'text' && d.message) {
+        if (!allMessages.some(m => m.id === d.message.id)) {
+          allMessages.unshift(d.message);
+          if (window.innerWidth < 768 && activeTab !== 'text' && d.message.sender !== senderLabel) {
+            unreadText++;
+            updateBadges();
+          }
+          renderMessages();
+        }
+      } else if (d.type === 'transfer_progress' && d.progress) {
+        handleRemoteProgress(d.progress);
+      } else if (d.type === 'transfer_cancelled') {
+        handleRemoteCancel(d.id, d.fileName);
+      }
+    } catch (_) {}
+  };
+}
+
+async function sendText() {
+  const ta = document.getElementById('msgInput');
+  const text = ta.value.trim();
+  if (!text) return;
+  ta.value = '';
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ type: 'text', id, sender: senderLabel, text }));
+  } else {
+    await fetch('/api/text', {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ id, sender: senderLabel, text })
+    });
+  }
+}
+
+async function loadInitialData() {
+  try {
+    const [fr, mr] = await Promise.all([
+      fetch('/api/files', { headers: headers() }),
+      fetch('/api/messages', { headers: headers() })
+    ]);
+    if (fr.ok) {
+      const files = await fr.json();
+      knownSharedIds = new Set(files.filter(f => !f.isReceived).map(f => f.id));
+      allFiles = files;
+      renderStream();
+    }
+    if (mr.ok) {
+      allMessages = await mr.json();
+      renderMessages();
+    }
+  } catch (_) {}
+}
+
+async function init() {
+  // Wire UI events
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const h5Up = document.getElementById('h5UploadBtn');
+  dropZone.onclick = () => fileInput.click();
+  h5Up.onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    const list = Array.from(fileInput.files || []);
+    fileInput.value = '';
+    list.forEach(f => uploadChunked(f));
+  };
+
+  // Drag & drop across whole window
+  window.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  window.addEventListener('dragleave', e => { if (e.relatedTarget === null) dropZone.classList.remove('dragover'); });
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const list = Array.from(e.dataTransfer?.files || []);
+    list.forEach(f => uploadChunked(f));
+  });
+
+  // Tabs
+  document.querySelectorAll('.v9w-tab').forEach(btn => {
+    btn.onclick = () => { activeTab = btn.dataset.tab; syncTabUi(); };
+  });
+  window.addEventListener('resize', syncTabUi);
+
+  // Auto-receive toggle
+  const autoSw = document.getElementById('autoRecvSwitch');
+  autoSw.classList.toggle('on', autoRecv);
+  document.getElementById('autoRecvToggle').onclick = () => {
+    autoRecv = !autoRecv;
+    localStorage.setItem('vpnhelper_autorecv', autoRecv ? '1' : '0');
+    autoSw.classList.toggle('on', autoRecv);
+  };
+
+  // ZIP download
+  document.getElementById('zipBtn').onclick = () => {
+    const q = pinCode ? '?pin=' + encodeURIComponent(pinCode) : '';
+    location.href = '/api/download-zip' + q;
+  };
+
+  // Text composer
+  document.getElementById('sendMsgBtn').onclick = sendText;
+  document.getElementById('msgInput').addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      sendText();
+    }
+  });
+
+  // PIN verification
+  const pinModal = document.getElementById('pinModal');
+  const pinInput = document.getElementById('pinInput');
+  const pinErr = document.getElementById('pinErr');
+  async function verifyPin() {
+    const v = pinInput.value.trim();
+    const r = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: v })
+    });
+    if (r.ok) {
+      pinCode = v;
+      sessionStorage.setItem('vpnhelper_pin', v);
+      pinModal.classList.remove('show');
+      pinErr.textContent = '';
+      await loadInitialData();
+      connectWs();
+    } else {
+      pinErr.textContent = 'PIN 码不正确，请对照手机端重新输入';
+      pinInput.focus();
+    }
+  }
+  document.getElementById('pinSubmit').onclick = verifyPin;
+  pinInput.addEventListener('keydown', e => { if (e.key === 'Enter') verifyPin(); });
+
+  syncTabUi();
+
+  try {
+    const info = await (await fetch('/api/info')).json();
+    document.getElementById('deviceMeta').innerHTML = `<span class="v9w-dev-name">${esc(info.deviceName || '手机')}</span><span class="v9w-dev-addr">${esc(location.host)}</span>`;
+    if (info.pinRequired) {
+      if (pinCode) {
+        const chk = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: pinCode })
+        });
+        if (!chk.ok) {
+          pinCode = '';
+          pinModal.classList.add('show');
+          pinInput.focus();
+          return;
+        }
+      } else {
+        pinModal.classList.add('show');
+        pinInput.focus();
+        return;
+      }
+    }
+  } catch (_) {}
+
+  await loadInitialData();
+  connectWs();
+}
+
+init();
+</script>
+</body>
+</html>

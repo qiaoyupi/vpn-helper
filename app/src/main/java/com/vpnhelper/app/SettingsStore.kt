@@ -1,4 +1,4 @@
-package com.qiaoyujoe.vpnhelper
+package com.vpnhelper.app
 
 import android.content.Context
 import android.content.SharedPreferences

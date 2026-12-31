@@ -1,4 +1,4 @@
-package com.qiaoyujoe.vpnhelper
+package com.vpnhelper.app
 
 enum class ProxyMode(val label: String, val shortLabel: String) {
     HTTP("HTTP 代理", "HTTP"),

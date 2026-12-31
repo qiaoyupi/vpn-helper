@@ -1,4 +1,4 @@
-package com.qiaoyujoe.vpnhelper
+package com.vpnhelper.app
 
 import android.app.Notification
 import android.app.NotificationChannel

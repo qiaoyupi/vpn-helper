@@ -60,6 +60,15 @@
   --sig-red-soft: rgba(239, 68, 68, 0.15);
   --sig-red-ink: #f87171;
 
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  --card: var(--surface-2);
+  --sig-green-bg: var(--sig-green-soft);
+  --sig-blue-bg: var(--sig-blue-soft);
+  --sig-amber-bg: var(--sig-amber-soft);
+  --sig-red-bg: var(--sig-red-soft);
+  --on-accent: #042117;
+
   --scrim: rgba(4, 6, 10, 0.72);
   --nav-bg: rgba(16, 20, 28, 0.94);
   --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35);
@@ -93,10 +102,78 @@
   --sig-red-soft: #fee2e2;
   --sig-red-ink: #b91c1c;
 
+  --on-accent: #ffffff;
+
   --scrim: rgba(15, 23, 42, 0.45);
   --nav-bg: rgba(255, 255, 255, 0.95);
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
+
+/* ── Accent Theme Presets (Default: Cobalt Blue) ── */
+body[data-accent="cobalt"] .device-theme {
+  --sig-green: #3b82f6;
+  --sig-green-soft: rgba(59, 130, 246, 0.16);
+  --sig-green-ink: #60a5fa;
+  --on-accent: #ffffff;
+}
+body[data-accent="cobalt"] .device-theme[data-theme="light"] {
+  --sig-green: #2563eb;
+  --sig-green-soft: #dbeafe;
+  --sig-green-ink: #1d4ed8;
+  --on-accent: #ffffff;
+}
+body[data-accent="cyan"] .device-theme {
+  --sig-green: #06b6d4;
+  --sig-green-soft: rgba(6, 182, 212, 0.16);
+  --sig-green-ink: #22d3ee;
+  --on-accent: #042f2e;
+}
+body[data-accent="cyan"] .device-theme[data-theme="light"] {
+  --sig-green: #0891b2;
+  --sig-green-soft: #cffafe;
+  --sig-green-ink: #0e7490;
+  --on-accent: #ffffff;
+}
+body[data-accent="indigo"] .device-theme {
+  --sig-green: #6366f1;
+  --sig-green-soft: rgba(99, 102, 241, 0.18);
+  --sig-green-ink: #818cf8;
+  --on-accent: #ffffff;
+}
+body[data-accent="indigo"] .device-theme[data-theme="light"] {
+  --sig-green: #4f46e5;
+  --sig-green-soft: #e0e7ff;
+  --sig-green-ink: #4338ca;
+  --on-accent: #ffffff;
+}
+body[data-accent="orange"] .device-theme {
+  --sig-green: #f97316;
+  --sig-green-soft: rgba(249, 115, 22, 0.16);
+  --sig-green-ink: #fb923c;
+  --on-accent: #ffffff;
+}
+body[data-accent="orange"] .device-theme[data-theme="light"] {
+  --sig-green: #ea580c;
+  --sig-green-soft: #ffedd5;
+  --sig-green-ink: #c2410c;
+  --on-accent: #ffffff;
+}
+
+.accent-bar {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 99px;
+  background: var(--st-card); border: 1px solid var(--st-line);
+}
+.accent-dot {
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid transparent;
+  padding: 0; cursor: pointer; position: relative;
+  transition: transform 120ms ease, box-shadow 140ms ease;
+}
+.accent-dot:active { transform: scale(0.88); }
+.accent-dot.active {
+  box-shadow: 0 0 0 2px var(--st-card), 0 0 0 4px var(--swatch);
+}
+
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -2087,9 +2164,1020 @@ ul { padding: 0; list-style: none; }
     transition-duration: 0.01ms !important;
   }
 }
+/* V7 LAN Fast Transfer & Embedded Web UI Preview */
+.v7-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.v7-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v7-qr {
+  width: 78px; height: 78px; border-radius: 10px; background: #fff; padding: 5px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; flex-shrink: 0;
+}
+.v7-qr i { display: block; border-radius: 1px; background: #0d1117; }
+.v7-qr i.w { background: transparent; }
+.v7-pill-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  cursor: pointer;
+}
+.v7-pill-btn.primary { background: var(--sig-green); color: var(--on-accent); border-color: transparent; }
+.v7-pill-btn.danger { background: var(--sig-red-bg); color: var(--sig-red-ink); border-color: transparent; }
+.v7-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+  margin-top: 6px;
+}
+.v7-web-showcase {
+  margin-top: 22px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: none;
+}
+.v7-web-showcase.show { display: block; }
+.v7-web-chrome {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--st-well); border-bottom: 1px solid var(--st-line);
+}
+.v7-web-dots { display: flex; gap: 6px; }
+.v7-web-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--st-line); }
+.v7-web-dots span:nth-child(1) { background: #ef4444; }
+.v7-web-dots span:nth-child(2) { background: #f59e0b; }
+.v7-web-dots span:nth-child(3) { background: #10b981; }
+.v7-web-url {
+  flex: 1; max-width: 440px; padding: 4px 12px; border-radius: 99px;
+  background: var(--st-surface); border: 1px solid var(--st-line);
+  font-family: ui-monospace, monospace; font-size: 12px; color: var(--st-muted); text-align: center;
+}
+.v7-web-body {
+  padding: 18px 20px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* V8 Precision-Instrument LAN Fast Transfer (Impeccable Refined — Phone + Unified H5) */
+.v8-screen { display: flex; flex-direction: column; gap: 12px; padding: 0 2px 8px; }
+.v8-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 2px 0 4px;
+}
+.v8-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v8-title { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); padding-left: 2px; }
+.v8-online-dot {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600; color: var(--sig-green-ink);
+  font-variant-numeric: tabular-nums;
+}
+.v8-online-dot::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sig-green); box-shadow: 0 0 0 2.5px var(--sig-green-soft);
+}
+.v8-share-top {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 12px; border-radius: 9px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: transform 140ms var(--emil-ease-out), background-color 140ms ease, border-color 140ms ease;
+}
+.v8-share-top:active { transform: scale(0.96); }
+
+/* Hero Address Slab (exact structural sibling of V6 .v5-slab) */
+.v8-slab {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 200ms ease;
+}
+.v8-slab.live { border-color: rgba(34, 197, 139, 0.28); }
+.v8-ep-head { padding: 14px 16px 12px; }
+.v8-ep-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 7px;
+}
+.v8-nic-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 500; color: var(--ink-2);
+}
+.v8-nic-tag {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  color: var(--ink-3); background: var(--surface-2); padding: 1px 6px; border-radius: 6px;
+}
+.v8-addr-row {
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px 0 4px;
+}
+.v8-addr-big {
+  font-family: var(--font-mono); font-size: 25px; font-weight: 700;
+  letter-spacing: -0.025em; color: var(--ink); font-variant-numeric: tabular-nums;
+  line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer; padding: 4px 10px; border-radius: 10px;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+.v8-addr-big:hover { background: var(--well); }
+.v8-addr-big:active { transform: scale(0.98); }
+.v8-addr-big .v8-port { color: var(--sig-green-ink); }
+.v8-addr-big.idle, .v8-addr-big.idle .v8-port { color: var(--ink-3); }
+.v8-chip-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 10px; border-radius: 9px;
+  background: var(--surface-2); border: 0;
+  color: var(--ink-2); font-size: 11.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  transition: transform 140ms var(--emil-ease-out), background-color 140ms ease, color 140ms ease;
+}
+.v8-chip-btn:active { transform: scale(0.95); }
+.v8-chip-btn.accent {
+  background: var(--sig-green-soft); color: var(--sig-green-ink);
+}
+.v8-chip-btn.solid {
+  background: var(--sig-green); color: var(--on-accent);
+}
+.v8-chip-btn.danger:hover {
+  background: var(--sig-red-soft); color: var(--sig-red-ink);
+}
+.v8-icon-act {
+  width: 28px; height: 28px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--ink-3); flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; margin-right: -4px;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.v8-icon-act:hover { background: var(--well); color: var(--ink); }
+.v8-icon-act.danger:hover { background: var(--sig-red-soft); color: var(--sig-red-ink); }
+.v8-icon-act:active { transform: scale(0.92); }
+
+.v8-row-item.transferring {
+  position: relative; padding-bottom: 13px;
+  background: color-mix(in srgb, var(--sig-green) 5%, var(--surface));
+}
+.v8-row-prog {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 3px; background: color-mix(in srgb, var(--sig-green) 16%, transparent);
+  overflow: hidden;
+}
+.v8-row-prog-fill {
+  height: 100%; background: var(--sig-green);
+  transition: width 0.25s ease;
+}
+.v8-row-meta {
+  display: flex; align-items: center; gap: 5px; margin-top: 2px;
+  font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v8-src-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0;
+  background: var(--well); color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+.v8-src-ico.pc { color: var(--sig-blue-ink); background: var(--sig-blue-bg); border-color: transparent; }
+.v8-src-ico.app { color: var(--sig-green-ink); background: var(--sig-green-soft); border-color: transparent; }
+.v8-row-stat {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  color: var(--sig-green-ink); font-variant-numeric: tabular-nums;
+}
+.v8-row-pct {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  color: var(--sig-green-ink); font-variant-numeric: tabular-nums; flex-shrink: 0;
+}
+.v8-done-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
+  background: var(--sig-green-soft); color: var(--sig-green-ink);
+  font-size: 10px; font-weight: 600; line-height: 1.4;
+}
+
+.v8-slab-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px 9px 16px; border-top: 1px solid var(--border);
+}
+.v8-pin-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v8-pin-code {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.14em; color: var(--sig-green-ink);
+  background: var(--sig-green-soft); padding: 2px 7px; border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.v8-switch {
+  width: 34px; height: 19px; border-radius: 99px; border: 0; padding: 2px;
+  background: var(--border-strong); cursor: pointer; position: relative; flex-shrink: 0;
+  transition: background-color 180ms var(--emil-ease-out);
+}
+.v8-switch::after {
+  content: ""; display: block; width: 15px; height: 15px; border-radius: 50%;
+  background: #fff;
+  transition: transform 180ms var(--emil-ease-out);
+}
+.v8-switch.on { background: var(--sig-green); }
+.v8-switch.on::after { transform: translateX(15px); }
+
+/* Prominent Full-Width Power CTA (zero neon glow, solid color conviction) */
+.v8-relay-btn {
+  width: 100%; height: 50px; border-radius: 16px; border: 0;
+  font-size: 14.5px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform 140ms var(--emil-ease-out), background-color 180ms ease;
+}
+.v8-relay-btn:active { transform: scale(0.98); }
+.v8-relay-btn.start { background: var(--sig-green); color: var(--on-accent); }
+.v8-relay-btn.stop { background: var(--sig-red-soft); color: var(--sig-red-ink); }
+
+/* 3-Way Sliding Segmented Control (aligned to V6 .v5-seg) */
+.v8-seg {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--well); border-radius: 12px; padding: 3px;
+}
+.v8-seg-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px;
+  width: calc((100% - 6px) / 3); border-radius: 9px;
+  background: var(--surface-2);
+  transition: transform 200ms var(--emil-ease-out);
+  pointer-events: none;
+}
+.v8-seg-btn {
+  position: relative; z-index: 1; border: 0; background: transparent;
+  height: 32px; font-size: 12px; font-weight: 600; color: var(--ink-3);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  transition: color 150ms ease;
+}
+.v8-seg-btn.active { color: var(--ink); }
+.v8-seg-cnt { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.72; font-variant-numeric: tabular-nums; }
+
+/* Quiet Matte Surface Panels with Hairline Divider Rows (zero box-in-box clutter) */
+.v8-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.v8-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 14px 10px;
+}
+.v8-panel-title { font-size: 12.5px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.v8-panel-cnt { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.v8-link-row { display: flex; align-items: center; gap: 12px; font-size: 11.5px; font-weight: 600; }
+.v8-link { color: var(--ink-3); cursor: pointer; transition: color 140ms ease; }
+.v8-link.accent { color: var(--sig-green-ink); }
+.v8-head-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 26px; padding: 0 9px; border-radius: 99px;
+  border: 1px solid var(--border); background: var(--well); color: var(--ink-2);
+  font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.v8-head-btn:active { transform: scale(0.96); }
+.v8-head-btn.accent {
+  background: var(--sig-green-soft); border-color: transparent; color: var(--sig-green-ink);
+}
+.v8-head-btn.accent:hover { background: color-mix(in srgb, var(--sig-green) 18%, var(--surface)); }
+.v8-head-btn.danger:hover {
+  background: var(--sig-red-soft); border-color: transparent; color: var(--sig-red-ink);
+}
+.v8-row-item.tap-copy { cursor: pointer; }
+.v8-row-item.tap-copy:hover { background: var(--well); }
+
+.v8-row-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+.v8-ext {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  display: grid; place-items: center; font-family: var(--font-mono);
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em;
+  background: var(--surface-2); color: var(--ink-2);
+}
+.v8-ext.apk { background: var(--sig-green-soft); color: var(--sig-green-ink); }
+.v8-ext.cert { background: var(--sig-amber-soft); color: var(--sig-amber-ink); }
+.v8-ext.dev { background: var(--sig-blue-soft); color: var(--sig-blue-ink); }
+
+.v8-composer-wrap { padding: 0 12px 10px; }
+.v8-composer {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--well); border: 1px solid var(--border); border-radius: 10px;
+  padding: 4px 4px 4px 11px;
+}
+.v8-composer input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+  font-size: 12px; outline: none; font-family: inherit;
+}
+.v8-composer input::placeholder { color: var(--ink-3); }
+
+/* Large QR Sheet */
+.v8-qr-stage {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 16px 12px 18px; border-radius: 16px;
+  background: var(--well); border: 1px solid var(--border); margin-bottom: 12px;
+}
+.v8-qr-lg {
+  width: 168px; height: 168px; border-radius: 12px; background: #fff; padding: 12px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  margin-bottom: 12px;
+}
+.v8-qr-lg i { display: block; border-radius: 2px; background: #0b0f14; }
+.v8-qr-lg i.w { background: transparent; }
+
+/* V8 Modal / Sheet Primitives */
+.v8-sh-list {
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  overflow: hidden; margin-bottom: 12px;
+}
+.v8-sh-item {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border-top: 1px solid var(--border); cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.v8-sh-item:first-child { border-top: 0; }
+.v8-sh-item:hover { background: var(--well); }
+.v8-sh-item.active { background: color-mix(in srgb, var(--sig-green) 6%, var(--surface)); }
+.v8-sh-radio {
+  width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid var(--border-strong); display: grid; place-items: center;
+}
+.v8-sh-item.active .v8-sh-radio {
+  border-color: var(--sig-green); background: var(--sig-green); color: var(--on-accent);
+}
+.v8-sh-field {
+  width: 100%; height: 42px; padding: 0 12px; border-radius: 11px;
+  background: var(--well); border: 1px solid var(--border-strong); color: var(--ink);
+  font-family: var(--font-mono); font-size: 14px; font-weight: 600; outline: none;
+}
+.v8-sh-field:focus { border-color: var(--sig-green); }
+.v8-pin-field {
+  width: 100%; height: 50px; border-radius: 12px; text-align: center;
+  background: var(--well); border: 1.5px solid var(--border-strong); color: var(--ink);
+  font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: 0.36em;
+  padding-left: 0.36em; outline: none;
+}
+.v8-pin-field:focus { border-color: var(--sig-green); }
+.v8-sh-err { min-height: 18px; font-size: 11.5px; color: var(--sig-red-ink); margin: 6px 0 10px; text-align: center; }
+.v8-sh-peer-card {
+  display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+  border-radius: 14px; background: var(--well); border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.v8-auth-hero {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 18px 14px; border-radius: 16px; background: var(--well);
+  border: 1px solid var(--border); margin-bottom: 12px;
+}
+.v8-auth-ico {
+  width: 46px; height: 46px; border-radius: 14px; margin-bottom: 10px;
+  background: var(--sig-green-soft); color: var(--sig-green-ink);
+  display: grid; place-items: center;
+}
+.v8-modal-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.v8-modal-strip-lbl {
+  width: 100%; font-size: 11px; font-weight: 600; color: var(--ink-3); margin-bottom: 2px;
+}
+.v8-modal-pill {
+  height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--ink-2); font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.v8-modal-pill:hover { border-color: var(--sig-green); color: var(--sig-green-ink); background: var(--sig-green-soft); }
+
+/* ══ V9 · Frameless Dual-Layout LAN Transfer (Scheme A: Stream + AirDrop Rail | Scheme B: File-First) ══ */
+.v9-screen {
+  margin: -10px -12px 0; display: flex; flex-direction: column;
+  min-height: 100%;
+}
+.v9-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 16px 6px;
+}
+.v9-top-acts { display: flex; align-items: center; gap: 6px; }
+.v9-ico-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px;
+  border-radius: 99px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink-2); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.v9-ico-pill:active { transform: scale(0.95); }
+
+/* V9 Scheme A: Frameless Hero + AirDrop Horizontal Device Rail */
+.v9a-hero {
+  height: 128px; box-sizing: border-box;
+  padding: 12px 16px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.v9a-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3);
+}
+.v9a-dot.live {
+  background: var(--sig-green); box-shadow: 0 0 0 3px var(--sig-green-soft);
+}
+.v9a-addr {
+  font-family: var(--font-mono); font-size: 27px; font-weight: 700;
+  letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums;
+  line-height: 1.18; margin: 6px 0 2px; padding: 4px 12px; border-radius: 12px;
+  cursor: pointer; transition: background-color 140ms ease, transform 120ms ease;
+}
+.v9a-addr:active { transform: scale(0.98); }
+.v9a-addr .v8-port { color: var(--sig-green-ink); }
+.v9a-core-row {
+  position: relative; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.v9-pin-hang {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+  flex-shrink: 0;
+}
+.v9a-core-row .v9-pin-hang {
+  position: absolute; right: 0; top: 0; justify-content: flex-start;
+}
+.v9b-bar.live .v9-pin-hang {
+  align-self: flex-start; justify-content: flex-start;
+}
+.v9-pin-top {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; color: var(--ink-3);
+}
+.v9a-pwr-core {
+  width: 52px; height: 52px; padding: 0; border-radius: 18px; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--sig-green-soft); color: var(--sig-green-ink);
+  border: 1.5px solid color-mix(in srgb, var(--sig-green) 36%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--sig-green) 16%, transparent);
+  transition: transform 120ms ease;
+}
+.v9a-pwr-core:active { transform: scale(0.93); }
+.v9a-off-zone {
+  width: 100%; height: 100%; box-sizing: border-box; padding: 0 16px; border-radius: 18px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: color-mix(in srgb, var(--sig-green) 6%, var(--surface));
+  border: 1px dashed color-mix(in srgb, var(--sig-green) 38%, var(--border));
+  transition: background-color 150ms ease, border-color 150ms ease, transform 130ms ease;
+}
+.v9a-off-zone:active { transform: scale(0.985); }
+.v9a-off-core {
+  width: 52px; height: 52px; border-radius: 18px;
+  background: var(--sig-green); color: var(--on-accent);
+  display: grid; place-items: center;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--sig-green) 32%, transparent);
+}
+
+.v9a-peers-sec {
+  border-top: 1px solid var(--border); padding: 12px 0 12px;
+}
+.v9a-sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 10px;
+}
+.v9a-sec-title { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.v9a-peer-rail {
+  display: flex; align-items: flex-start; gap: 10px; overflow-x: auto;
+  padding: 0 16px; scrollbar-width: none;
+}
+.v9a-peer-rail::-webkit-scrollbar { display: none; }
+.v9a-peer-tile {
+  width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
+  text-align: center; cursor: pointer; position: relative;
+  transition: transform 130ms ease;
+}
+.v9a-peer-tile:active { transform: scale(0.95); }
+.v9a-avatar {
+  width: 48px; height: 48px; border-radius: 16px; position: relative;
+  background: var(--surface); border: 1.5px solid var(--border);
+  color: var(--ink-2); display: grid; place-items: center; margin-bottom: 6px;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+.v9a-peer-tile.connected .v9a-avatar {
+  border-color: var(--sig-green); background: var(--sig-green-soft); color: var(--sig-green-ink);
+}
+.v9a-peer-tile.inviting .v9a-avatar {
+  border-color: var(--sig-amber); background: var(--sig-amber-bg); color: var(--sig-amber-ink);
+}
+.v9a-avatar-x {
+  position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--bg); background: var(--surface-2); color: var(--ink-2);
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.v9a-avatar-x:hover { background: var(--sig-red); color: #fff; }
+.v9a-peer-name {
+  font-size: 11.5px; font-weight: 600; color: var(--ink); width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.v9a-peer-sub {
+  font-size: 10px; color: var(--ink-3); margin-top: 1px;
+}
+.v9a-peer-tile.connected .v9a-peer-sub { color: var(--sig-green-ink); font-weight: 600; }
+.v9a-peer-tile.inviting .v9a-peer-sub { color: var(--sig-amber-ink); font-weight: 600; }
+
+/* V9 Scheme B: File-First Compact Control Strip + Inline Device Chip Rail */
+.v9b-bar {
+  height: 70px; box-sizing: border-box;
+  margin: 4px 14px 0; padding: 10px 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.v9b-bar.live { border-color: color-mix(in srgb, var(--sig-green) 36%, var(--border)); }
+.v9b-bar.off {
+  cursor: pointer;
+  background: color-mix(in srgb, var(--sig-green) 7%, var(--surface));
+  border-color: color-mix(in srgb, var(--sig-green) 34%, var(--border));
+}
+.v9b-bar.off:active { transform: scale(0.985); }
+.v9b-pwr-btn {
+  width: 48px; height: 48px; border-radius: 14px; border: 0; flex-shrink: 0;
+  display: grid; place-items: center; cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.v9b-pwr-btn:active { transform: scale(0.93); }
+.v9b-pwr-btn.on {
+  background: var(--sig-green-soft); color: var(--sig-green-ink);
+  border: 1.5px solid color-mix(in srgb, var(--sig-green) 34%, transparent);
+}
+.v9b-pwr-btn.off { background: var(--sig-green); color: var(--on-accent); }
+.v9b-addr {
+  font-family: var(--font-mono); font-size: 16.5px; font-weight: 700;
+  letter-spacing: -0.025em; color: var(--ink); font-variant-numeric: tabular-nums;
+  cursor: pointer; line-height: 1.2;
+}
+.v9b-addr .v8-port { color: var(--sig-green-ink); }
+
+/* V9 Motion & Micro-Interactions */
+@keyframes v9Radar {
+  0% { transform: scale(1); opacity: 0.44; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
+@keyframes v9RadarCompact {
+  0% { transform: scale(1); opacity: 0.36; }
+  100% { transform: scale(1.34); opacity: 0; }
+}
+@keyframes v9IdleBreathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 6px 18px color-mix(in srgb, var(--sig-green) 30%, transparent); }
+  50% { transform: scale(1.045); box-shadow: 0 8px 24px color-mix(in srgb, var(--sig-green) 46%, transparent); }
+}
+@keyframes v9Sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  18% { opacity: 1; }
+  55% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+@keyframes v9PopIn {
+  0% { transform: scale(0.84); opacity: 0.25; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes v9RiseIn {
+  0% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes v9SoftFade {
+  0% { opacity: 0; transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes v9PinPop {
+  0% { transform: scale(0.82) translateY(-2px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes v9DotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--sig-green-soft); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--sig-green) 14%, transparent); }
+}
+@keyframes v9AmberWave {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sig-amber) 34%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--sig-amber) 0%, transparent); }
+}
+@keyframes v9ProgSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(240%); }
+}
+
+
+
+
+.v9a-off-zone {
+  position: relative; overflow: hidden;
+  animation: v9SoftFade 220ms ease both;
+}
+.v9a-off-zone::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 42%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sig-green) 11%, transparent), transparent);
+  pointer-events: none;
+  animation: v9Sheen 4.2s ease-in-out infinite;
+}
+.v9a-off-core { animation: v9IdleBreathe 2.5s ease-in-out infinite; }
+
+.v9b-bar.off {
+  position: relative; overflow: hidden;
+  animation: v9SoftFade 220ms ease both;
+}
+.v9b-bar.off::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 38%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sig-green) 10%, transparent), transparent);
+  pointer-events: none;
+  animation: v9Sheen 4.2s ease-in-out infinite;
+}
+
+.v9b-pwr-btn.off { animation: v9IdleBreathe 2.5s ease-in-out infinite; }
+
+.v9a-dot.live { animation: v9DotPulse 2.2s ease-in-out infinite; }
+.v9a-peer-tile.inviting .v9a-peer-ava { animation: v9AmberWave 1.6s ease-in-out infinite; }
+
+.v8-row-prog-fill { position: relative; overflow: hidden; }
+.v8-row-prog-fill::after {
+  content: ''; position: absolute; inset: 0; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.48), transparent);
+  animation: v9ProgSheen 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v9a-pwr-core, .v9a-pwr-core::before, .v9a-pwr-core::after,
+  .v9a-addr, .v9-pin-hang, .v9-pin-hang .v8-pin-code,
+  .v9-top-acts [data-open="transferQr"],
+  .v9a-off-zone, .v9a-off-zone::after, .v9a-off-core,
+  .v9b-bar.off, .v9b-bar.off::after, .v9b-pwr-btn.on, .v9b-pwr-btn.on::before,
+  .v9b-pwr-btn.off, .v9b-addr, .v9a-dot.live,
+  .v9a-peer-tile.inviting .v9a-peer-ava, .v8-row-prog-fill::after {
+    animation: none !important;
+  }
+}
+
+.v9b-pin-mini {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;
+  font-size: 11px; color: var(--ink-3);
+}
+.v9b-toggle.start { background: var(--sig-green); color: var(--on-accent); }
+.v9b-toggle.stop { background: var(--sig-red-soft); color: var(--sig-red-ink); }
+.v9b-chip-rail {
+  display: flex; align-items: center; gap: 7px; overflow-x: auto;
+  padding: 10px 14px 8px; scrollbar-width: none;
+}
+.v9b-chip-rail::-webkit-scrollbar { display: none; }
+.v9b-peer-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 30px; padding: 0 10px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 11.5px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.v9b-peer-chip.connected {
+  background: var(--sig-green-soft); border-color: color-mix(in srgb, var(--sig-green) 35%, transparent);
+  color: var(--sig-green-ink); padding-right: 6px;
+}
+.v9b-peer-chip.inviting {
+  background: var(--sig-amber-bg); border-color: transparent; color: var(--sig-amber-ink); padding-right: 6px;
+}
+.v9b-chip-x {
+  width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0;
+  background: color-mix(in srgb, var(--ink) 10%, transparent); color: inherit;
+  display: inline-grid; place-items: center; cursor: pointer;
+}
+.v9b-chip-x:hover { background: var(--sig-red); color: #fff; }
+
+/* V9 Shared Full-Bleed Underline Tabs & Edge-to-Edge File Stream */
+.v9-tabs {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.v9-tab-btn {
+  height: 40px; border: 0; background: transparent; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; color: var(--ink-3);
+  transition: color 150ms ease;
+}
+.v9-tab-btn.active { color: var(--ink); }
+.v9-tab-bar {
+  position: absolute; bottom: 0; left: 0; width: 33.3333%; height: 2px;
+  display: flex; justify-content: center; pointer-events: none;
+  transition: transform 200ms var(--emil-ease-out);
+}
+.v9-tab-bar::after {
+  content: ""; width: 42%; height: 100%; border-radius: 99px; background: var(--sig-green);
+}
+.v9-stream-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px 8px;
+}
+.v9-stream-list { display: flex; flex-direction: column; }
+.v9-stream-row {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 12px 14px 12px 16px; border-bottom: 1px solid var(--border);
+  transition: background-color 140ms ease;
+}
+.v9-stream-row.tap-copy { cursor: pointer; }
+.v9-stream-row.tap-copy:hover { background: var(--well); }
+.v9-stream-row.transferring {
+  padding-bottom: 14px;
+  background: color-mix(in srgb, var(--sig-green) 5%, transparent);
+}
+
+/* V8 Embedded Web UI Preview (Unified Centered H5 — Identical Precision Craft) */
+.v8w-root { max-width: 440px; margin: 0 auto; position: relative; }
+.v8w-pin-scrim {
+  position: absolute; inset: -10px; z-index: 20; border-radius: 16px;
+  background: rgba(11, 15, 20, 0.56); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.v8w-pin-modal {
+  width: 100%; max-width: 320px; border-radius: 18px; padding: 20px 18px 18px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24); text-align: center;
+}
+.v8w-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 2px 14px; margin-bottom: 2px;
+}
+.v8w-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v8w-mark {
+  width: 34px; height: 34px; border-radius: 10px; background: var(--surface);
+  border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0;
+}
+.v8w-title { font-size: 18px; font-weight: 600; letter-spacing: -0.025em; color: var(--ink); line-height: 1.2; }
+.v8w-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+.v8w-ws {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  font-size: 11.5px; font-weight: 600; color: var(--sig-green-ink);
+}
+.v8w-ws::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sig-green); box-shadow: 0 0 0 2.5px var(--sig-green-soft);
+}
+.v8w-stack { display: flex; flex-direction: column; gap: 12px; }
+.v8w-body-pad { padding: 0 14px 14px; }
+.v8w-file-head { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 10px; }
+.v8w-file-acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v8w-dropzone {
+  border: 1px dashed var(--border-strong); border-radius: 12px; padding: 20px 14px;
+  text-align: center; background: var(--well); cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.v8w-dz-ico {
+  width: 34px; height: 34px; margin: 0 auto 8px; border-radius: 9px;
+  background: var(--surface); color: var(--sig-green-ink);
+  display: grid; place-items: center;
+}
+.v8w-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%;
+  background: var(--well); border-radius: 10px; padding: 3px;
+}
+.v8w-seg-btn {
+  border: 0; background: transparent; padding: 6px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; color: var(--ink-3); cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.v8w-seg-btn.active { background: var(--surface-2); color: var(--ink); }
+.v8w-composer {
+  margin: 0 14px 12px; background: var(--well); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px 8px;
+}
+.v8w-composer textarea {
+  width: 100%; min-height: 56px; border: 0; background: transparent; color: var(--ink);
+  font-size: 12.5px; font-family: inherit; resize: none; outline: none; display: block;
+}
+.v8w-composer textarea::placeholder { color: var(--ink-3); }
+.v8w-composer-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border);
+}
+.v8-empty {
+  text-align: center; padding: 20px 14px; color: var(--ink-3); font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .v8-share-top:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .v8-chip-btn:hover { color: var(--ink); background: var(--border-strong); }
+  .v8-chip-btn.accent:hover { background: var(--sig-green-soft); opacity: 0.9; }
+  .v8-link:hover { color: var(--ink); }
+  .v8-row-item:hover { background: rgba(128, 128, 128, 0.04); }
+  .v8w-dropzone:hover { border-color: var(--sig-green); }
+}
+
+
+/* ── V9 Responsive Web UI (PC Workbench + H5 Mobile-First) ── */
+.v9w-shell {
+  position: relative; width: 100%; margin: 0 auto;
+  background: var(--surface); border-radius: 16px;
+  border: 1px solid var(--border); overflow: hidden;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+.v9w-shell.is-pc { max-width: 900px; }
+.v9w-shell.is-h5 { max-width: 375px; }
+
+.v9w-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.v9w-shell.is-h5 .v9w-header { padding: 12px 14px; }
+.v9w-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v9w-mark {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  background: var(--sig-green-soft); color: var(--sig-green-ink);
+  display: grid; place-items: center;
+}
+.v9w-title {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.025em;
+  color: var(--ink); line-height: 1.2;
+}
+.v9w-meta {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-3);
+  margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v9w-head-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.v9w-live {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--sig-green-ink);
+}
+.v9w-live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sig-green);
+  animation: v9DotPulse 2.2s ease-in-out infinite;
+}
+
+/* PC 2-Column Asymmetric Workbench */
+.v9w-pc-grid {
+  display: grid; grid-template-columns: 1.28fr 1fr; align-items: stretch;
+  min-height: 460px;
+}
+.v9w-pc-left {
+  display: flex; flex-direction: column; min-width: 0;
+  border-right: 1px solid var(--border);
+}
+.v9w-pc-right {
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--surface-2);
+}
+
+/* PC Generous Dropzone */
+.v9w-drop-wrap { padding: 16px 20px 12px; }
+.v9w-drop {
+  border: 1.5px dashed color-mix(in srgb, var(--sig-green) 36%, var(--border-strong));
+  border-radius: 14px; padding: 20px 18px;
+  background: color-mix(in srgb, var(--sig-green) 4%, var(--surface-2));
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  cursor: pointer;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms ease;
+}
+.v9w-drop:active { transform: scale(0.992); }
+.v9w-drop-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.v9w-drop-ico {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  background: var(--sig-green); color: var(--on-accent);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sig-green) 26%, transparent);
+}
+.v9w-drop-t { font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; }
+.v9w-drop-s { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.v9w-drop-btn {
+  height: 32px; padding: 0 14px; border-radius: 99px; border: 0; flex-shrink: 0;
+  background: var(--surface); color: var(--sig-green-ink);
+  border: 1px solid color-mix(in srgb, var(--sig-green) 32%, var(--border));
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.v9w-drop-btn:active { transform: scale(0.96); }
+
+/* H5 Compact Tap Upload Bar */
+.v9w-h5-up {
+  margin: 12px 14px 4px; padding: 11px 14px; border-radius: 14px; cursor: pointer;
+  background: color-mix(in srgb, var(--sig-green) 6%, var(--surface));
+  border: 1px dashed color-mix(in srgb, var(--sig-green) 38%, var(--border));
+  display: flex; align-items: center; gap: 11px;
+  transition: transform 130ms ease, background-color 150ms ease;
+}
+.v9w-h5-up:active { transform: scale(0.985); }
+.v9w-h5-up-ico {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: var(--sig-green); color: var(--on-accent);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sig-green) 26%, transparent);
+}
+
+/* Frameless Underline Tabs for Web */
+.v9w-tabs {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 20px; border-bottom: 1px solid var(--border);
+}
+.v9w-shell.is-h5 .v9w-tabs { padding: 0 14px; }
+.v9w-tab-group { display: flex; align-items: center; gap: 18px; }
+.v9w-tab {
+  position: relative; border: 0; background: transparent; padding: 11px 2px;
+  font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer;
+  transition: color 150ms ease;
+}
+.v9w-tab.active { color: var(--ink); }
+.v9w-tab.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  border-radius: 2px; background: var(--sig-green);
+}
+
+/* Sub-toolbar inside file tab */
+.v9w-subbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.v9w-shell.is-h5 .v9w-subbar { padding: 8px 14px; }
+.v9w-auto-lbl {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+}
+
+/* Full-bleed File Stream Rows */
+.v9w-list { display: flex; flex-direction: column; flex: 1; }
+.v9w-row {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  transition: background-color 140ms ease;
+}
+.v9w-shell.is-h5 .v9w-row { padding: 11px 14px; }
+.v9w-row:last-child { border-bottom: 0; }
+.v9w-row.transferring {
+  padding-bottom: 15px;
+  background: color-mix(in srgb, var(--sig-green) 4%, transparent);
+}
+.v9w-row-name {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.v9w-row-prog {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: color-mix(in srgb, var(--sig-green) 14%, transparent);
+  overflow: hidden;
+}
+
+/* Clipboard / Text Column & Panel */
+.v9w-clip-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 13px 18px 10px;
+}
+.v9w-clip-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+.v9w-clip-hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.v9w-compose {
+  margin: 0 18px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px 8px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.v9w-shell.is-h5 .v9w-compose { margin: 12px 14px 10px; background: var(--surface-2); }
+.v9w-compose:focus-within {
+  border-color: var(--sig-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig-green) 12%, transparent);
+}
+.v9w-compose textarea {
+  width: 100%; min-height: 62px; border: 0; background: transparent;
+  color: var(--ink); font-size: 12.5px; font-family: inherit;
+  line-height: 1.5; resize: none; outline: none; display: block;
+}
+.v9w-compose textarea::placeholder { color: var(--ink-3); }
+.v9w-compose-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border);
+}
+.v9w-send-btn {
+  height: 30px; padding: 0 14px; border-radius: 99px; border: 0; cursor: pointer;
+  background: var(--sig-green); color: var(--on-accent);
+  font-size: 12px; font-weight: 600;
+  transition: opacity 140ms ease, transform 120ms ease;
+}
+.v9w-send-btn:active { transform: scale(0.96); }
+
+.v9w-msg-list {
+  display: flex; flex-direction: column; flex: 1;
+  border-top: 1px solid var(--border);
+}
+.v9w-msg-row {
+  padding: 11px 18px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background-color 140ms ease;
+}
+.v9w-shell.is-h5 .v9w-msg-row { padding: 11px 14px; }
+.v9w-msg-row:last-child { border-bottom: 0; }
+.v9w-msg-row:active { background: var(--well); }
+.v9w-msg-sender {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 600; color: var(--ink-3); margin-bottom: 3px;
+}
+.v9w-msg-body {
+  font-size: 12.5px; color: var(--ink); word-break: break-word; line-height: 1.48;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v9w-drop:hover {
+    border-color: var(--sig-green);
+    background: color-mix(in srgb, var(--sig-green) 8%, var(--surface-2));
+  }
+  .v9w-drop-btn:hover { background: var(--sig-green-soft); }
+  .v9w-row:hover, .v9w-msg-row:hover { background: color-mix(in srgb, var(--ink) 2.5%, transparent); }
+}
+
 </style>
 </head>
-<body>
+<body data-accent="emerald">
 
 <header class="studio-bar">
   <div class="st-brand">
@@ -2100,18 +3188,16 @@ ul { padding: 0; list-style: none; }
     </div>
     <div>
       <h1>抓包助手 · 原创 UI 设计稿</h1>
-      <p>精密仪表盘 · V1–V6 演进对比</p>
+      <p>精密仪表盘 · V6 抓包定稿 / V7 局域网快传 / V8 快传精修</p>
     </div>
   </div>
 
   <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
     <div class="ver-switch" role="group" aria-label="设计稿版本对比">
-      <button class="ver-btn" data-ver="v1" type="button">V1</button>
-      <button class="ver-btn" data-ver="v2" type="button">V2</button>
-      <button class="ver-btn" data-ver="v3" type="button">V3</button>
-      <button class="ver-btn" data-ver="v4" type="button">V4 · 现版</button>
-      <button class="ver-btn" data-ver="v5" type="button">V5 · 多动效</button>
-      <button class="ver-btn active" data-ver="v6" type="button">V6 · 定稿</button>
+      <button class="ver-btn" data-ver="v6" type="button">V6 · 抓包定稿</button>
+      <button class="ver-btn" data-ver="v7" type="button">V7 · 局域网快传</button>
+      <button class="ver-btn" data-ver="v8" type="button">V8 · 卡片精修</button>
+      <button class="ver-btn active" data-ver="v9" type="button">V9 · 无框双方案</button>
     </div>
     <nav class="st-tabs" role="tablist" aria-label="设计视图切换">
       <button class="st-tab active" data-view="proto" role="tab" aria-selected="true">交互原型</button>
@@ -2134,10 +3220,7 @@ ul { padding: 0; list-style: none; }
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16M4 4h16M8 4v16M16 4v16"/></svg>
       <span id="devTxt">开发标注</span>
     </button>
-    <button class="st-btn" id="themeBtn" type="button">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <span id="themeTxt">深色仪表盘</span>
-    </button>
+
   </div>
 </header>
 
@@ -2152,10 +3235,14 @@ ul { padding: 0; list-style: none; }
           <button class="v5-studio-anim-pill active" data-hero-anim="gate" type="button">B · 抓包分拣闸机</button>
           <button class="v5-studio-anim-pill" data-hero-anim="scope" type="button">C · 双通道示波器</button>
         </div>
+        <div class="v5-studio-anim-bar" id="v9LayoutBar" role="group" aria-label="V9 布局方案对比">
+          <button class="v5-studio-anim-pill active" data-v9-layout="stream" type="button">方案 A · 无框流式 + 横向设备</button>
+          <button class="v5-studio-anim-pill" data-v9-layout="filefirst" type="button">方案 B · 文件优先控制台</button>
+        </div>
 
       <div class="phone-frame">
         <div class="phone-notch" aria-hidden="true"></div>
-        <div class="phone-viewport device-theme" id="mainDevice" data-theme="dark">
+        <div class="phone-viewport device-theme" id="mainDevice" data-theme="light">
           <div class="sys-bar">
             <span>20:31</span>
             <div class="sys-right">
@@ -2183,6 +3270,10 @@ ul { padding: 0; list-style: none; }
             <button class="dock-btn" data-tab="toolkit" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z"/><path d="M9 12l2 2 4-4"/></svg>
               <span>证书工具</span>
+            </button>
+            <button class="dock-btn" data-tab="transfer" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              <span>快传</span>
             </button>
           </nav>
 
@@ -2231,6 +3322,20 @@ ul { padding: 0; list-style: none; }
         </div>
       </aside>
     </div>
+
+    <!-- V7 Embedded Web UI (assets/transfer/index.html) Preview -->
+    <div class="v7-web-showcase" id="v7WebShowcase">
+      <div class="v7-web-chrome">
+        <div class="v7-web-dots"><span></span><span></span><span></span></div>
+        <div class="v7-web-url">http://172.24.84.20:18080/ · 网页端 (index.html)</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="v7-pill-btn" id="webModePcBtn" type="button" onclick="app.webPreviewMode='pc';renderV7WebPreview()">PC 桌面端</button>
+          <button class="v7-pill-btn" id="webModeMobBtn" type="button" onclick="app.webPreviewMode='mobile';renderV7WebPreview()">手机浏览器</button>
+          <span style="font-size:11px;color:var(--sig-green-ink);font-weight:700;margin-left:6px;">● WS 实时已连接</span>
+        </div>
+      </div>
+      <div class="v7-web-body device-theme v5-aa v5-craft" data-theme="light" id="v7WebInner"></div>
+    </div>
   </section>
 
   <!-- ══ VIEW 2: Floating Puck HUD & Quick Settings Tile ══ -->
@@ -2242,7 +3347,7 @@ ul { padding: 0; list-style: none; }
           <span style="color:var(--st-muted);">点击展开 · 拖到底部关闭</span>
         </div>
         <div class="sim-bezel">
-          <div class="sim-view device-theme" id="hudSim" data-theme="dark">
+          <div class="sim-view device-theme" id="hudSim" data-theme="light">
             <div class="mock-target">
               <div class="mock-target-bar">
                 <span>目标 App（正在抓包）</span>
@@ -2419,7 +3524,7 @@ ul { padding: 0; list-style: none; }
 
 <script>
 const app = {
-  theme: 'dark',
+  theme: 'light',
   view: 'proto',
   tab: 'tunnel',
   running: true,
@@ -2437,7 +3542,37 @@ const app = {
   certInstalled: false,
   certTab: 'preset',
   certPresetIdx: 0,
-  version: 'v6',
+  version: 'v9',
+  v9Layout: 'stream',
+  tab: 'transfer',
+  webPreviewMode: 'pc',
+  transfer: {
+    running: true,
+    pinEnabled: true,
+    pin: '4829',
+    ip: '172.24.84.20',
+    port: 18080,
+    showP2p: false,
+    nic: 'wlan0',
+    subTab: 'received',
+    webFileTab: 'shared',
+    webPinLocked: false,
+    peers: [
+      { id: 'peer1', name: 'Pixel 8 Pro', addr: '172.24.84.31:18080', status: 'connected' },
+      { id: 'peer2', name: 'OnePlus 12', addr: '172.24.84.61:18080', status: 'idle' },
+      { id: 'peer3', name: 'Xiaomi 14', addr: '172.24.84.88:18080', status: 'idle' }
+    ],
+    files: [
+      { id: 'f0', name: 'test-build.apk', size: '48.6 MB', from: '电脑浏览器', received: true, dlCount: 0, progress: 68, speed: '48.2 MB/s', eta: '8s' },
+      { id: 'f1', name: 'charles-proxy-ssl-proxying-cert.pem', size: '1.8 KB', from: '电脑浏览器', received: true, dlCount: 1 },
+      { id: 'f2', name: 'vpn-helper-1.0.5-release.apk', size: '24.3 MB', from: '本机', received: false, dlCount: 0, progress: 68, speed: '22.4 MB/s', eta: '3s' },
+      { id: 'f3', name: 'charles-ssl-settings.xml', size: '12.4 KB', from: '本机', received: false, dlCount: 1 }
+    ],
+    msgs: [
+      { sender: '电脑浏览器', text: 'http://172.24.84.20:8888' },
+      { sender: 'Xiaomi 2211133C', text: '测试包已上传，请查收' }
+    ]
+  },
   liveSim: false,
   codeFmt: 'v5kt',
   appSearch: '',
@@ -2589,7 +3724,7 @@ function htmlTunnel(verOverride) {
     `;
   }
 
-  if (ver === 'v5' || ver === 'v6') {
+  if (ver === 'v5' || ver === 'v6' || ver === 'v7' || ver === 'v8' || ver === 'v9') {
     const failCnt = app.logs.filter(l => l.state === 'fail').length;
     const playSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
     const stopSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
@@ -2826,7 +3961,7 @@ function htmlTunnel(verOverride) {
 
 function htmlRoutes(verOverride) {
   const ver = verOverride || app.version;
-  if (ver === 'v5' || ver === 'v6') {
+  if (ver === 'v5' || ver === 'v6' || ver === 'v7' || ver === 'v8' || ver === 'v9') {
     const selectedApps = app.apps.filter(a => a.on && !a.self);
     const closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     return `
@@ -2952,7 +4087,7 @@ function htmlRoutes(verOverride) {
               </div>
             `).join('') : '<div style="font-size:11.5px;color:var(--ink-3);padding:4px 0;">暂未勾选任何应用，点击下方按钮从列表选择</div>'}
           </div>
-          <button class="s-btn primary" type="button" data-open="apps" style="width:100%;height:36px;font-size:12px;">+ 添加 / 管理抓包应用${(ver === 'v5' || ver === 'v6') ? '（支持搜索）' : ''}</button>
+          <button class="s-btn primary" type="button" data-open="apps" style="width:100%;height:36px;font-size:12px;">+ 添加 / 管理抓包应用${(ver === 'v5' || ver === 'v6' || ver === 'v7' || ver === 'v8' || ver === 'v9') ? '（支持搜索）' : ''}</button>
         `}
       </div>
 
@@ -3356,8 +4491,259 @@ function openSheet(type, extra) {
     `;
     body.querySelector('#jsCopy').onclick = () => { try { navigator.clipboard.writeText(jsonStr); } catch (e) {} toast('JSON 配置已复制'); };
     body.querySelector('#jsImp').onclick = () => { try { JSON.parse(body.querySelector('#jsArea').value); closeSheet(); toast('JSON 导入成功'); } catch (e) { toast('JSON 语法错误'); } };
+  } else if (type === 'transferQr') {
+    const tr = app.transfer;
+    const url = `http://${tr.ip}:${tr.port}`;
+    const qrPattern = [
+      1,1,1,0,1,1,1,
+      1,0,1,0,1,0,1,
+      1,1,1,0,1,1,1,
+      0,0,0,1,0,0,0,
+      1,1,0,1,1,0,1,
+      1,0,1,0,0,1,0,
+      1,1,1,0,1,0,1
+    ];
+    title.textContent = '扫码访问局域网快传';
+    body.innerHTML = `
+      <div class="v8-qr-stage">
+        <div class="v8-qr-lg" aria-hidden="true">${qrPattern.map(b => `<i class="${b ? '' : 'w'}"></i>`).join('')}</div>
+        <div style="font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;">${url}</div>
+        <div style="font-size:12px;color:var(--ink-3);">同一 Wi-Fi / 热点下使用浏览器或相机扫码即可互传</div>
+        ${tr.pinEnabled ? `<div style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);">访问 PIN 码 <span class="v8-pin-code">${tr.pin}</span></div>` : ''}
+      </div>
+      <button class="s-btn green" id="qrCopyBtn" type="button" style="width:100%;height:40px;">复制访问地址</button>
+    `;
+    body.querySelector('#qrCopyBtn').onclick = () => { closeSheet(); toast(`已复制 ${url}`); };
+  } else if (type === 'transferShare') {
+    title.textContent = '分享文件';
+    body.innerHTML = `
+      <div class="v8-sh-list">
+        <div class="v8-sh-item" id="shLocalBtn">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--ink);">加入局域网共享列表</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">选择本机文件，供同网段 PC / 手机浏览器直接高速下载</div>
+          </div>
+          ${SVG.chev}
+        </div>
+        <div class="v8-sh-item" id="shSysBtn">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--ink);">调用系统快速分享</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">拉起 Android Quick Share / 厂商互传发送给附近手机</div>
+          </div>
+          ${SVG.chev}
+        </div>
+      </div>
+    `;
+    body.querySelector('#shLocalBtn').onclick = () => {
+      app.transfer.files.unshift({ id: 'f' + Date.now(), name: 'capture-session-log.har', size: '4.6 MB', from: '本机', received: false, dlCount: 0 });
+      app.transfer.subTab = 'shared';
+      closeSheet();
+      renderAll();
+      toast('已添加 capture-session-log.har 到「我共享」');
+    };
+    body.querySelector('#shSysBtn').onclick = () => { closeSheet(); toast('已拉起系统快速分享 (Quick Share)'); };
+  } else if (type === 'transferNic') {
+    const tr = app.transfer;
+    const nics = [
+      { id: 'wlan0', name: 'Wi-Fi 局域网', ip: '172.24.84.20', hint: '推荐 · 同路由器互传速度最快' },
+      { id: 'ap0', name: '个人便携热点', ip: '192.168.43.1', hint: '适合无路由器环境，对方连本机热点访问' },
+      { id: 'rndis0', name: 'USB 网络共享', ip: '192.168.42.129', hint: '数据线直连电脑浏览器，极低延迟' }
+    ];
+    const chkSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    title.textContent = '切换绑定网卡与 IP';
+    body.innerHTML = `
+      <div style="font-size:12px;color:var(--ink-3);margin-bottom:10px;">选择对外展示与扫码的局域网地址，端口固定为 <span style="font-family:var(--font-mono);color:var(--ink-2);">:${tr.port}</span></div>
+      <div class="v8-sh-list">
+        ${nics.map(n => `
+          <div class="v8-sh-item ${tr.nic === n.id ? 'active' : ''}" data-pick-nic="${n.id}" data-pick-ip="${n.ip}">
+            <div class="v8-sh-radio">${tr.nic === n.id ? chkSvg : ''}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-family:var(--font-mono);font-size:13.5px;font-weight:700;color:var(--ink);">${n.ip}</span>
+                <span class="v8-nic-tag">${n.id}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">${n.name} · ${n.hint}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    body.querySelectorAll('[data-pick-nic]').forEach(row => {
+      row.onclick = () => {
+        tr.nic = row.dataset.pickNic;
+        tr.ip = row.dataset.pickIp;
+        closeSheet();
+        renderAll();
+        toast(`已切换网卡至 ${tr.nic} (${tr.ip})`);
+      };
+    });
+  } else if (type === 'transferManual') {
+    const scanSvg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>';
+    title.textContent = '扫描连接设备';
+    body.innerHTML = `
+      <div class="v8-auth-hero" id="v8ScanBox" style="padding:16px 14px;cursor:pointer;">
+        <div class="v8-auth-ico" style="width:44px;height:44px;margin-bottom:8px;">${scanSvg}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--ink);">扫描对方快传二维码</div>
+        <div style="font-size:11.5px;color:var(--ink-3);margin-top:3px;">对准另一台手机的二维码自动识别地址并连接</div>
+        <button class="s-btn green" id="v8ScanBtn" type="button" style="height:36px;padding:0 18px;margin-top:12px;">打开相机扫码</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin:2px 0 10px;">
+        <span style="flex:1;height:1px;background:var(--border);"></span>
+        <span style="font-size:11px;color:var(--ink-3);">或手动输入 IP:Port</span>
+        <span style="flex:1;height:1px;background:var(--border);"></span>
+      </div>
+      <input class="v8-sh-field" id="v8ManualInput" type="text" value="172.24.84.31:18080" placeholder="例如 192.168.1.105:18080">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 12px;">
+        <span style="font-size:11px;color:var(--ink-3);line-height:24px;">最近：</span>
+        <button class="v8-chip-btn" type="button" data-fill-ip="172.24.84.31:18080" style="height:24px;font-family:var(--font-mono);font-size:11px;">172.24.84.31:18080</button>
+        <button class="v8-chip-btn" type="button" data-fill-ip="192.168.43.102:18080" style="height:24px;font-family:var(--font-mono);font-size:11px;">192.168.43.102:18080</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="s-btn" id="v8ManCancel" type="button" style="height:40px;">取消</button>
+        <button class="s-btn green" id="v8ManGo" type="button" style="height:40px;">发起连接</button>
+      </div>
+    `;
+    const inp = body.querySelector('#v8ManualInput');
+    const doScan = () => {
+      openSheet('transferPeerPin');
+      toast('已识别 Pixel 8 Pro (172.24.84.31:18080)，请输入 PIN 码');
+    };
+    body.querySelector('#v8ScanBox').onclick = doScan;
+    body.querySelector('#v8ScanBtn').onclick = (e) => { e.stopPropagation(); doScan(); };
+    body.querySelectorAll('[data-fill-ip]').forEach(b => b.onclick = () => { inp.value = b.dataset.fillIp; inp.focus(); });
+    body.querySelector('#v8ManCancel').onclick = closeSheet;
+    body.querySelector('#v8ManGo').onclick = () => {
+      const v = inp.value.trim();
+      if (!v) { toast('请输入有效的 IP:Port'); return; }
+      openSheet('transferPeerPin');
+      toast(`已连接 ${v}，对方开启了 PIN 保护`);
+    };
+  } else if (type === 'transferPeerActions') {
+    const phoneSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+    title.textContent = '设备互传';
+    body.innerHTML = `
+      <div class="v8-sh-peer-card">
+        <div class="v8-ext dev" style="width:36px;height:36px;">${phoneSvg}</div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:13.5px;font-weight:700;color:var(--ink);">Pixel 8 Pro</div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);margin-top:2px;">172.24.84.31:18080 · 局域网直连</div>
+        </div>
+        <span class="v8-online-dot">在线</span>
+      </div>
+      <div class="v8-sh-list">
+        <div class="v8-sh-item" id="peerSendFile">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--ink);">发送本机文件</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">选择文件通过局域网并行分片高速推送到对方</div>
+          </div>
+          ${SVG.chev}
+        </div>
+        <div class="v8-sh-item" id="peerRemoteFiles">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--ink);">查看对方共享文件</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">浏览 Pixel 8 Pro 已共享的文件并直接拉取到本机</div>
+          </div>
+          ${SVG.chev}
+        </div>
+        <div class="v8-sh-item" id="peerPinCheck">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--ink);">输入 / 更新对方 PIN 码</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px;">当对方开启访问保护时进行 4 位 PIN 鉴权</div>
+          </div>
+          ${SVG.chev}
+        </div>
+      </div>
+      <div class="v8-composer" style="margin-bottom:4px;">
+        <input id="peerQuickTxt" type="text" placeholder="直接发送一条文本到 Pixel 8 Pro…">
+        <button class="v8-chip-btn solid" id="peerQuickSend" style="padding:0 12px;" type="button">发送</button>
+      </div>
+    `;
+    body.querySelector('#peerSendFile').onclick = () => { closeSheet(); toast('已选择文件并开始高速推送至 Pixel 8 Pro'); };
+    body.querySelector('#peerRemoteFiles').onclick = () => openSheet('transferRemoteFiles');
+    body.querySelector('#peerPinCheck').onclick = () => openSheet('transferPeerPin');
+    body.querySelector('#peerQuickSend').onclick = () => {
+      const v = body.querySelector('#peerQuickTxt').value.trim();
+      if (!v) { toast('请输入文本内容'); return; }
+      app.transfer.msgs.unshift({ sender: 'Xiaomi 2211133C → Pixel 8 Pro', text: v });
+      closeSheet(); renderAll(); toast('已发送文本到 Pixel 8 Pro');
+    };
+  } else if (type === 'transferRemoteFiles') {
+    const remotes = [
+      { name: 'device-logcat-1230.txt', size: '312 KB' },
+      { name: 'charles-root-ca.pem', size: '2.1 KB' },
+      { name: 'staging-debug.apk', size: '36.4 MB' }
+    ];
+    title.textContent = 'Pixel 8 Pro 共享的文件';
+    body.innerHTML = `
+      <div style="font-size:12px;color:var(--ink-3);margin-bottom:10px;">来自 <span style="font-family:var(--font-mono);color:var(--ink-2);">172.24.84.31:18080</span> · 拉取后保存至「已接收」</div>
+      <div class="v8-sh-list">
+        ${remotes.map((f, idx) => {
+          const ex = v8ExtInfo(f.name);
+          return `
+            <div class="v8-sh-item" style="cursor:default;">
+              <div class="v8-ext ${ex.cls}">${ex.label}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                <div style="font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;margin-top:2px;">${f.size}</div>
+              </div>
+              <button class="v8-chip-btn accent" type="button" data-pull-idx="${idx}">拉取</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="s-btn" id="remBackBtn" type="button" style="height:40px;">返回操作</button>
+        <button class="s-btn green" id="remPullAll" type="button" style="height:40px;">全部拉取</button>
+      </div>
+    `;
+    body.querySelectorAll('[data-pull-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const f = remotes[+btn.dataset.pullIdx];
+        app.transfer.files.unshift({ id: 'rf' + Date.now(), name: f.name, size: f.size, from: 'Pixel 8 Pro', received: true, dlCount: 0 });
+        app.transfer.subTab = 'received';
+        closeSheet(); renderAll(); toast(`已拉取 ${f.name} 到「已接收」`);
+      };
+    });
+    body.querySelector('#remBackBtn').onclick = () => openSheet('transferPeerActions');
+    body.querySelector('#remPullAll').onclick = () => { closeSheet(); toast('开始批量拉取 3 个文件到本机'); };
+  } else if (type === 'transferPeerPin') {
+    title.textContent = '输入对方访问 PIN 码';
+    body.innerHTML = `
+      <div style="font-size:12px;color:var(--ink-3);text-align:center;margin-bottom:12px;">Pixel 8 Pro 开启了快传保护，请对照对方卡片输入 4 位 PIN 码</div>
+      <input class="v8-pin-field" id="v8PeerPinIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••" value="4829">
+      <div class="v8-sh-err" id="v8PeerPinErr"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="s-btn" id="v8PinCancel" type="button" style="height:40px;">取消</button>
+        <button class="s-btn green" id="v8PinSubmit" type="button" style="height:40px;">验证并连接</button>
+      </div>
+    `;
+    const pinIn = body.querySelector('#v8PeerPinIn');
+    const pinErr = body.querySelector('#v8PeerPinErr');
+    body.querySelector('#v8PinCancel').onclick = closeSheet;
+    body.querySelector('#v8PinSubmit').onclick = () => {
+      const v = pinIn.value.trim();
+      if (v.length < 4) { pinErr.textContent = '请输入 4 位数字 PIN 码'; pinIn.focus(); return; }
+      closeSheet(); toast('PIN 验证通过，已建立安全直连');
+    };
+  } else if (type === 'transferIncomingAuth') {
+    const shieldSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>';
+    title.textContent = '收到直连请求';
+    body.innerHTML = `
+      <div class="v8-auth-hero">
+        <div class="v8-auth-ico">${shieldSvg}</div>
+        <div style="font-size:15px;font-weight:700;color:var(--ink);">OnePlus 12</div>
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--ink-3);margin-top:3px;">172.24.84.61 · 局域网 App ↔ App</div>
+        <div style="font-size:12px;color:var(--ink-2);margin-top:10px;line-height:1.5;">对方请求与本机建立快传通道。允许后，对方可下载你「我共享」中的文件并向本机发送文件或文本。</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="s-btn danger" id="v8AuthDeny" type="button" style="height:42px;">拒绝</button>
+        <button class="s-btn green" id="v8AuthAllow" type="button" style="height:42px;">允许连接</button>
+      </div>
+    `;
+    body.querySelector('#v8AuthDeny').onclick = () => { closeSheet(); toast('已拒绝 OnePlus 12 的连接请求'); };
+    body.querySelector('#v8AuthAllow').onclick = () => { closeSheet(); toast('已授权 OnePlus 12 建立局域网直连'); };
   } else if (type === 'toolsDrawer') {
-    if (app.version === 'v4' || app.version === 'v5' || app.version === 'v6') {
+    if (app.version === 'v4' || app.version === 'v5' || app.version === 'v6' || app.version === 'v7' || app.version === 'v8' || app.version === 'v9') {
       title.textContent = '工具与设置';
       body.innerHTML = `
         <div class="module-card" style="margin-bottom:10px;">
@@ -3383,10 +4769,6 @@ function openSheet(type, extra) {
             <div class="row-main"><div class="row-h">防漏抓 (屏蔽 UDP 443)</div><div class="row-p">禁用 HTTP/3 QUIC，强制降级回 TCP 抓包</div></div>
             <button class="sw ${app.blockQuic ? 'on' : ''}" type="button"></button>
           </div>
-          <div class="row-item" id="tdDarkSw">
-            <div class="row-main"><div class="row-h">深色主题</div><div class="row-p">切换暗色 / 浅色界面风格</div></div>
-            <button class="sw ${app.theme === 'dark' ? 'on' : ''}" type="button"></button>
-          </div>
         </div>
 
         <div class="module-card" style="margin-bottom:10px;">
@@ -3409,11 +4791,6 @@ function openSheet(type, extra) {
       body.querySelector('#tdOverlaySw').onclick = () => { app.overlayOn = !app.overlayOn; openSheet('toolsDrawer'); renderAll(); };
       body.querySelector('#tdSniSw').onclick = () => { app.sni = !app.sni; openSheet('toolsDrawer'); renderAll(); };
       body.querySelector('#tdQuicSw').onclick = () => { app.blockQuic = !app.blockQuic; openSheet('toolsDrawer'); renderAll(); };
-      body.querySelector('#tdDarkSw').onclick = () => {
-        app.theme = app.theme === 'dark' ? 'light' : 'dark';
-        document.getElementById('themeTxt').textContent = app.theme === 'dark' ? '深色仪表盘' : '浅色制图板';
-        openSheet('toolsDrawer'); renderAll();
-      };
       body.querySelector('#tdJsonExp').onclick = () => { toast('配置 JSON 已复制到剪贴板'); };
       body.querySelector('#tdJsonImp').onclick = () => openSheet('json');
       body.querySelector('#tdDiagBtn').onclick = () => openSheet('diagLog');
@@ -3539,30 +4916,1084 @@ const NOTES = {
   }
 };
 
+function htmlTransfer() {
+  const tr = app.transfer;
+  const qrPattern = [
+    1,1,1,0,1,1,1,
+    1,0,1,0,1,0,1,
+    1,1,1,0,1,1,1,
+    0,0,0,1,0,0,0,
+    1,1,0,1,1,0,1,
+    1,0,1,0,0,1,0,
+    1,1,1,0,1,0,1
+  ];
+  const qrHtml = `<div class="v7-qr">${qrPattern.map(b => `<i class="${b ? '' : 'w'}"></i>`).join('')}</div>`;
+  const url = `http://${tr.ip}:${tr.port}`;
+  return `
+    <div class="v7-card">
+      <div class="v7-row">
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--ink);">局域网高速快传</div>
+          <div style="font-size:11px;color:${tr.running ? 'var(--sig-green-ink)' : 'var(--ink-3)'};margin-top:2px;">
+            ${tr.running ? `服务运行中 · ${tr.ip}:${tr.port} · 在线网页 1` : '支持 PC 网页 / iOS Safari / Android 互传'}
+          </div>
+        </div>
+        <button class="v7-pill-btn ${tr.running ? 'danger' : 'primary'}" type="button" data-tr-toggle>${tr.running ? '停止服务' : '开启快传'}</button>
+      </div>
+      ${tr.running ? `
+        <div style="height:1px;background:var(--line);margin:10px 0;"></div>
+        <div class="v7-row" style="align-items:center;justify-content:flex-start;gap:12px;">
+          ${qrHtml}
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:11px;color:var(--ink-3);">浏览器 / 相机扫码访问</div>
+            <div style="font-size:12px;font-family:ui-monospace,monospace;font-weight:700;color:var(--sig-blue);margin:3px 0 6px;word-break:break-all;">${url}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="v7-pill-btn" type="button" onclick="toast('已复制 ${url}')">复制地址</button>
+              <button class="v7-pill-btn" type="button" onclick="toast('切换网卡 IP：wlan0 / ap0')">切换网卡IP</button>
+            </div>
+          </div>
+        </div>
+        <div class="v7-row" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);">
+          <span style="font-size:12px;color:${tr.pinEnabled ? 'var(--sig-green-ink)' : 'var(--ink-2)'};">${tr.pinEnabled ? `连接 PIN 码：${tr.pin}` : '连接 PIN 码保护（防同网段误连）'}</span>
+          <button class="v7-pill-btn ${tr.pinEnabled ? 'primary' : ''}" type="button" data-tr-pin>${tr.pinEnabled ? '已开启' : '开启'}</button>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="v7-card">
+      <div class="v7-row">
+        <strong style="font-size:13px;color:var(--ink);">附近设备 (App ↔ App)</strong>
+        <div style="display:flex;gap:8px;font-size:11px;">
+          <span style="color:var(--sig-blue);cursor:pointer;" onclick="toast('输入 IP:Port 手动连接')">+ 手动连接</span>
+          <span style="color:var(--sig-green-ink);cursor:pointer;" data-tr-p2p>${tr.showP2p ? '收起直连' : '无网直连'}</span>
+        </div>
+      </div>
+      <div class="v7-item">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink);">Pixel 8 Pro</div>
+          <div style="font-size:11px;color:var(--ink-3);">172.24.84.31:18080 · 局域网</div>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:var(--sig-green-ink);background:var(--sig-green-bg);padding:4px 8px;border-radius:7px;">互传</span>
+      </div>
+      ${tr.showP2p ? `
+        <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--well);border:1px solid var(--line-strong);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;color:var(--ink-2);">Wi-Fi Direct：就绪</span>
+          <button class="v7-pill-btn primary" type="button" onclick="toast('正在扫描 Wi-Fi Direct 设备…')">扫描设备</button>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="v7-card">
+      <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;">快速发送</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="v7-pill-btn primary" style="padding:10px;" type="button" onclick="toast('选择文件添加到共享列表')">选择文件共享</button>
+        <button class="v7-pill-btn" style="padding:10px;" type="button" onclick="toast('拉起系统快速分享 (Quick Share)')">系统快速分享</button>
+      </div>
+    </div>
+
+    <div class="v7-card">
+      <div class="v7-row" style="margin-bottom:6px;"><strong style="font-size:13px;color:var(--ink);">传输进度</strong><span style="font-size:11px;color:var(--sig-green-ink);">双向实时</span></div>
+      <div class="v7-item" style="flex-direction:column;align-items:stretch;">
+        <div class="v7-row" style="font-size:11.5px;"><strong style="color:var(--ink);">发送：vpn-helper-1.0.5-release.apk</strong><span style="color:var(--sig-green-ink);">68% · 22.4 MB/s · 剩余 15s</span></div>
+        <div style="height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px;"><div style="width:68%;height:100%;background:var(--sig-green);"></div></div>
+      </div>
+    </div>
+
+    <div class="v7-card">
+      <div class="v7-row">
+        <strong style="font-size:13px;color:var(--ink);">共享与已接收文件 (${tr.files.length})</strong>
+        <span style="font-size:11px;color:var(--ink-3);cursor:pointer;">清空</span>
+      </div>
+      ${tr.files.map(f => `
+        <div class="v7-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+            <div style="font-size:10.5px;color:${f.dlCount > 0 ? 'var(--sig-green-ink)' : 'var(--ink-3)'};">${f.size} · ${f.received ? '已接收' : '共享中'} · 来自 ${f.from}${f.dlCount > 0 ? ` · 已下载(${f.dlCount})` : ''}</div>
+          </div>
+          <span style="font-size:11px;color:var(--sig-blue);">分享</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="v7-card">
+      <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px;">文本 / 剪贴板互传</div>
+      <div class="v7-row">
+        <div style="flex:1;padding:7px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line-strong);font-size:11.5px;color:var(--ink-3);">输入要发送的文本或链接...</div>
+        <button class="v7-pill-btn primary" type="button" onclick="toast('已广播文本到所有已连设备')">发送</button>
+      </div>
+      ${tr.msgs.map(m => `
+        <div class="v7-item" style="flex-direction:column;align-items:flex-start;gap:2px;">
+          <span style="font-size:10px;color:var(--ink-3);">${m.sender} · 点击复制</span>
+          <span style="font-size:12px;color:var(--ink);">${m.text}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+
+function v8ExtInfo(name) {
+  const ext = (name.includes('.') ? name.split('.').pop() : '').toUpperCase().slice(0, 4) || 'FILE';
+  if (ext === 'APK' || ext === 'XAPK') return { label: ext, cls: 'apk' };
+  if (['PEM', 'CER', 'CRT', 'P12'].includes(ext)) return { label: ext, cls: 'cert' };
+  return { label: ext, cls: '' };
+}
+
+function v8SrcIcon(from) {
+  const s = String(from || '');
+  const isPc = /电脑|浏览器|PC|Mac|Windows|Safari|Chrome/i.test(s);
+  const svg = isPc
+    ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  const tip = isPc ? (s || 'PC / 浏览器') : (s || 'App');
+  return `<span class="v8-src-ico ${isPc ? 'pc' : 'app'}" title="${tip}" aria-label="${tip}">${svg}</span>`;
+}
+
+function htmlTransferV8() {
+  const tr = app.transfer;
+  const run = tr.running;
+  const url = `http://${tr.ip}:${tr.port}`;
+  const receivedFiles = tr.files.filter(f => f.received);
+  const sharedFiles = tr.files.filter(f => !f.received);
+  const tabs = ['received', 'shared', 'text'];
+  const curSub = tabs.includes(tr.subTab) ? tr.subTab : 'received';
+  const tabIdx = Math.max(0, tabs.indexOf(curSub));
+
+  const playSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const stopSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  const qrBtnSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>';
+  const shareSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+  const phoneSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  const chevSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  let subBody = '';
+  if (curSub === 'shared') {
+    subBody = `
+      <div class="v8-panel">
+        <div class="v8-panel-head">
+          <span class="v8-panel-title">我共享的文件</span>
+          <button class="v8-head-btn accent" type="button" data-open="transferShare"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>分享文件</span></button>
+        </div>
+        ${sharedFiles.length ? sharedFiles.map(f => {
+          const ex = v8ExtInfo(f.name);
+          const active = run && typeof f.progress === 'number' && f.progress < 100;
+          return `
+            <div class="v8-row-item${active ? ' transferring' : ''}">
+              <div class="v8-ext ${ex.cls}">${ex.label}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                ${active ? `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span class="v8-row-stat">${f.progress}% · ${f.speed}${f.eta ? ` · ${f.eta}` : ''}</span>
+                  </div>
+                  <div class="v8-row-prog"><div class="v8-row-prog-fill" style="width:${f.progress}%;"></div></div>
+                ` : `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span>${f.size}${f.dlCount > 0 ? ` · <span style="color:var(--sig-green-ink);font-weight:600;">已下载 ${f.dlCount} 次</span>` : ' · 供下载'}</span>
+                  </div>
+                `}
+              </div>
+              <button class="v8-icon-act" type="button" data-v8-rm-file="${f.id}" title="移除共享" aria-label="移除共享"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+          `;
+        }).join('') : '<div class="v8-empty">暂未共享本机文件，点击上方「分享文件」添加</div>'}
+      </div>`;
+  } else if (curSub === 'text') {
+    subBody = `
+      <div class="v8-panel">
+        <div class="v8-panel-head">
+          <span class="v8-panel-title">实时文本与剪贴板</span>
+          <span style="font-size:11px;color:var(--ink-3);">双向同步</span>
+        </div>
+        <div class="v8-composer-wrap">
+          <div class="v8-composer">
+            <input id="v8PhoneMsgIn" type="text" placeholder="输入文本或代理地址…">
+            <button class="v8-chip-btn solid" style="padding:0 12px;" type="button" data-v8-send-phone>发送</button>
+          </div>
+        </div>
+        ${tr.msgs.map(m => `
+          <div class="v8-row-item tap-copy" style="flex-direction:column;align-items:stretch;gap:4px;" onclick="toast('已复制到剪贴板')" title="点击复制">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-3);">${m.sender}</div>
+            <div style="font-size:12.5px;color:var(--ink);word-break:break-word;line-height:1.45;">${m.text}</div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else {
+    subBody = `
+      <div class="v8-panel">
+        <div class="v8-panel-head">
+          <span class="v8-panel-title">接收列表</span>
+          <button class="v8-head-btn danger" type="button" onclick="toast('已清空接收记录')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>清空</span></button>
+        </div>
+        ${receivedFiles.length ? receivedFiles.map(f => {
+          const ex = v8ExtInfo(f.name);
+          const active = run && typeof f.progress === 'number' && f.progress < 100;
+          return `
+            <div class="v8-row-item tap-copy${active ? ' transferring' : ''}" onclick="toast('${active ? `正在接收 ${f.name} (${f.progress}%)` : `打开 ${f.name}`}')" title="${active ? '传输中' : '点击打开文件'}">
+              <div class="v8-ext ${ex.cls}">${ex.label}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                ${active ? `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span class="v8-row-stat">${f.progress}% · ${f.speed}${f.eta ? ` · ${f.eta}` : ''}</span>
+                  </div>
+                  <div class="v8-row-prog"><div class="v8-row-prog-fill" style="width:${f.progress}%;"></div></div>
+                ` : `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span>${f.size}</span>
+                    <span class="v8-done-tag"><svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>已接收</span>
+                  </div>
+                `}
+              </div>
+              <button class="v8-icon-act danger" type="button" data-v8-del-recv="${f.id}" title="删除文件" aria-label="删除文件"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+            </div>
+          `;
+        }).join('') : '<div class="v8-empty">暂未收到其他设备发来的文件</div>'}
+      </div>`;
+  }
+
+  return `
+    <div class="v8-screen">
+      <div class="v8-topbar">
+        <div class="v8-title-wrap">
+          <h2 class="v8-title">局域网快传</h2>
+        </div>
+        <button class="v8-share-top" type="button" data-open="transferManual"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg><span>扫码</span></button>
+      </div>
+
+      <div class="v8-slab ${run ? 'live' : ''}">
+        <div class="v8-ep-head">
+          <div class="v8-ep-top" style="justify-content:center;margin-bottom:2px;">
+            <div class="v8-nic-label"><span>局域网服务</span></div>
+          </div>
+          <div class="v8-addr-row">
+            <div class="v8-addr-big ${run ? '' : 'idle'}" onclick="toast('已复制 ${url}')" title="点击复制完整地址">${tr.ip}<span class="v8-port">:${tr.port}</span></div>
+          </div>
+        </div>
+
+        <div class="v8-slab-foot">
+          <div class="v8-pin-info">
+            <span style="font-size:12px;font-weight:500;color:var(--ink-2);">PIN 保护</span>
+            ${tr.pinEnabled ? `<span class="v8-pin-code">${tr.pin}</span>` : '<span style="font-size:11px;color:var(--ink-3);">关闭</span>'}
+            <button class="v8-switch ${tr.pinEnabled ? 'on' : ''}" type="button" data-tr-pin aria-label="切换访问 PIN 码保护"></button>
+          </div>
+          <button class="v8-chip-btn" type="button" data-open="transferQr">${qrBtnSvg}<span>二维码</span></button>
+        </div>
+      </div>
+
+      <button class="v8-relay-btn ${run ? 'stop' : 'start'}" type="button" data-tr-toggle>
+        ${run ? stopSvg : playSvg}<span>${run ? '停止局域网快传' : '开启局域网快传'}</span>
+      </button>
+
+      <div class="v8-panel">
+        <div class="v8-panel-head">
+          <span class="v8-panel-title">附近设备</span>
+          <div class="v8-link-row">
+            <span class="v8-link accent" onclick="toast('正在刷新附近设备…')">刷新</span>
+          </div>
+        </div>
+        ${(tr.peers || []).map(p => {
+          const isConn = p.status === 'connected';
+          const isInv = p.status === 'inviting';
+          return `
+            <div class="v8-row-item${!isConn && !isInv ? ' tap-copy' : ''}" ${!isConn && !isInv ? `data-v8-peer-invite="${p.id}" title="点击发出连接邀请"` : ''}>
+              <div class="v8-ext dev">${phoneSvg}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
+                  ${isConn ? '<span class="v8-done-tag">已连接</span>' : isInv ? '<span style="font-size:10.5px;font-weight:600;color:var(--sig-amber-ink);">邀请中…</span>' : ''}
+                </div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);margin-top:2px;">${p.addr}</div>
+              </div>
+              ${(isConn || isInv) ? `<button class="v8-chip-btn danger" type="button" data-v8-peer-cancel="${p.id}">取消</button>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="v8-seg" role="tablist" aria-label="快传内容分类">
+        <div class="v8-seg-thumb" style="transform:translateX(${tabIdx * 100}%);"></div>
+        <button class="v8-seg-btn ${curSub === 'received' ? 'active' : ''}" type="button" data-v8-sub="received">接收</button>
+        <button class="v8-seg-btn ${curSub === 'shared' ? 'active' : ''}" type="button" data-v8-sub="shared">我共享</button>
+        <button class="v8-seg-btn ${curSub === 'text' ? 'active' : ''}" type="button" data-v8-sub="text">文本</button>
+      </div>
+
+      ${subBody}
+    </div>
+  `;
+}
+
+function htmlTransferV9() {
+  const tr = app.transfer;
+  const run = tr.running;
+  const url = `http://${tr.ip}:${tr.port}`;
+  const isB = app.v9Layout === 'filefirst';
+  const receivedFiles = tr.files.filter(f => f.received);
+  const sharedFiles = tr.files.filter(f => !f.received);
+  const tabs = ['received', 'shared', 'text'];
+  const curSub = tabs.includes(tr.subTab) ? tr.subTab : 'received';
+  const tabIdx = Math.max(0, tabs.indexOf(curSub));
+
+  const playSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const stopSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  const qrBtnSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>';
+  const scanSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>';
+  const phoneSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  const xSvg = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const trashSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+  const rmSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const chkSvg = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  let streamBody = '';
+  if (curSub === 'shared') {
+    streamBody = `
+      <div class="v9-stream-head">
+        <span class="v9a-sec-title">我共享的文件</span>
+        <button class="v8-head-btn accent" type="button" data-open="transferShare"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>分享文件</span></button>
+      </div>
+      <div class="v9-stream-list">
+        ${sharedFiles.length ? sharedFiles.map(f => {
+          const ex = v8ExtInfo(f.name);
+          const active = run && typeof f.progress === 'number' && f.progress < 100;
+          return `
+            <div class="v9-stream-row${active ? ' transferring' : ''}">
+              <div class="v8-ext ${ex.cls}">${ex.label}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                ${active ? `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span class="v8-row-stat">${f.progress}% · ${f.speed}${f.eta ? ` · ${f.eta}` : ''}</span>
+                  </div>
+                  <div class="v8-row-prog"><div class="v8-row-prog-fill" style="width:${f.progress}%;"></div></div>
+                ` : `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span>${f.size}${f.dlCount > 0 ? ` · <span style="color:var(--sig-green-ink);font-weight:600;">已下载 ${f.dlCount} 次</span>` : ' · 供下载'}</span>
+                  </div>
+                `}
+              </div>
+              <button class="v8-icon-act" type="button" data-v8-rm-file="${f.id}" title="移除共享" aria-label="移除共享">${rmSvg}</button>
+            </div>
+          `;
+        }).join('') : '<div class="v8-empty">暂未共享本机文件，点击上方「分享文件」添加</div>'}
+      </div>`;
+  } else if (curSub === 'text') {
+    streamBody = `
+      <div class="v9-stream-head">
+        <span class="v9a-sec-title">实时文本与剪贴板</span>
+        <span style="font-size:11px;color:var(--ink-3);">点击条目复制</span>
+      </div>
+      <div style="padding:0 16px 12px;">
+        <div class="v8-composer">
+          <input id="v8PhoneMsgIn" type="text" placeholder="输入文本或代理地址…">
+          <button class="v8-chip-btn solid" style="padding:0 12px;" type="button" data-v8-send-phone>发送</button>
+        </div>
+      </div>
+      <div class="v9-stream-list">
+        ${tr.msgs.map(m => `
+          <div class="v9-stream-row tap-copy" style="flex-direction:column;align-items:stretch;gap:4px;" onclick="toast('已复制到剪贴板')" title="点击复制">
+            <div style="font-size:11px;font-weight:600;color:var(--ink-3);">${m.sender}</div>
+            <div style="font-size:13px;color:var(--ink);word-break:break-word;line-height:1.45;">${m.text}</div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else {
+    streamBody = `
+      <div class="v9-stream-head">
+        <span class="v9a-sec-title">接收列表</span>
+        <button class="v8-head-btn danger" type="button" onclick="toast('已清空接收记录')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>清空</span></button>
+      </div>
+      <div class="v9-stream-list">
+        ${receivedFiles.length ? receivedFiles.map(f => {
+          const ex = v8ExtInfo(f.name);
+          const active = run && typeof f.progress === 'number' && f.progress < 100;
+          return `
+            <div class="v9-stream-row tap-copy${active ? ' transferring' : ''}" onclick="toast('${active ? `正在接收 ${f.name} (${f.progress}%)` : `打开 ${f.name}`}')" title="${active ? '传输中' : '点击打开文件'}">
+              <div class="v8-ext ${ex.cls}">${ex.label}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                ${active ? `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span class="v8-row-stat">${f.progress}% · ${f.speed}${f.eta ? ` · ${f.eta}` : ''}</span>
+                  </div>
+                  <div class="v8-row-prog"><div class="v8-row-prog-fill" style="width:${f.progress}%;"></div></div>
+                ` : `
+                  <div class="v8-row-meta">
+                    ${v8SrcIcon(f.from)}
+                    <span>${f.size}</span>
+                    <span class="v8-done-tag">${chkSvg}已接收</span>
+                  </div>
+                `}
+              </div>
+              <button class="v8-icon-act danger" type="button" data-v8-del-recv="${f.id}" title="删除文件" aria-label="删除文件">${trashSvg}</button>
+            </div>
+          `;
+        }).join('') : '<div class="v8-empty">暂未收到其他设备发来的文件</div>'}
+      </div>`;
+  }
+
+  const pwrSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>';
+  const topSection = isB ? `
+      <div class="v9-topbar">
+        <h2 class="v8-title">局域网快传</h2>
+        <div class="v9-top-acts">
+          ${run ? `<button class="v9-ico-pill" type="button" data-open="transferQr">${qrBtnSvg}<span>二维码</span></button>` : ''}
+          <button class="v9-ico-pill" type="button" data-open="transferManual">${scanSvg}<span>扫码</span></button>
+        </div>
+      </div>
+      ${run ? `
+        <div class="v9b-bar live">
+          <button class="v9b-pwr-btn on" type="button" data-tr-toggle aria-label="关闭局域网快传">${pwrSvg}</button>
+          <div class="v9b-addr" style="min-width:0;flex:1;" onclick="toast('已复制 ${url}')" title="点击复制完整地址">${tr.ip}<span class="v8-port">:${tr.port}</span></div>
+          <div class="v9-pin-hang">
+            <div class="v9-pin-top">
+              <span>PIN</span>
+              <button class="v8-switch ${tr.pinEnabled ? 'on' : ''}" style="transform:scale(0.84);transform-origin:right center;" type="button" data-tr-pin aria-label="切换访问 PIN 码保护"></button>
+            </div>
+            <span class="v8-pin-code" style="font-size:11px;padding:1px 6px;${tr.pinEnabled ? '' : 'visibility:hidden;'}">${tr.pin}</span>
+          </div>
+        </div>
+      ` : `
+        <div class="v9b-bar off" data-tr-toggle role="button" tabindex="0" aria-label="开启快传">
+          <div class="v9b-pwr-btn off">${pwrSvg}</div>
+          <div style="min-width:0;flex:1;font-size:14px;font-weight:700;color:var(--ink);">开启快传</div>
+        </div>
+      `}
+      <div class="v9b-chip-rail">
+        <span style="font-size:11px;font-weight:600;color:var(--ink-3);flex-shrink:0;">附近</span>
+        ${(tr.peers || []).map(p => {
+          const isConn = p.status === 'connected';
+          const isInv = p.status === 'inviting';
+          return `
+            <div class="v9b-peer-chip ${isConn ? 'connected' : isInv ? 'inviting' : ''}" ${!isConn && !isInv ? `data-v8-peer-invite="${p.id}" title="点击发出连接邀请"` : ''}>
+              <span class="v9a-dot ${isConn ? 'live' : ''}" style="${isInv ? 'background:var(--sig-amber);' : ''}"></span>
+              <span>${p.name}${isInv ? ' · 邀请中' : ''}</span>
+              ${(isConn || isInv) ? `<button class="v9b-chip-x" type="button" data-v8-peer-cancel="${p.id}" title="取消连接" aria-label="取消连接">${xSvg}</button>` : ''}
+            </div>
+          `;
+        }).join('')}
+        <button class="v9b-peer-chip" style="color:var(--sig-green-ink);border-style:dashed;" type="button" onclick="toast('正在刷新附近设备…')">刷新</button>
+      </div>
+  ` : `
+      <div class="v9-topbar">
+        <h2 class="v8-title">局域网快传</h2>
+        <div class="v9-top-acts">
+          ${run ? `<button class="v9-ico-pill" type="button" data-open="transferQr">${qrBtnSvg}<span>二维码</span></button>` : ''}
+          <button class="v9-ico-pill" type="button" data-open="transferManual">${scanSvg}<span>扫码</span></button>
+        </div>
+      </div>
+      <div class="v9a-hero">
+        ${run ? `
+          <div class="v9a-core-row">
+            <button class="v9a-pwr-core" type="button" data-tr-toggle aria-label="关闭局域网快传">${pwrSvg}</button>
+            <div class="v9-pin-hang">
+              <div class="v9-pin-top">
+                <span>PIN</span>
+                <button class="v8-switch ${tr.pinEnabled ? 'on' : ''}" style="transform:scale(0.84);transform-origin:right center;" type="button" data-tr-pin aria-label="切换访问 PIN 码保护"></button>
+              </div>
+              <span class="v8-pin-code" style="font-size:11px;padding:1px 6px;${tr.pinEnabled ? '' : 'visibility:hidden;'}">${tr.pin}</span>
+            </div>
+          </div>
+          <div class="v9a-addr" onclick="toast('已复制 ${url}')" title="点击复制完整地址">${tr.ip}<span class="v8-port">:${tr.port}</span></div>
+        ` : `
+          <div class="v9a-off-zone" data-tr-toggle role="button" tabindex="0" aria-label="开启快传">
+            <div class="v9a-off-core">${pwrSvg}</div>
+            <div style="font-size:14px;font-weight:700;color:var(--ink);">开启快传</div>
+          </div>
+        `}
+      </div>
+      <div class="v9a-peers-sec">
+        <div class="v9a-sec-head">
+          <span class="v9a-sec-title">附近设备</span>
+          <span class="v8-link accent" style="font-size:11.5px;font-weight:600;" onclick="toast('正在刷新附近设备…')">刷新</span>
+        </div>
+        <div class="v9a-peer-rail">
+          ${(tr.peers || []).map(p => {
+            const isConn = p.status === 'connected';
+            const isInv = p.status === 'inviting';
+            return `
+              <div class="v9a-peer-tile ${isConn ? 'connected' : isInv ? 'inviting' : ''}" ${!isConn && !isInv ? `data-v8-peer-invite="${p.id}" title="点击发出连接邀请"` : ''}>
+                <div class="v9a-avatar">
+                  ${phoneSvg}
+                  ${(isConn || isInv) ? `<button class="v9a-avatar-x" type="button" data-v8-peer-cancel="${p.id}" title="取消连接" aria-label="取消连接">${xSvg}</button>` : ''}
+                </div>
+                <div class="v9a-peer-name">${p.name}</div>
+                <div class="v9a-peer-sub">${isConn ? '已连接' : isInv ? '邀请中…' : '点击连接'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+  `;
+
+  return `
+    <div class="v9-screen">
+      ${topSection}
+      <div class="v9-tabs" role="tablist" aria-label="快传内容分类">
+        <button class="v9-tab-btn ${curSub === 'received' ? 'active' : ''}" type="button" data-v8-sub="received">接收</button>
+        <button class="v9-tab-btn ${curSub === 'shared' ? 'active' : ''}" type="button" data-v8-sub="shared">我共享</button>
+        <button class="v9-tab-btn ${curSub === 'text' ? 'active' : ''}" type="button" data-v8-sub="text">文本</button>
+        <div class="v9-tab-bar" style="transform:translateX(${tabIdx * 100}%);"></div>
+      </div>
+      ${streamBody}
+    </div>
+  `;
+}
+
+function renderV8WebPreview(inner) {
+  const tr = app.transfer;
+  const sharedFiles = tr.files.filter(f => !f.received);
+  const sentFiles = tr.files.filter(f => f.received);
+  const wTab = tr.webFileTab || 'shared';
+  const waveSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--sig-green)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2 12 6.5 12 9.5 5 14.5 19 17.5 12 22 12"/></svg>';
+  const upSvg = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const activeList = wTab === 'shared' ? sharedFiles : sentFiles;
+
+  inner.innerHTML = `
+    <div class="v8w-root">
+      <div class="v8w-header">
+        <div class="v8w-brand">
+          <div class="v8w-mark">${waveSvg}</div>
+          <div>
+            <div class="v8w-title">局域网快传</div>
+            <div class="v8w-sub">Xiaomi 2211133C · ${tr.ip}:${tr.port}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button class="v8-chip-btn" style="height:24px;padding:0 8px;font-size:10.5px;" type="button" data-v8w-pin-toggle>${tr.webPinLocked ? '关闭 PIN 遮罩' : 'PIN 弹窗'}</button>
+          <span class="v8w-ws">实时已连接</span>
+        </div>
+      </div>
+      <div class="v8w-stack">
+        <div class="v8-panel">
+          <div class="v8-panel-head">
+            <span class="v8-panel-title">发送文件到手机</span>
+            <span style="font-size:11px;color:var(--ink-3);">12 MB 并行分片</span>
+          </div>
+          <div class="v8w-body-pad">
+            <div class="v8w-dropzone" onclick="toast('打开系统文件选择器（支持多选）')">
+              <div class="v8w-dz-ico">${upSvg}</div>
+              <div style="font-size:13px;font-weight:600;color:var(--ink);">选择或拖放文件到手机</div>
+              <div style="font-size:11.5px;color:var(--ink-3);margin-top:4px;">支持多选 · 证书 / APK / 大文件直传</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v8-panel">
+          <div class="v8w-file-head">
+            <div class="v8w-seg" role="tablist">
+              <button class="v8w-seg-btn ${wTab === 'shared' ? 'active' : ''}" type="button" data-v8w-tab="shared">手机共享</button>
+              <button class="v8w-seg-btn ${wTab === 'sent' ? 'active' : ''}" type="button" data-v8w-tab="sent">已发至手机</button>
+            </div>
+            ${wTab === 'shared' ? `
+              <div class="v8w-file-acts">
+                <span style="font-size:11.5px;color:var(--sig-green-ink);font-weight:600;">☑ 自动接收新文件</span>
+                <button class="v8-chip-btn" type="button" onclick="toast('触发 /api/download-zip 流式打包下载')">打包下载</button>
+              </div>
+            ` : '<div style="font-size:11.5px;color:var(--ink-3);">由浏览器上传到手机的文件</div>'}
+          </div>
+          ${activeList.length ? activeList.map(f => {
+            const ex = v8ExtInfo(f.name);
+            const active = tr.running && typeof f.progress === 'number' && f.progress < 100;
+            return `
+              <div class="v8-row-item${active ? ' transferring' : ''}">
+                <div class="v8-ext ${ex.cls}">${ex.label}</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</div>
+                  ${active ? `
+                    <div class="v8-row-meta">
+                      ${v8SrcIcon(f.from)}
+                      <span class="v8-row-stat">${f.speed}${f.eta ? ` · ${f.eta}` : ''}</span>
+                      <span>· ${f.size}</span>
+                    </div>
+                    <div class="v8-row-prog"><div class="v8-row-prog-fill" style="width:${f.progress}%;"></div></div>
+                  ` : `
+                    <div class="v8-row-meta">
+                      ${v8SrcIcon(f.from)}
+                      <span>${f.size}${wTab === 'shared' && f.dlCount > 0 ? ` · <span style="color:var(--sig-green-ink);font-weight:600;">已下载 ${f.dlCount} 次</span>` : ` · ${f.from}`}</span>
+                    </div>
+                  `}
+                </div>
+                ${active ? `<span class="v8-row-pct">${f.progress}%</span>` : (wTab === 'shared' ? `<button class="v8-chip-btn" type="button" data-v8-dl="${f.id}">${f.dlCount > 0 ? '再次下载' : '下载'}</button>` : '<span style="font-size:11.5px;font-weight:600;color:var(--sig-green-ink);">已送达</span>')}
+              </div>
+            `;
+          }).join('') : `<div class="v8-empty">${wTab === 'shared' ? '手机端暂未共享文件' : '暂未上传文件到手机'}</div>`}
+        </div>
+
+        <div class="v8-panel">
+          <div class="v8-panel-head">
+            <span class="v8-panel-title">实时文本与剪贴板</span>
+            <span style="font-size:11px;color:var(--ink-3);">双向同步</span>
+          </div>
+          <div class="v8w-composer">
+            <textarea id="v8WebMsgIn" placeholder="粘贴链接、代理地址或抓包配置…"></textarea>
+            <div class="v8w-composer-foot">
+              <span style="font-size:11px;color:var(--ink-3);">实时推送到手机剪贴板</span>
+              <button class="v8-chip-btn solid" style="padding:0 14px;" type="button" data-v8-send-web>发送</button>
+            </div>
+          </div>
+          ${tr.msgs.map(m => `
+            <div class="v8-row-item tap-copy" style="flex-direction:column;align-items:stretch;gap:4px;" onclick="toast('已复制到剪贴板')" title="点击复制">
+              <div style="font-size:11px;font-weight:600;color:var(--ink-3);">${m.sender}</div>
+              <div style="font-size:12.5px;color:var(--ink);word-break:break-word;line-height:1.45;">${m.text}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      ${tr.webPinLocked ? `
+        <div class="v8w-pin-scrim" role="dialog" aria-modal="true" aria-label="网页端 PIN 码验证">
+          <div class="v8w-pin-modal">
+            <div class="v8-auth-ico" style="margin:0 auto 10px;width:40px;height:40px;border-radius:12px;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--ink);">输入连接 PIN 码</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin:4px 0 14px;">请对照手机端快传卡片输入 4 位数字（当前 ${tr.pin}）</div>
+            <input class="v8-pin-field" id="v8wPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" value="${tr.pin}">
+            <div class="v8-sh-err" id="v8wPinErr"></div>
+            <button class="s-btn green" id="v8wPinOk" type="button" style="width:100%;height:40px;">验证并进入</button>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+  const pinToggle = inner.querySelector('[data-v8w-pin-toggle]');
+  if (pinToggle) pinToggle.onclick = () => { app.transfer.webPinLocked = !app.transfer.webPinLocked; renderV7WebPreview(); };
+  const wPinOk = inner.querySelector('#v8wPinOk');
+  if (wPinOk) {
+    const wPinIn = inner.querySelector('#v8wPinInput');
+    const wPinErr = inner.querySelector('#v8wPinErr');
+    const doVerify = () => {
+      const v = (wPinIn.value || '').trim();
+      if (v !== app.transfer.pin) { wPinErr.textContent = 'PIN 码不正确，请对照手机端重新输入'; wPinIn.focus(); return; }
+      app.transfer.webPinLocked = false; renderV7WebPreview(); toast('网页端 PIN 验证通过');
+    };
+    wPinOk.onclick = doVerify;
+    if (wPinIn) wPinIn.onkeydown = e => { if (e.key === 'Enter') doVerify(); };
+  }
+  inner.querySelectorAll('[data-v8w-tab]').forEach(btn => {
+    btn.onclick = () => { app.transfer.webFileTab = btn.dataset.v8wTab; renderV7WebPreview(); };
+  });
+  inner.querySelectorAll('[data-v8-dl]').forEach(btn => {
+    btn.onclick = () => {
+      const f = app.transfer.files.find(x => x.id === btn.dataset.v8Dl);
+      if (f) { f.dlCount = (f.dlCount || 0) + 1; renderAll(); toast(`开始下载 ${f.name}`); }
+    };
+  });
+  const sendWebBtn = inner.querySelector('[data-v8-send-web]');
+  const webTa = inner.querySelector('#v8WebMsgIn');
+  if (sendWebBtn && webTa) {
+    const doSend = () => {
+      const v = webTa.value.trim();
+      if (!v) { toast('请输入要发送的文本'); return; }
+      app.transfer.msgs.unshift({ sender: '网页端', text: v });
+      renderAll();
+      toast('已通过 WebSocket 实时推送到手机');
+    };
+    sendWebBtn.onclick = doSend;
+    webTa.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doSend(); } };
+  }
+}
+
+function renderV9WebPreview(inner) {
+  const tr = app.transfer;
+  const isMob = app.webPreviewMode === 'mobile';
+  const sharedFiles = tr.files.filter(f => !f.received);
+  const sentFiles = tr.files.filter(f => f.received);
+  const wTab = tr.webFileTab || 'shared';
+  const effectiveTab = (!isMob && wTab === 'text') ? 'shared' : wTab;
+  const activeList = effectiveTab === 'shared' ? sharedFiles : sentFiles;
+
+  const waveSvg = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2 12 6.5 12 9.5 5 14.5 19 17.5 12 22 12"/></svg>';
+  const upSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+  const chkSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const dlSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  const plusSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+  const renderFileRows = (list, tabKey) => list.length ? `
+    <div class="v9w-list">
+      ${list.map(f => {
+        const ex = v8ExtInfo(f.name);
+        const active = tr.running && typeof f.progress === 'number' && f.progress < 100;
+        return `
+          <div class="v9w-row${active ? ' transferring' : ''}">
+            <div class="v8-ext ${ex.cls}">${ex.label}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="v9w-row-name">${f.name}</div>
+              ${active ? `
+                <div class="v8-row-meta">
+                  ${v8SrcIcon(f.from)}
+                  <span class="v8-row-stat">${f.progress}% · ${f.speed}${f.eta ? ` · ${f.eta}` : ''}</span>
+                </div>
+              ` : `
+                <div class="v8-row-meta">
+                  ${v8SrcIcon(f.from)}
+                  <span>${f.size}</span>
+                  ${tabKey === 'shared' && f.dlCount > 0 ? `<span class="v8-done-tag">${chkSvg}已下载 ${f.dlCount} 次</span>` : ''}
+                  ${tabKey === 'sent' ? `<span class="v8-done-tag">${chkSvg}已送达</span>` : ''}
+                </div>
+              `}
+            </div>
+            ${!active && tabKey === 'shared' ? `<button class="v8-chip-btn" style="height:28px;padding:0 10px;" type="button" data-v9w-dl="${f.id}">${dlSvg}<span>${f.dlCount > 0 ? '再次下载' : '下载'}</span></button>` : ''}
+            ${active ? `<div class="v9w-row-prog"><div class="v8-row-prog-fill" style="width:${f.progress}%;"></div></div>` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  ` : `<div class="v8-empty" style="border-top:0;padding:32px 16px;">${tabKey === 'shared' ? '手机端暂未共享文件' : '暂未发送文件到手机'}</div>`;
+
+  const renderTextPanel = (showHeader) => `
+    ${showHeader ? `
+      <div class="v9w-clip-head">
+        <span class="v9w-clip-title">剪贴板与文本</span>
+        <span class="v9w-clip-hint">⌘↵ 发送</span>
+      </div>
+    ` : ''}
+    <div class="v9w-compose">
+      <textarea id="v9wMsgIn" placeholder="粘贴链接、代理地址或配置文本…"></textarea>
+      <div class="v9w-compose-foot">
+        <span style="font-size:11px;color:var(--ink-3);">点击下方任意文本即可复制</span>
+        <button class="v9w-send-btn" type="button" data-v9w-send>发送到手机</button>
+      </div>
+    </div>
+    <div class="v9w-msg-list">
+      ${tr.msgs.map(m => `
+        <div class="v9w-msg-row" onclick="toast('已复制到剪贴板')" title="点击复制">
+          <div class="v9w-msg-sender"><span>${m.sender}</span></div>
+          <div class="v9w-msg-body">${m.text}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const autoRecvHtml = `
+    <div class="v9w-subbar">
+      <label class="v9w-auto-lbl" data-v9w-auto>
+        <button class="v8-switch ${tr.webAutoRecv !== false ? 'on' : ''}" style="transform:scale(0.84);transform-origin:left center;" type="button" aria-label="切换自动接收新文件"></button>
+        <span>自动接收新文件</span>
+      </label>
+      <button class="v8-chip-btn" style="height:26px;padding:0 10px;" type="button" onclick="toast('触发 /api/download-zip 打包下载')">${dlSvg}<span>打包下载</span></button>
+    </div>
+  `;
+
+  inner.innerHTML = `
+    <div class="v9w-shell ${isMob ? 'is-h5' : 'is-pc'}">
+      <header class="v9w-header">
+        <div class="v9w-brand">
+          <div class="v9w-mark">${waveSvg}</div>
+          <div style="min-width:0;">
+            <div class="v9w-title">局域网快传</div>
+            <div class="v9w-meta">Xiaomi 2211133C · ${tr.ip}:${tr.port}</div>
+          </div>
+        </div>
+        <div class="v9w-head-r">
+          <span class="v9w-live"><span class="v9w-live-dot"></span><span>已连接</span></span>
+        </div>
+      </header>
+
+      ${isMob ? `
+        <div class="v9w-h5-up" data-v9w-upload role="button" tabindex="0">
+          <div class="v9w-h5-up-ico">${upSvg}</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13.5px;font-weight:700;color:var(--ink);">发送文件到手机</div>
+            <div style="font-size:11px;color:var(--ink-3);margin-top:1px;">点击选择照片、APK 或任意文件</div>
+          </div>
+          <span style="color:var(--sig-green-ink);display:grid;place-items:center;">${plusSvg}</span>
+        </div>
+        <div class="v9w-tabs" role="tablist">
+          <div class="v9w-tab-group">
+            <button class="v9w-tab ${effectiveTab === 'shared' ? 'active' : ''}" type="button" data-v9w-tab="shared">手机共享</button>
+            <button class="v9w-tab ${effectiveTab === 'sent' ? 'active' : ''}" type="button" data-v9w-tab="sent">已发至手机</button>
+            <button class="v9w-tab ${effectiveTab === 'text' ? 'active' : ''}" type="button" data-v9w-tab="text">文本</button>
+          </div>
+        </div>
+        ${effectiveTab === 'text' ? renderTextPanel(false) : `
+          ${effectiveTab === 'shared' ? autoRecvHtml : ''}
+          ${renderFileRows(activeList, effectiveTab)}
+        `}
+      ` : `
+        <div class="v9w-pc-grid">
+          <div class="v9w-pc-left">
+            <div class="v9w-drop-wrap">
+              <div class="v9w-drop" data-v9w-upload role="button" tabindex="0">
+                <div class="v9w-drop-l">
+                  <div class="v9w-drop-ico">${upSvg}</div>
+                  <div>
+                    <div class="v9w-drop-t">拖放文件到这里，直传到手机</div>
+                    <div class="v9w-drop-s">支持多选与大文件高速传输</div>
+                  </div>
+                </div>
+                <button class="v9w-drop-btn" type="button">选择文件</button>
+              </div>
+            </div>
+            <div class="v9w-tabs" role="tablist">
+              <div class="v9w-tab-group">
+                <button class="v9w-tab ${effectiveTab === 'shared' ? 'active' : ''}" type="button" data-v9w-tab="shared">手机共享</button>
+                <button class="v9w-tab ${effectiveTab === 'sent' ? 'active' : ''}" type="button" data-v9w-tab="sent">已发至手机</button>
+              </div>
+            </div>
+            ${effectiveTab === 'shared' ? autoRecvHtml : ''}
+            ${renderFileRows(activeList, effectiveTab)}
+          </div>
+          <aside class="v9w-pc-right">
+            ${renderTextPanel(true)}
+          </aside>
+        </div>
+      `}
+
+      ${tr.webPinLocked ? `
+        <div class="v8w-pin-scrim" role="dialog" aria-modal="true" aria-label="网页端 PIN 码验证">
+          <div class="v8w-pin-modal">
+            <div class="v8-auth-ico" style="margin:0 auto 10px;width:42px;height:42px;border-radius:13px;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--ink);">输入连接 PIN 码</div>
+            <div style="font-size:11.5px;color:var(--ink-3);margin:4px 0 14px;">请对照手机端输入 4 位数字（当前 ${tr.pin}）</div>
+            <input class="v8-pin-field" id="v9wPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" value="${tr.pin}">
+            <div class="v8-sh-err" id="v9wPinErr"></div>
+            <button class="s-btn green" id="v9wPinOk" type="button" style="width:100%;height:40px;">验证并进入</button>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  const wPinOk = inner.querySelector('#v9wPinOk');
+  if (wPinOk) {
+    const wPinIn = inner.querySelector('#v9wPinInput');
+    const wPinErr = inner.querySelector('#v9wPinErr');
+    const doVerify = () => {
+      const v = (wPinIn.value || '').trim();
+      if (v !== app.transfer.pin) { wPinErr.textContent = 'PIN 码不正确，请对照手机端重新输入'; wPinIn.focus(); return; }
+      app.transfer.webPinLocked = false; renderV7WebPreview(); toast('网页端 PIN 验证通过');
+    };
+    wPinOk.onclick = doVerify;
+    if (wPinIn) wPinIn.onkeydown = e => { if (e.key === 'Enter') doVerify(); };
+  }
+  const upEl = inner.querySelector('[data-v9w-upload]');
+  if (upEl) upEl.onclick = () => toast('打开系统文件选择器（支持多选）');
+  const autoEl = inner.querySelector('[data-v9w-auto]');
+  if (autoEl) autoEl.onclick = () => { app.transfer.webAutoRecv = app.transfer.webAutoRecv === false ? true : false; renderV7WebPreview(); };
+  inner.querySelectorAll('[data-v9w-tab]').forEach(btn => {
+    btn.onclick = () => { app.transfer.webFileTab = btn.dataset.v9wTab; renderV7WebPreview(); };
+  });
+  inner.querySelectorAll('[data-v9w-dl]').forEach(btn => {
+    btn.onclick = () => {
+      const f = app.transfer.files.find(x => x.id === btn.dataset.v9wDl);
+      if (f) { f.dlCount = (f.dlCount || 0) + 1; renderAll(); toast(`开始下载 ${f.name}`); }
+    };
+  });
+  const sendBtn = inner.querySelector('[data-v9w-send]');
+  const ta = inner.querySelector('#v9wMsgIn');
+  if (sendBtn && ta) {
+    const doSend = () => {
+      const v = ta.value.trim();
+      if (!v) { toast('请输入要发送的文本'); return; }
+      app.transfer.msgs.unshift({ sender: isMob ? 'H5 网页端' : 'PC 网页端', text: v });
+      renderAll();
+      toast('已实时推送到手机');
+    };
+    sendBtn.onclick = doSend;
+    ta.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doSend(); } };
+  }
+}
+
+function renderV7WebPreview() {
+  const wrap = document.getElementById('v7WebShowcase');
+  const inner = document.getElementById('v7WebInner');
+  if (!wrap || !inner) return;
+  const showWeb = app.version === 'v7' || app.version === 'v8' || app.version === 'v9';
+  wrap.classList.toggle('show', showWeb);
+  if (!showWeb) return;
+  const isV9 = app.version === 'v9';
+  const isV8 = app.version === 'v8';
+  const pcBtn = document.getElementById('webModePcBtn');
+  const mobBtn = document.getElementById('webModeMobBtn');
+  const urlBar = wrap.querySelector('.v7-web-url');
+  if (pcBtn) {
+    pcBtn.style.display = isV8 ? 'none' : '';
+    pcBtn.textContent = 'PC 桌面端';
+  }
+  if (mobBtn) {
+    mobBtn.style.display = isV8 ? 'none' : '';
+    mobBtn.textContent = isV9 ? 'H5 手机端' : '手机浏览器';
+  }
+  if (isV9) {
+    const isMob = app.webPreviewMode === 'mobile';
+    if (pcBtn) pcBtn.classList.toggle('primary', !isMob);
+    if (mobBtn) mobBtn.classList.toggle('primary', isMob);
+    if (urlBar) urlBar.textContent = `http://${app.transfer.ip}:${app.transfer.port}/ · ${isMob ? 'H5 手机端' : 'PC 桌面端'} (响应式 index.html)`;
+    inner.style.maxWidth = '100%';
+    inner.style.padding = isMob ? '18px 14px 24px' : '22px 20px 28px';
+    inner.style.margin = '0 auto';
+    inner.style.borderLeft = 'none';
+    inner.style.borderRight = 'none';
+    renderV9WebPreview(inner);
+    return;
+  }
+  if (urlBar) urlBar.textContent = isV8 ? `http://${app.transfer.ip}:${app.transfer.port}/ · 统一 H5 网页端 (PC / 手机同款居中卡片)` : `http://${app.transfer.ip}:${app.transfer.port}/ · 网页端 (index.html)`;
+  if (isV8) {
+    inner.style.maxWidth = '100%';
+    inner.style.padding = '20px 16px 26px';
+    inner.style.margin = '0 auto';
+    inner.style.borderLeft = 'none';
+    inner.style.borderRight = 'none';
+    renderV8WebPreview(inner);
+    return;
+  }
+  const isMob = app.webPreviewMode === 'mobile';
+  if (pcBtn) pcBtn.classList.toggle('primary', !isMob);
+  if (mobBtn) mobBtn.classList.toggle('primary', isMob);
+  inner.style.maxWidth = isMob ? '375px' : '960px';
+  inner.style.padding = isMob ? '14px 12px' : '18px 20px';
+  inner.style.margin = '0 auto';
+  inner.style.borderLeft = isMob ? '1px solid var(--st-line)' : 'none';
+  inner.style.borderRight = isMob ? '1px solid var(--st-line)' : 'none';
+  const tr = app.transfer;
+  inner.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--ink);">
+        <span>⚡ 局域网快传</span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--sig-green-bg);color:var(--sig-green-ink);">Xiaomi 2211133C</span>
+      </div>
+      <span style="font-size:11px;padding:3px 9px;border-radius:99px;background:var(--card);color:var(--sig-green-ink);font-weight:600;">实时已连接</span>
+    </div>
+    <div style="display:grid;grid-template-columns:${isMob ? '1fr' : '1.25fr 1fr'};gap:14px;align-items:start;">
+      <div>
+        <div class="v7-card">
+          <div class="v7-row" style="margin-bottom:8px;"><strong style="font-size:13px;color:var(--ink);">发送文件到手机</strong><span style="font-size:11px;color:var(--ink-3);">不限格式 · 分片满速</span></div>
+          <div style="border:2px dashed var(--line-strong);border-radius:12px;padding:22px 12px;text-align:center;background:var(--card);">
+            <div style="font-size:13px;font-weight:700;color:var(--ink);">点击选择文件，或将文件拖放到此处</div>
+            <div style="font-size:11px;color:var(--ink-3);margin-top:4px;">支持多选、4MB 并发分片直传（iOS / PC 通用）</div>
+          </div>
+          <div class="v7-item" style="flex-direction:column;align-items:stretch;">
+            <div class="v7-row" style="font-size:11.5px;"><strong style="color:var(--ink);">test-build.apk</strong><span style="color:var(--sig-green-ink);">68% · 48.2 MB/s · 剩余 8s</span></div>
+            <div style="height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px;"><div style="width:68%;height:100%;background:var(--sig-green);"></div></div>
+          </div>
+        </div>
+        <div class="v7-card">
+          <div class="v7-row" style="margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--ink);">文件列表 (${tr.files.length})</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11px;color:var(--sig-green-ink);">☑ 自动接收</span>
+              <button class="v7-pill-btn" type="button" onclick="toast('触发 /api/download-zip 流式打包下载')">打包下载</button>
+            </div>
+          </div>
+          ${tr.files.map(f => f.received ? `
+            <div class="v7-item">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}<span style="margin-left:6px;padding:1px 6px;border-radius:99px;font-size:10px;background:var(--sig-green-bg);color:var(--sig-green-ink);">已发至手机</span></div>
+                <div style="font-size:10.5px;color:var(--ink-3);">${f.size} · 来自 ${f.from}</div>
+              </div>
+            </div>
+          ` : `
+            <div class="v7-item">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}${f.dlCount > 0 ? '<span style="margin-left:6px;padding:1px 6px;border-radius:99px;font-size:10px;background:var(--sig-green-bg);color:var(--sig-green-ink);">已下载</span>' : ''}</div>
+                <div style="font-size:10.5px;color:var(--ink-3);">${f.size} · 来自 ${f.from}</div>
+              </div>
+              <button class="v7-pill-btn" type="button" onclick="toast('下载 ${f.name}')">${f.dlCount > 0 ? '再次下载' : '下载'}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="v7-card" style="display:flex;flex-direction:column;">
+        <strong style="font-size:13px;color:var(--ink);margin-bottom:8px;">实时文本 / 剪贴板互传</strong>
+        <div class="v7-row" style="margin-bottom:8px;align-items:flex-end;">
+          <div style="flex:1;min-height:54px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line-strong);font-size:12px;color:var(--ink-3);">输入文本、链接或配置，按 Ctrl+Enter 发送...</div>
+          <button class="v7-pill-btn primary" style="height:36px;" type="button" onclick="toast('通过 WebSocket 实时推送到手机')">发送</button>
+        </div>
+        ${tr.msgs.map(m => `
+          <div class="v7-item" style="flex-direction:column;align-items:flex-start;gap:3px;">
+            <div class="v7-row" style="width:100%;font-size:10.5px;color:var(--ink-3);"><span>${m.sender}</span><span style="color:var(--sig-blue);cursor:pointer;" onclick="toast('已复制')">复制</span></div>
+            <div style="font-size:12px;color:var(--ink);">${m.text}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function renderDevice() {
   const dock = document.getElementById('dockNav');
   const tkBtn = dock.querySelector('[data-tab="toolkit"]');
   const trBtn = dock.querySelector('[data-tab="traffic"]');
+  const xferBtn = dock.querySelector('[data-tab="transfer"]');
   dock.classList.remove('cols-2', 'cols-3');
-  document.getElementById('mainDevice').classList.toggle('v5-aa', app.version === 'v5' || app.version === 'v6');
-  document.getElementById('mainDevice').classList.toggle('v5-craft', app.version === 'v5' || app.version === 'v6');
-  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5' || app.version === 'v6') {
-    dock.classList.add('cols-2');
-    if (tkBtn) tkBtn.style.display = 'none';
-    if (trBtn) trBtn.style.display = 'none';
-    if (app.tab === 'toolkit' || app.tab === 'traffic') app.tab = 'tunnel';
-  } else if (app.version === 'v2') {
+  document.getElementById('mainDevice').classList.toggle('v5-aa', true);
+  document.getElementById('mainDevice').classList.toggle('v5-craft', true);
+  if (tkBtn) tkBtn.style.display = 'none';
+  if (trBtn) trBtn.style.display = 'none';
+  if (app.version === 'v7' || app.version === 'v8' || app.version === 'v9') {
     dock.classList.add('cols-3');
-    if (tkBtn) tkBtn.style.display = 'none';
-    if (trBtn) trBtn.style.display = 'flex';
-    if (app.tab === 'toolkit') app.tab = 'tunnel';
+    if (xferBtn) xferBtn.style.display = 'flex';
+    if (app.tab === 'toolkit' || app.tab === 'traffic') app.tab = 'transfer';
   } else {
-    if (tkBtn) tkBtn.style.display = 'flex';
-    if (trBtn) trBtn.style.display = 'flex';
+    dock.classList.add('cols-2');
+    if (xferBtn) xferBtn.style.display = 'none';
+    if (app.tab === 'toolkit' || app.tab === 'traffic' || app.tab === 'transfer') app.tab = 'tunnel';
   }
   const el = document.getElementById('deviceBody');
-  el.innerHTML = app.tab === 'tunnel' ? htmlTunnel() : app.tab === 'routes' ? htmlRoutes() : app.tab === 'traffic' ? htmlTraffic() : htmlToolkit();
+  el.innerHTML = app.tab === 'tunnel' ? htmlTunnel() : app.tab === 'transfer' ? (app.version === 'v9' ? htmlTransferV9() : app.version === 'v8' ? htmlTransferV8() : htmlTransfer()) : htmlRoutes();
   document.querySelectorAll('#dockNav .dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === app.tab));
+  renderV7WebPreview();
+
+  el.querySelectorAll('[data-tr-toggle]').forEach(b => b.onclick = () => { app.transfer.running = !app.transfer.running; renderAll(); });
+  el.querySelectorAll('[data-tr-pin]').forEach(b => b.onclick = () => { app.transfer.pinEnabled = !app.transfer.pinEnabled; renderAll(); });
+  el.querySelectorAll('[data-tr-p2p]').forEach(b => b.onclick = () => { app.transfer.showP2p = !app.transfer.showP2p; renderAll(); });
+  el.querySelectorAll('[data-v8-sub]').forEach(b => b.onclick = () => { app.transfer.subTab = b.dataset.v8Sub; renderDevice(); });
+  el.querySelectorAll('[data-v8-rm-file]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    app.transfer.files = app.transfer.files.filter(x => x.id !== b.dataset.v8RmFile);
+    renderAll();
+    toast('已从共享列表移除');
+  });
+  el.querySelectorAll('[data-v8-del-recv]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    app.transfer.files = app.transfer.files.filter(x => x.id !== b.dataset.v8DelRecv);
+    renderAll();
+    toast('已删除接收文件');
+  });
+  el.querySelectorAll('[data-v8-peer-invite]').forEach(row => row.onclick = () => {
+    const p = (app.transfer.peers || []).find(x => x.id === row.dataset.v8PeerInvite);
+    if (!p || p.status !== 'idle') return;
+    p.status = 'inviting';
+    renderDevice();
+    toast(`已向 ${p.name} 发出连接邀请`);
+    setTimeout(() => {
+      if (p.status === 'inviting') {
+        p.status = 'connected';
+        renderDevice();
+        toast(`已与 ${p.name} 建立连接`);
+      }
+    }, 900);
+  });
+  el.querySelectorAll('[data-v8-peer-cancel]').forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    const p = (app.transfer.peers || []).find(x => x.id === b.dataset.v8PeerCancel);
+    if (!p) return;
+    p.status = 'idle';
+    renderDevice();
+    toast(`已取消与 ${p.name} 的连接`);
+  });
+  const v8PhoneSend = el.querySelector('[data-v8-send-phone]');
+  const v8PhoneIn = el.querySelector('#v8PhoneMsgIn');
+  if (v8PhoneSend && v8PhoneIn) {
+    const doSendP = () => {
+      const v = v8PhoneIn.value.trim();
+      if (!v) { toast('请输入要发送的文本'); return; }
+      app.transfer.msgs.unshift({ sender: 'Xiaomi 2211133C', text: v });
+      renderAll();
+      toast('已广播文本到所有已连设备');
+    };
+    v8PhoneSend.onclick = doSendP;
+    v8PhoneIn.onkeydown = e => { if (e.key === 'Enter') doSendP(); };
+  }
 
   el.querySelectorAll('[data-toggle-vpn]').forEach(b => b.onclick = () => { app.running = !app.running; renderAll(); toast(app.running ? `已接管 → ${curP().host}:${curP().port}` : '已停止流量转发'); });
   el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { app.mode = b.dataset.mode; renderAll(); });
@@ -3613,6 +6044,14 @@ function renderDevice() {
       b.onclick = () => { app.heroAnim = b.dataset.heroAnim; renderAll(); };
     });
   }
+  const v9Bar = document.getElementById('v9LayoutBar');
+  if (v9Bar) {
+    v9Bar.classList.toggle('show', app.version === 'v9' && app.tab === 'transfer');
+    v9Bar.querySelectorAll('[data-v9-layout]').forEach(b => {
+      b.classList.toggle('active', b.dataset.v9Layout === app.v9Layout);
+      b.onclick = () => { app.v9Layout = b.dataset.v9Layout; renderAll(); };
+    });
+  }
   startV5HeroCanvas();
   el.querySelectorAll('[data-cert]').forEach(b => b.onclick = () => toast(`正在下载 ${b.dataset.cert} 根证书并拉起安装…`));
 
@@ -3638,7 +6077,7 @@ function renderHUD() {
   sc.textContent = app.scope === 'global' ? '全局代理' : `分应用 (${appCnt()})`;
   const hudLogsEl = document.getElementById('hudLogs');
   const hudClearEl = document.getElementById('hudClearBtn');
-  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5' || app.version === 'v6') {
+  if (app.version === 'v3' || app.version === 'v4' || app.version === 'v5' || app.version === 'v6' || app.version === 'v7' || app.version === 'v8' || app.version === 'v9') {
     hudLogsEl.style.display = 'none';
     hudClearEl.style.display = 'none';
     document.getElementById('hudHint').textContent = `${app.version.toUpperCase()} 轻量化面板（增量更新不吞点击）· 活跃 ${app.running ? 12 : 0} · 异常 ${app.logs.filter(l => l.state === 'fail').length}`;
@@ -3663,13 +6102,10 @@ function renderHUD() {
 
 function renderBoards() {
   const list = [
-    ['V6 · 最终定稿（已装机）', '锁定分拣闸机 · 真状态融合 · 波形图标', htmlTunnel('v6'), 'v5-aa v5-craft'],
-    ['V5 · 多动效对比版', '3 套原生 Canvas 隐喻可切换对比', htmlTunnel('v5'), 'v5-aa v5-craft'],
-    ['V4 · 本地现版基线', '双轨遥测条 · 含 5 处主页问题标注', htmlTunnel('v4'), ''],
-    ['V3 · 2-Tab 极简原型', '去域名流 · 仅留健康条与内存诊断', htmlTunnel('v3'), ''],
-    ['V2 · 3-Tab 卡片栈', '滑动卡片栈 + 齿轮收口证书', htmlTunnel('v2'), ''],
-    ['V1 · 4-Tab 完整版', '弹窗选方案 + 独立抓包流与证书页', htmlTunnel('v1'), ''],
-    ['节点与分流页（V6 定稿）', '节点 + 分段范围 + 内联已选 App + 绕过', htmlRoutes('v6'), 'v5-aa v5-craft']
+    ['V8 · 快传精修（当前）', '精密硬件风格 · 内凹二维码槽 · 扩展名色标 · 双端实时联动', htmlTransferV8(), 'v5-aa v5-craft'],
+    ['V7 · 局域网快传（基线）', '手机端快传 Tab · 扫码 + 附近设备 + 系统分享', htmlTransfer(), 'v5-aa v5-craft'],
+    ['V6 · 隧道定稿（已装机）', '锁定分拣闸机 · 真状态融合 · 波形图标', htmlTunnel('v6'), 'v5-aa v5-craft'],
+    ['V7 · 节点与分流页', '节点 + 分段范围 + 内联已选 App + 绕过', htmlRoutes('v6'), 'v5-aa v5-craft']
   ];
   document.getElementById('boardRow').innerHTML = list.map(([t, s, h, cls]) => `
     <div>
@@ -3707,35 +6143,75 @@ function renderAll() {
   const pill = document.getElementById('topVpnPill');
   pill.classList.toggle('on', app.running);
   document.getElementById('topVpnLbl').textContent = app.running ? `TUN 运行中` : 'VPN 已停止';
-  const n = (app.tab === 'tunnel' && app.version === 'v4') ? {
-    h: 'V4 · 本地现版基线（问题审查）',
-    p: '基于你本地 MainActivity.kt / UiTheme.kt / TelemetryFlowView.kt / FloatingHud.kt 1:1 还原，开启红橙标注可对照核验：',
+  const n = (app.version === 'v9' && app.tab === 'transfer') ? (app.v9Layout === 'filefirst' ? {
+    h: 'V9 方案 B · 文件优先控制台',
+    p: '把顶部控制与附近设备极度收紧，将 75% 首屏空间直接让给接收/共享/文本列表，适合高频收发文件：',
     pts: [
-      '交互断点：targetBox 可左右滑切但无任何指示器，单击却进编辑；certPicker 已注册但弹窗里无本地导入按钮；分应用无搜索。',
-      '保留优点：现版三段式首页、节点分流页与设置分组都很清晰，低频开关留在设置页是对的。',
-      '视觉割裂：自定义暗色弹窗与原生 AlertDialog 混用；themes.xml 硬编码暗底导致浅色模式冷启动闪黑；ink3 对比度低于 4.5:1。',
-      '渲染抖动：悬浮窗每秒全量 removeAllViews 会吞掉点击；TelemetryFlowView 每帧新建 4 个 LinearGradient。'
+      '紧凑顶栏控制台：顶栏集成「二维码 + 扫码」，下方单行卡片集成点击复制 IP:Port、PIN 保护与右侧醒目启停按钮。',
+      '单行横向设备胶囊条：附近设备缩为一行可滑动胶囊，点胶囊发起连接邀请，已连接胶囊带绿点与「×」一键取消。',
+      '通栏无框列表：下划线三段切换（接收 / 我共享 / 文本）+ 全宽贴边文件流，贴底通栏进度条从屏幕最左滑到最右。',
+      '零功能删减：保留全部 8 个交互弹窗与下方统一居中 H5 网页端预览。'
     ]
-  } : (app.tab === 'tunnel' && app.version === 'v5') ? {
-    h: 'V5 · 多动效方案对比版',
-    p: '在统一单活节点硬件板内提供 3 套原生 Canvas 动效隐喻实时切换对比（点击画布上方胶囊切换）：',
+  } : {
+    h: 'V9 方案 A · 无框流式 + 横向设备栏',
+    p: '彻底打破「卡片套卡片」堆叠感，顶部去框居中放大地址、中部 AirDrop 横向设备栏、底部全宽无框文件流：',
     pts: [
-      'A · 物理跳线桥：模拟手机与 PC 端口间的物理同轴跳线与实时封包脉冲传输。',
-      'B · 抓包分拣闸机：左侧应用流量进入光学分拣闸口，绿色拦截包直奔代理端、灰色直连包向下分流。',
-      'C · 双通道示波器：实时双轨波形扫描，将抓包吞吐与代理活跃度转化为高频硬件示波反馈。',
-      '交互一致：三套动效均融入节点板内部，启动即驱动动效，无需冗余“转发中”文字标签。'
+      '顶部去框居中焦点：27sp 粗体等宽 IP:Port 直接铺在画布中央（点击复制），下方一行收敛 PIN 保护与二维码，紧接通栏启停主按钮。',
+      'AirDrop 式横向设备栏：圆角头像 + 设备名横向排布，点头像发出连接邀请，已连接显示绿圈与右上角「×」取消。',
+      '通栏无框文件流：极细下划线标签（接收 / 我共享 / 文本）+ 全宽贴边文件行，传输进度条贴底 100% 占满整屏宽度。',
+      '点击上方「方案 A / 方案 B」按钮可即时切换对比，也可切回 V8 对比卡片式布局。'
     ]
-  } : (app.tab === 'tunnel' && app.version === 'v6') ? {
-    h: 'V6 · 最终定稿（已编译装机）',
-    p: '锁定「B · 抓包分拣闸机」动效并完成真状态融合与脉冲波形桌面图标升级，已编译安装至实机：',
+  }) : (app.version === 'v8' && app.tab === 'transfer') ? {
+    h: 'V8 · 局域网快传卡片精修（对齐隧道页）',
+    p: '沿用 V6 隧道页「卡片堆叠 + 醒目通栏主按钮」结构，作为 V9 无框双方案的对照组保留：',
     pts: [
-      '真状态融合：去除顶部冗余光条与「转发中 / 未连接」文字及脉冲圆点，以闸机动效运行本身传达连接态，测通延迟与速率无缝融入单活节点卡。',
-      '分拣闸机定稿：锁定 B 方案原生 Canvas 动效（TelemetryFlowView.kt），运行态动态分拣拦截/放行流量，待机态自动静默。',
+      '醒目启停 + 附近设备卡片：通栏 48dp 启停按钮，下方常驻附近设备卡片，点击设备行发起邀请、连上显示取消。',
+      '居中放大 IP:Port + 独立二维码弹窗：去掉复制图标与切换网卡，点击地址即复制，顶栏右上角提供扫码入口。',
+      '传输进度条贴底通栏占满：PC / App 图标区分来源，接收列表为已完成文件展示「✓ 已接收」标记，点击打开、轻图标删除。',
+      '统一 H5 网页端：不区分 PC/手机浏览器，统一单栏居中 H5。'
+    ]
+  } : (app.version === 'v7' && app.tab === 'transfer') ? {
+    h: 'V7 · 局域网高速快传（手机端 + 网页端 index.html）',
+    p: '只保留单一 Android APK（com.vpnhelper.app），内嵌 Ktor HTTP + WebSocket 服务端，覆盖全端局域网双向互传：',
+    pts: [
+      'App ↔ 网页端（index.html）：PC / iOS Safari 扫码或输入局域网地址即可拖拽 4MB 分片并发上传、流式 ZIP 打包下载、WebSocket 实时互传文本。',
+      'App ↔ App：mDNS + UDP 自动发现同局域网已装机设备，支持 Wi-Fi Direct 无路由器点对点直连与原生分片高速互传。',
+      'App → 系统快速分享：针对未装 APK 的安卓设备，支持直接调用系统分享（Quick Share / 厂商互传）接收资源。',
+      '下方已同步嵌入 assets/transfer/index.html 网页端预览面板，可对照手机端与桌面/iOS 浏览器端交互。'
+    ]
+  } : (app.tab === 'tunnel') ? {
+    h: 'V6 · 抓包隧道定稿',
+    p: '锁定「B · 抓包分拣闸机」动效并完成真状态融合与脉冲波形桌面图标升级：',
+    pts: [
+      '真状态融合：以闸机动效运行本身传达连接态，测通延迟与速率无缝融入单活节点卡。',
+      '分拣闸机定稿：锁定原生 Canvas 动效（TelemetryFlowView.kt），运行态动态分拣拦截/放行流量，待机态自动静默。',
       '全链路原生升级：滑动分段控件、搜索式分应用弹窗、本地 .cer/.pem 导入、增量悬浮窗与波形脉冲 App 图标全部落盘。',
       '工程规范：WCAG AA 对比度（#8B949E / #526071），触控热区 ≥48dp，浅/深双套主题防冷启动闪黑。'
     ]
   } : NOTES[app.tab];
-  document.getElementById('contextNote').innerHTML = `<h3>${n.h}</h3><p class="note-p">${n.p}</p><ul class="note-list">${n.pts.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const v8ModalBar = ((app.version === 'v8' || app.version === 'v9') && app.tab === 'transfer') ? `
+    <div class="v8-modal-strip">
+      <span class="v8-modal-strip-lbl">弹窗样式一键预览（共 8 个）</span>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferQr">扫码访问</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferShare">分享方式</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferManual">扫描连接</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferPeerActions">设备互传</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferRemoteFiles">对方文件</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferPeerPin">输入 PIN</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop="transferIncomingAuth">连接授权</button>
+      <button class="v8-modal-pill" type="button" data-v8-pop-webpin>网页 PIN 遮罩</button>
+    </div>
+  ` : '';
+  const ctxEl = document.getElementById('contextNote');
+  ctxEl.innerHTML = `<h3>${n.h}</h3><p class="note-p">${n.p}</p><ul class="note-list">${n.pts.map(x => `<li>${x}</li>`).join('')}</ul>${v8ModalBar}`;
+  ctxEl.querySelectorAll('[data-v8-pop]').forEach(b => b.onclick = () => openSheet(b.dataset.v8Pop));
+  const webPinPop = ctxEl.querySelector('[data-v8-pop-webpin]');
+  if (webPinPop) webPinPop.onclick = () => {
+    app.transfer.webPinLocked = !app.transfer.webPinLocked;
+    renderV7WebPreview();
+    const w = document.getElementById('v7WebShowcase');
+    if (w) w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
   renderDevice();
   renderHUD();
   if (app.view === 'board') renderBoards();
@@ -3756,11 +6232,6 @@ document.getElementById('devBtn').onclick = () => {
   app.devMode = !app.devMode;
   document.getElementById('mainDevice').classList.toggle('dev-mode', app.devMode);
   document.getElementById('devTxt').textContent = app.devMode ? '关闭标注' : '开发标注';
-};
-document.getElementById('themeBtn').onclick = () => {
-  app.theme = app.theme === 'dark' ? 'light' : 'dark';
-  document.getElementById('themeTxt').textContent = app.theme === 'dark' ? '深色仪表盘' : '浅色制图板';
-  renderAll();
 };
 document.getElementById('topVpnPill').onclick = () => { app.running = !app.running; renderAll(); };
 document.getElementById('sheetCloseBtn').onclick = closeSheet;
@@ -3921,13 +6392,15 @@ function toggleLiveSim() {
 }
 document.getElementById('simStreamBtn').onclick = toggleLiveSim;
 
-// Version Switcher (V1 vs V2)
+// Version Switcher (V6 vs V7)
 document.querySelectorAll('.ver-btn').forEach(b => {
   b.onclick = () => {
     app.version = b.dataset.ver;
+    if (app.version === 'v7' || app.version === 'v8' || app.version === 'v9') app.tab = 'transfer';
+    else if (app.tab === 'transfer') app.tab = 'tunnel';
     document.querySelectorAll('.ver-btn').forEach(x => x.classList.toggle('active', x.dataset.ver === app.version));
     renderAll();
-    const verNames = { v1: 'V1 · 4-Tab 完整版', v2: 'V2 · 3-Tab 卡片栈版', v3: 'V3 · 2-Tab 极简原型', v4: 'V4 · 本地现版基线（含问题标注）', v5: 'V5 · 多动效对比版', v6: 'V6 · 最终定稿（分拣闸机）' };
+    const verNames = { v6: 'V6 · 抓包定稿（分拣闸机）', v7: 'V7 · 局域网快传（基线）', v8: 'V8 · 卡片精修', v9: 'V9 · 无框双方案（方案 A / B）' };
     toast('已切换至 ' + (verNames[app.version] || app.version));
   };
 });
@@ -3999,6 +6472,62 @@ val ink3 = Color.parseColor(if (dark) "#8B949E" else "#526071")
     <item name="android:statusBarColor">#F3F5F8</item>
     <item name="android:navigationBarColor">#FFFFFF</item>
     <item name="android:windowLightStatusBar">true</item>
+/* V7 LAN Fast Transfer & Embedded Web UI Preview */
+.v7-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.v7-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v7-qr {
+  width: 78px; height: 78px; border-radius: 10px; background: #fff; padding: 5px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; flex-shrink: 0;
+}
+.v7-qr i { display: block; border-radius: 1px; background: #0d1117; }
+.v7-qr i.w { background: transparent; }
+.v7-pill-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  cursor: pointer;
+}
+.v7-pill-btn.primary { background: var(--sig-green); color: var(--on-accent); border-color: transparent; }
+.v7-pill-btn.danger { background: var(--sig-red-bg); color: var(--sig-red-ink); border-color: transparent; }
+.v7-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+  margin-top: 6px;
+}
+.v7-web-showcase {
+  margin-top: 22px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: none;
+}
+.v7-web-showcase.show { display: block; }
+.v7-web-chrome {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--st-well); border-bottom: 1px solid var(--st-line);
+}
+.v7-web-dots { display: flex; gap: 6px; }
+.v7-web-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--st-line); }
+.v7-web-dots span:nth-child(1) { background: #ef4444; }
+.v7-web-dots span:nth-child(2) { background: #f59e0b; }
+.v7-web-dots span:nth-child(3) { background: #10b981; }
+.v7-web-url {
+  flex: 1; max-width: 440px; padding: 4px 12px; border-radius: 99px;
+  background: var(--st-surface); border: 1px solid var(--st-line);
+  font-family: ui-monospace, monospace; font-size: 12px; color: var(--st-muted); text-align: center;
+}
+.v7-web-body {
+  padding: 18px 20px;
+  max-width: 860px;
+  margin: 0 auto;
+}
 </style>
 
 // 3) res/values-night/themes.xml（深色模式与 UiTheme.bg 严丝合缝）
@@ -4007,6 +6536,62 @@ val ink3 = Color.parseColor(if (dark) "#8B949E" else "#526071")
     <item name="android:statusBarColor">#0D1117</item>
     <item name="android:navigationBarColor">#161B22</item>
     <item name="android:windowLightStatusBar">false</item>
+/* V7 LAN Fast Transfer & Embedded Web UI Preview */
+.v7-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.v7-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v7-qr {
+  width: 78px; height: 78px; border-radius: 10px; background: #fff; padding: 5px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; flex-shrink: 0;
+}
+.v7-qr i { display: block; border-radius: 1px; background: #0d1117; }
+.v7-qr i.w { background: transparent; }
+.v7-pill-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px 11px; border-radius: 9px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  cursor: pointer;
+}
+.v7-pill-btn.primary { background: var(--sig-green); color: var(--on-accent); border-color: transparent; }
+.v7-pill-btn.danger { background: var(--sig-red-bg); color: var(--sig-red-ink); border-color: transparent; }
+.v7-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+  margin-top: 6px;
+}
+.v7-web-showcase {
+  margin-top: 22px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: none;
+}
+.v7-web-showcase.show { display: block; }
+.v7-web-chrome {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--st-well); border-bottom: 1px solid var(--st-line);
+}
+.v7-web-dots { display: flex; gap: 6px; }
+.v7-web-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--st-line); }
+.v7-web-dots span:nth-child(1) { background: #ef4444; }
+.v7-web-dots span:nth-child(2) { background: #f59e0b; }
+.v7-web-dots span:nth-child(3) { background: #10b981; }
+.v7-web-url {
+  flex: 1; max-width: 440px; padding: 4px 12px; border-radius: 99px;
+  background: var(--st-surface); border: 1px solid var(--st-line);
+  font-family: ui-monospace, monospace; font-size: 12px; color: var(--st-muted); text-align: center;
+}
+.v7-web-body {
+  padding: 18px 20px;
+  max-width: 860px;
+  margin: 0 auto;
+}
 </style>`;
 
   document.getElementById('themeCodeBlock').textContent = app.codeFmt === 'v5kt' ? v5ktCode : app.codeFmt === 'compose' ? composeCode : xmlCode;
@@ -4404,7 +6989,7 @@ function startV5HeroCanvas() {
     ctx.fillStyle = c.bg;
     ctx.fillRect(0, 0, cw, ch);
 
-    if (app.version === 'v6') drawPacketGate(now, c);
+    if (app.version === 'v6' || app.version === 'v7' || app.version === 'v8' || app.version === 'v9') drawPacketGate(now, c);
     else if (app.heroAnim === 'patch') drawPatchBay(now, c);
     else if (app.heroAnim === 'scope') drawOscilloscope(now, c);
     else drawPacketGate(now, c);
