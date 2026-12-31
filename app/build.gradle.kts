@@ -95,13 +95,23 @@ android {
                 "META-INF/LICENSE*",
                 "META-INF/NOTICE*",
                 "META-INF/*.kotlin_module",
+                "META-INF/**/*.kotlin_module",
                 "META-INF/*.version",
                 "META-INF/com/**",
+                "META-INF/native-image/**",
+                "META-INF/maven/**",
+                "META-INF/proguard/**",
+                "org/fusesource/jansi/**",
+                "kotlin/**/*.kotlin_builtins",
                 "DebugProbesKt.bin",
                 "kotlin-tooling-metadata.json"
             )
         }
     }
+}
+
+configurations.all {
+    exclude(group = "org.fusesource.jansi", module = "jansi")
 }
 
 dependencies {

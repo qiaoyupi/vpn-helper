@@ -85,7 +85,6 @@ class MainActivity : AppCompatActivity() {
         android.util.Log.e("LanPerf", "MainActivity uiScope error", e)
     })
     private var pendingPeerSend: PeerDevice? = null
-    private var pendingWifiDirectAction: (() -> Unit)? = null
 
     private val transferFilePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         val peer = pendingPeerSend
@@ -285,19 +284,6 @@ class MainActivity : AppCompatActivity() {
             onPickFilesForSystemShare = {
                 systemShareFilePicker.launch(arrayOf("*/*"))
             },
-            onRequestWifiDirectPerms = { action ->
-                val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES)
-                } else {
-                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-                }
-                val hint = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    "请在权限设置中开启“附近设备”权限"
-                } else {
-                    "请在权限设置中开启“位置信息”权限"
-                }
-                ensureRuntimePermissions(perms, hint, action)
-            },
             onRequestCameraPerm = { action ->
                 ensureRuntimePermissions(
                     arrayOf(Manifest.permission.CAMERA),
@@ -440,7 +426,24 @@ class MainActivity : AppCompatActivity() {
         AppState.listen(listener)
         TransferState.listen(listener)
         OverlayService.sync(this)
+        handleLaunchIntent(intent)
         render()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchIntent(intent)
+        render()
+    }
+
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra("auto_start_transfer", false) == true) {
+            activeTab = 1
+            if (!TransferState.serverRunning) {
+                LanTransferService.start(this)
+            }
+        }
     }
 
     override fun onResume() {

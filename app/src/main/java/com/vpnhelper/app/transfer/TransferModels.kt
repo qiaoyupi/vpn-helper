@@ -1,6 +1,5 @@
 package com.vpnhelper.app.transfer
 
-import android.net.wifi.p2p.WifiP2pDevice
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -103,11 +102,6 @@ object TransferState {
     @Volatile var activeTransferSubTab: Int = 0
     @Volatile var unreadReceivedCount: Int = 0
     @Volatile var unreadTextCount: Int = 0
-
-    @Volatile var wifiDirectStatus: String = "未开启"
-    @Volatile var wifiDirectGroupOwnerIp: String? = null
-    @Volatile var wifiDirectIsGroupOwner: Boolean = false
-    @Volatile var wifiDirectPeers: List<WifiP2pDevice> = emptyList()
     @Volatile var pendingConnectRequest: IncomingConnectRequest? = null
 
     val sharedFiles = CopyOnWriteArrayList<SharedFileItem>()

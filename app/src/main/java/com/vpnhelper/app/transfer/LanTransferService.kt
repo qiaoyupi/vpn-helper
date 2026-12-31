@@ -155,20 +155,7 @@ class LanTransferService : Service() {
         TransferState.connectedClientsCount = 0
         TransferState.peers.clear()
         TransferState.remoteFilesByPeer.clear()
-        TransferState.wifiDirectPeers = emptyList()
-        TransferState.wifiDirectGroupOwnerIp = null
-        TransferState.wifiDirectIsGroupOwner = false
-        TransferState.wifiDirectStatus = "未开启"
         TransferState.activeTransfers.clear()
-        try {
-            val p2p = applicationContext.getSystemService(Context.WIFI_P2P_SERVICE) as? android.net.wifi.p2p.WifiP2pManager
-            val ch = p2p?.initialize(applicationContext, mainLooper, null)
-            if (p2p != null && ch != null) {
-                p2p.removeGroup(ch, null)
-                p2p.stopPeerDiscovery(ch, null)
-            }
-        } catch (_: Exception) {
-        }
         TransferState.statusText = "未启动"
         TransferState.notifyChanged()
 

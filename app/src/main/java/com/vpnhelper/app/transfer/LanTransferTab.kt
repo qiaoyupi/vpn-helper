@@ -48,7 +48,6 @@ class LanTransferTab(
     private val onPickFilesForShare: () -> Unit,
     private val onPickFilesForPeer: (PeerDevice) -> Unit,
     private val onPickFilesForSystemShare: () -> Unit,
-    private val onRequestWifiDirectPerms: (() -> Unit) -> Unit,
     private val onRequestCameraPerm: (() -> Unit) -> Unit,
     private val onRequestBlePermsSoft: () -> Unit = {},
     private val onRequestWifiLocationPerm: () -> Unit = {}
@@ -56,8 +55,6 @@ class LanTransferTab(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main + kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
         android.util.Log.e("LanPerf", "LanTransferTab coroutine error", e)
     })
-    val wifiDirectManager = WifiDirectManager(activity)
-    private var wifiDirectRegistered = false
     private var cachedQrUrl: String? = null
     private var cachedQrBmp: android.graphics.Bitmap? = null
     private val fetchingPeerIds = ConcurrentHashMap.newKeySet<String>()
@@ -79,22 +76,12 @@ class LanTransferTab(
         return bmp
     }
 
-    fun ensureWifiDirectRegistered() {
-        if (!wifiDirectRegistered) {
-            wifiDirectManager.register()
-            wifiDirectRegistered = true
-        }
-    }
-
     fun release() {
-        if (wifiDirectRegistered) {
-            wifiDirectManager.unregister()
-            wifiDirectRegistered = false
-        }
+        connectDialog?.dismiss()
+        qrDialog?.dismiss()
     }
 
     fun render(t: UiTheme, container: LinearLayout) {
-        ensureWifiDirectRegistered()
         checkPendingConnectDialog()
         renderTopBar(t, container)
         renderHeroSection(t, container)
@@ -213,7 +200,6 @@ class LanTransferTab(
                     scope.launch {
                         peersSnapshot.forEach { LanTransferClient.unregisterSelfFromPeer(it) }
                     }
-                    wifiDirectManager.disconnect()
                     LanTransferService.stop(activity)
                 }
             }
