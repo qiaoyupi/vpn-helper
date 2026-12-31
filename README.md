@@ -1,29 +1,47 @@
-# VPN Helper
+# 抓包助手（VPN Helper）
 
-免修改手机 Wi-Fi 代理的 Android 抓包流量转发助手。基于 `VpnService` + `hev-socks5-tunnel`（tun2socks）实现本地流量接管，将手机端流量透明转发到电脑端 Charles 或任意 `IP:Port`（支持 HTTP 代理、SOCKS5 代理及纯 TCP 透传）。
+集 **免改 Wi-Fi 代理的 Android 抓包流量转发** 与 **纯局域网跨端高速快传** 于一体的轻量单包 Android 工具（包名 `com.vpnhelper.app`，支持 Android 10+ / API 29+）。
 
-## 核心特性规划
+---
 
-- **免改 Wi-Fi 代理**：通过本地 VPN（TUN）接管流量，在 Wi-Fi 与蜂窝网络下均可直接转发到指定 `IP:Port`。
-- **多模式转发**：
-  - `HTTP 代理`（默认，适配 Charles / Fiddler / Whistle，走 `HTTP CONNECT` 隧道）
-  - `SOCKS5 代理`
-  - `TCP 直连转发`（纯端口透传）
-- **域名还原（SNI / HTTP Host 嗅探）**：自动解析 TLS `ClientHello` SNI 与明文 HTTP `Host` 头，确保 Charles 中显示完整域名并命中按域名配置的 SSL Proxying 规则。
-- **启动前连通性检测**：在开启 VPN 前通过物理网卡探测目标 `IP:Port` 的 TCP 连通性与代理握手状态，快速定位防火墙、同局域网或 Charles Access Control 拦截问题。
-- **防 QUIC 漏抓**：支持屏蔽 UDP 443，强制 App 降级回 TCP HTTPS。
-- **分应用代理（Per-App Proxy）**：支持全局或按指定 App 勾选代理（自动排除自身防止回环）。
-- **多抓包工具证书助手**：统一收口为单入口安装向导，内置 Charles（`chls.pro/ssl`）、Fiddler（`FiddlerRoot.cer`）、mitmproxy（`mitm.it/cert/cer`）、Whistle（`rootca.pro`）、Proxyman（`proxy.man/ssl`）、Reqable（`reqable.com/ssl`）等预设，支持自定义 URL 与本地 `.cer/.pem/.crt` 导入拉起系统安装，附带 Android 7.0+ 证书信任限制说明。
-- **轻量化悬浮球与快捷操作面板**：独立前台服务托管悬浮窗，平时贴边收起为半透明悬浮球（带状态角标），点击展开紧凑操作面板（不堆叠冗长域名流水，降低对目标 App 的遮挡），支持在目标 App 内直接：
-  - 一键启动 / 停止 VPN 转发
-  - 一键测试目标 `IP:Port` 连通性
-  - 快速切换已保存的配置方案（Profile）
-  - 快捷开关（屏蔽 UDP 443 / 切换全局或分应用）
-  - 查看当前活跃连接与异常计数；点击外部或收起按钮折叠；拖动悬浮球到底部关闭区彻底关闭；主界面前台时自动隐藏
-- **多配置方案 & 扫码/JSON 导入导出**：支持保存多组 `IP:Port` 配置一键/滑动切换；支持扫描 `http://ip:port` / `socks5://ip:port` 二维码快速填入，以及一键导入/导出 JSON 配置（含 Profile、分应用列表与直连绕过规则）。
-- **直连绕过、代理鉴权与零落盘内存诊断**：支持可选用户名/密码鉴权、局域网默认直连及自定义域名/IP 绕过规则，提供系统下拉快捷磁贴（Quick Settings Tile）。抓包明细以电脑端抓包工具为主，手机端不持久化存储抓包流水，仅在设置内提供基于内存环形缓冲区（Ring Buffer，上限 50~100 条关键事件，停止转发自动清空）的连接诊断与常见失败原因归类（支持按需临时导出脱敏文本）。
+## 一、抓包流量转发（隧道 & 节点分流）
 
-## 仓库初始化说明
+基于 `VpnService` + `hev-socks5-tunnel`（tun2socks）实现本地 TUN 流量接管，将手机端流量透明转发到电脑端 Charles / Whistle / Reqable 或任意 `IP:Port`。
 
-- 本仓库已配置 `.gitignore` 忽略本地参考目录 `qq-farm-code-helper/` 及 Android 构建/签名产物。
-- 远端仓库：`https://github.com/qiaoyupi/vpn-helper.git`
+- **免改 Wi-Fi 代理**：Wi-Fi 与蜂窝网络下均可一键转发到目标 `IP:Port`。
+- **多模式转发**：支持 `HTTP 代理`（默认，`HTTP CONNECT`）、`SOCKS5 代理` 与 `TCP 直连透传`。
+- **启动前连通性检测**：开启前通过物理网卡探测目标 `IP:Port` 的 TCP 延迟与代理握手状态。
+- **分应用代理与直连绕过**：支持全局或按指定 App 勾选代理（自动排除自身防止回环），支持代理鉴权、局域网默认直连与自定义域名/IP 绕过规则。
+- **多抓包工具证书助手**：内置 Charles、Fiddler、mitmproxy、Whistle、Proxyman、Reqable 证书下载预设，支持自定义 URL 与本地 `.cer/.pem/.crt` 导入拉起系统安装。
+- **悬浮球与系统快捷磁贴**：独立前台服务托管轻量化悬浮球与 Quick Settings Tile，在目标 App 内即可启停隧道、测速与切换节点。
+- **多配置方案管理**：支持保存多组代理节点、扫码导入与 JSON 一键导入/导出。
+
+---
+
+## 二、局域网高速快传（App ↔ App / PC / H5）
+
+内置 Ktor CIO 本地 HTTP / WebSocket 服务与响应式网页端（无需外网、无需第三方服务器），可与 VPN 隧道**同时开启且互不干扰**（本 App 快传流量自动绕过隧道直走物理局域网）。
+
+- **跨端双向文件与文本互传**：
+  - 支持 **App ↔ App**、**App ↔ PC 浏览器**、**App ↔ 手机 H5 浏览器** 实时双向传输文件与剪贴板文本。
+  - 严格遵守中心隔离：本机可同时向多端发送内容，但绝不将从 A 端接收的文件或文本转发给 B 端；支持多端并发传输时按单端独立取消。
+- **动态自适应传输引擎**：
+  - **传输前链路探针**：大文件传输前自动发送 256KB 零落盘探针（`/api/probe`），按实测 RTT 延迟与吞吐直接分配初始并发路数与分片大小，并在进度行实时展示链路延迟。
+  - **AIMD 动态并发与动态分片**：根据实时单路吞吐在 `2~6 路` 并发、`1MB~16MB` 分片间动态伸缩；服务端基于字节区间合并判定完成。
+  - **慢片对半拆小重发（Split-on-Stall）**：实时监控在途分片，卡顿时自动掐断并将区间对半拆小插回队首由健康通道接管，避免弱网/企业 AP 单流长尾卡死。
+  - **内存余量自适应缓冲与零残留清理**：按系统可用内存与 JVM 堆余量动态分配 Direct/Heap 缓冲；取消、断连或重启服务自动清理 `.part` / `.tmp` 临时文件。
+- **多方式近场发现与配对**：
+  - **局域网子网扫描 + BLE 蓝牙地址发现**：启动时单周期扫描局域网并支持点击刷新；支持通过低功耗蓝牙（BLE）仅交换 `IP:Port` 解决跨网段免扫码发现，所有文件与消息传输依然 100% 走高速局域网。
+  - **二维码与相机扫码配对**：内置 ZXing 扫码与本机二维码展示，可选 4 位 PIN 码访问保护。
+  - **快捷 Wi-Fi 状态与切换**：开关区实时显示当前连接的 Wi-Fi / 热点状态，点击可快捷拉起系统 Wi-Fi 切换面板。
+
+---
+
+## 三、下载与构建
+
+- **下载安装包**：前往 [GitHub Releases](https://github.com/qiaoyupi/vpn-helper/releases) 下载最新签名版 APK（如 `vpn-helper-1.1.0-release.apk`）。
+- **本地构建**（JDK 17 + Android SDK 35）：
+  ```bash
+  ./gradlew assembleRelease
+  ```
+- **远端仓库**：`https://github.com/qiaoyupi/vpn-helper.git`
